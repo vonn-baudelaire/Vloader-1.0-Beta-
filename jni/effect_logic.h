@@ -1,9 +1,9 @@
-// 0.9.34 effect FXP loader (0.9.31 guard retained) (0.9.30 + guard crash startup): logika murni (host-testable).
-// Bukti referensi libEffectLoader.so (net.shiki.effectloader
-// v1.2.6, ARM32): scan rekursif "png" lalu "fxs" di
-// <dataPath>models/effects, nama tekstur = basename tanpa
-// ekstensi (maks 31 char, lower), FXS hanya dimuat bila baris
-// pertama diawali FX_SYSTEM_DATA:.
+
+
+
+
+
+
 #pragma once
 #include <cctype>
 #include <cstdint>
@@ -35,8 +35,8 @@ inline FileKind ClassifyFile(const std::string& fileName)
     return FileKind::kOther;
 }
 
-// Basename tanpa ekstensi, lower, maks 31 char (paritas referensi
-// strncpy 0x1f). Path boleh '/' atau '\\'.
+
+
 inline std::string TextureNameFromPath(const std::string& path)
 {
     size_t slash = path.find_last_of("/\\");
@@ -47,8 +47,8 @@ inline std::string TextureNameFromPath(const std::string& path)
     return LowerStr(base);
 }
 
-// Normalisasi nama permintaan game: lower, '\\' -> '/'
-// (paritas FUN_0002132c referensi), lalu basename.
+
+
 inline std::string NormalizeRequestName(const char* name)
 {
     if (!name || !*name) return std::string();
@@ -57,10 +57,10 @@ inline std::string NormalizeRequestName(const char* name)
     return TextureNameFromPath(s);
 }
 
-// 0.9.38 perf: versi buffer-stack NormalizeRequestName untuk
-// jalur panas RwTextureRead/GetTexture/TexFind (dipanggil tiap
-// tekstur game). Semantik sama: basename, lower, maks 31 char.
-// Return panjang atau -1 (kosong). Tanpa alokasi heap.
+
+
+
+
 inline int NormalizeRequestNameToBuffer(const char* name, char* buf,
                                         size_t cap)
 {
@@ -83,8 +83,8 @@ inline int NormalizeRequestNameToBuffer(const char* name, char* buf,
     return static_cast<int>(len);
 }
 
-// Baris pertama FXS harus token FX_SYSTEM_DATA: (referensi:
-// sscanf %s lalu strncmp 15). Terima whitespace/BOM di depan.
+
+
 inline bool IsFxsHeader(const std::string& firstLine)
 {
     size_t i = 0;
@@ -98,10 +98,10 @@ inline bool IsFxsHeader(const std::string& firstLine)
     return firstLine.compare(i, std::strlen(kHeader), kHeader) == 0;
 }
 
-// 0.9.31: nama tekstur yang dirujuk .fxs (TEXTURE:/TEXTURE2:..4:),
-// lower, tanpa NULL/duplikat. .fxs yang merujuk tekstur yang tidak
-// ada (kasus teargas.fxs -> memek1, 0 PNG di folder) TIDAK boleh
-// dimuat: sistem FX dengan tekstur null tersangka crash PC=0.
+
+
+
+
 inline std::vector<std::string> ExtractFxsTextures(const std::string& content)
 {
     std::vector<std::string> out;
@@ -136,10 +136,10 @@ inline std::vector<std::string> ExtractFxsTextures(const std::string& content)
     return out;
 }
 
-// 0.9.34: validasi effects.fxp utuh sebelum disalin ke folder
-// data game. Wajib header FX_PROJECT_DATA:, penutup
-// FX_PROJECT_DATA_END: di ekor, >=1 FX_SYSTEM_DATA:. File
-// terpotong/salah format ditolak -> stok tetap dipakai.
+
+
+
+
 inline bool IsFxpProject(const std::string& c, int* systemsOut = nullptr)
 {
     if (systemsOut) *systemsOut = 0;
@@ -161,7 +161,7 @@ inline bool IsFxpProject(const std::string& c, int* systemsOut = nullptr)
     return systems >= 1;
 }
 
-// FNV-1a 64 untuk marker salinan FXP (restore stok aman).
+
 inline uint64_t Fnv1a64(const std::string& c)
 {
     uint64_t h = 1469598103934665603ull;
@@ -169,4 +169,4 @@ inline uint64_t Fnv1a64(const std::string& c)
     return h;
 }
 
-} // namespace vloader_effect
+} 

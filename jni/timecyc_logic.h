@@ -1,9 +1,9 @@
-// 0.9.35 timecyc/colorcycle loader: validasi murni (host-testable).
-// Riset Ghidra (TIMECYC_RESEARCH.md): CTimeCycle::Initialise
-// membaca tepat 184 baris (23 cuaca x 8 jam) TANPA guard;
-// file pendek = sscanf(NULL) crash. Android timecyc 52 kolom
-// (PC 49 diterima, kolom mobile mewarisi), colorcycle mobile
-// 184 x 12 float TANPA skip komentar/kosong.
+
+
+
+
+
+
 #pragma once
 #include <algorithm>
 #include <cctype>
@@ -57,8 +57,8 @@ inline std::vector<std::string> Lines(const std::string& text)
     return lines;
 }
 
-// Timecyc: baris komentar '/' dan kosong dilewati parser game.
-// 184 baris data pertama wajib 49-52 kolom, semua numerik finite.
+
+
 inline Result ValidateTimecyc(const std::string& text)
 {
     Result r;
@@ -70,7 +70,7 @@ inline Result ValidateTimecyc(const std::string& text)
         auto tok = Tokens(line);
         if (tok.empty()) continue;
         r.rows++;
-        if (r.rows > 184) break; // ekstra tidak dibaca game
+        if (r.rows > 184) break; 
         r.minCols = std::min(r.minCols, (int)tok.size());
         r.maxCols = std::max(r.maxCols, (int)tok.size());
         if (tok.size() < 49 || tok.size() > 52) return r;
@@ -81,8 +81,8 @@ inline Result ValidateTimecyc(const std::string& text)
     return r;
 }
 
-// Colorcycle: TIDAK ada skip komentar/kosong di parser game;
-// 184 baris pertama wajib tepat 12 float numerik finite.
+
+
 inline Result ValidateColorcycle(const std::string& text)
 {
     Result r;
@@ -102,27 +102,27 @@ inline Result ValidateColorcycle(const std::string& text)
     return r;
 }
 
-// 0.9.37: klasifikasi path CFileMgr::OpenFile untuk redirect
-// sempit. Bukti 0.9.36 Nezuko: salinan loose lowercase+uppercase
-// applied + reload Initialise selesai, visual tetap stok ->
-// file loose tidak terlihat game (OBB/root lain menang).
-// Riset Ghidra: Initialise melakukan SetDir("DATA") lalu
-// OpenFile("TIMECYC.DAT","rb"), SetDir("") lalu
-// OpenFile("data/colorcycle.dat","rb"). Jadi bentuk yang sah
-// hanya varian persis dua path itu (case/backslash bebas,
-// awalan "./" bebas); path lain TIDAK PERNAH dibelokkan.
+
+
+
+
+
+
+
+
+
 enum class OpenKind { None, Timecyc, Colorcycle };
 struct OpenMatch {
     OpenKind kind = OpenKind::None;
-    // true bila bentuk bare "TIMECYC.DAT" (SetDir DATA aktif,
-    // traversal relatif butuh satu "../" ekstra).
+    
+    
     bool bareInDataDir = false;
 };
-// 0.9.38 perf: hook OpenFile dipanggil untuk SEMUA file game;
-// versi lama mengalokasi std::string + lowercase seluruh path
-// tiap panggilan. Sekarang tanpa alokasi: gerbang panjang dulu
-// (hanya 11/16/19 char + awalan "./" yang mungkin cocok), lalu
-// banding case-insensitive per char. Semantik identik persis.
+
+
+
+
+
 inline bool EqPathCI(const char* a, const char* b)
 {
     for (; *a && *b; a++, b++)
@@ -149,7 +149,7 @@ inline OpenMatch ClassifyOpenPath(const char* path)
         m.kind = OpenKind::Colorcycle;
     return m;
 }
-// Mode tulis tidak pernah dibelokkan (jangan timpa file user).
+
 inline bool IsReadOnlyMode(const char* mode)
 {
     if (!mode || !*mode) return false;
@@ -162,4 +162,4 @@ inline bool IsReadOnlyMode(const char* mode)
     return hasR;
 }
 
-} // namespace vloader_timecyc
+} 

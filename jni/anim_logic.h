@@ -1,12 +1,12 @@
-// 0.9.39 Anim IFP loader: validasi ANP3 murni (host-testable).
-// Bukti sample VoN: dancing.ifp ANP3 block DANCING 13 animasi,
-// ped.ifp ANP3 block ped 295 animasi; keduanya ter-parse persis
-// sampai EOF dengan struktur: header 36 byte (ANP3, ukuran-8,
-// nama block 24, jumlah animasi), per animasi header 36 byte
-// (nama 24, jumlah object, ukuran frame data, 1), per object
-// header 36 byte (nama 24, frame type 3/4, jumlah frame, bone
-// id), frame type4=16 byte, type3=10 byte. File tidak valid
-// TIDAK PERNAH disalin/dibelokkan: stok tetap dipakai.
+
+
+
+
+
+
+
+
+
 #pragma once
 #include <cctype>
 #include <cstdint>
@@ -33,17 +33,17 @@ inline uint32_t U32(const std::string& c, size_t off)
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-// Nama 24 byte: null-terminated, printable ASCII (spasi di
-// depan nama bone sah di sample dance_loop, mis. " Pelvis").
-// Byte sesudah null pertama diabaikan (sample berisi sisa
-// path exporter di sana, mis. bd_clap).
+
+
+
+
 inline bool FixedName(const std::string& c, size_t off,
                       std::string* out)
 {
     if (off + 24 > c.size()) return false;
     size_t len = 0;
     while (len < 24 && c[off + len] != '\0') len++;
-    if (len == 0 || len == 24) return false; // wajib null
+    if (len == 0 || len == 24) return false; 
     for (size_t i = 0; i < len; i++)
     {
         unsigned char ch = (unsigned char)c[off + i];
@@ -58,8 +58,8 @@ inline Result ValidateAnp3(const std::string& c)
     Result r;
     if (c.size() < 36 || c.size() > (16u << 20)) return r;
     if (c.compare(0, 4, "ANP3") != 0) return r;
-    // Field ukuran = offset akhir file dari sesudah 8 byte
-    // header (sample: filesize-8 persis, dua-duanya).
+    
+    
     if ((uint64_t)U32(c, 4) + 8 != (uint64_t)c.size()) return r;
     if (!FixedName(c, 8, &r.block)) return r;
     uint32_t anims = U32(c, 32);
@@ -87,7 +87,7 @@ inline Result ValidateAnp3(const std::string& c)
             uint32_t bone = U32(c, off + 32);
             if (type != 3 && type != 4) return r;
             if (frames == 0 || frames > 100000) return r;
-            // Bone id -1 sah (ped.ifp asli: CAR_alignHI dll).
+            
             if (bone > 100000 && bone != 0xFFFFFFFFu) return r;
             uint64_t frameBytes = (uint64_t)frames * (type == 4 ? 16 : 10);
             off += 36;
@@ -98,7 +98,7 @@ inline Result ValidateAnp3(const std::string& c)
         }
         r.animations++;
     }
-    // Wajib habis persis di EOF: sisa/terpotong = tolak.
+    
     r.valid = (off == c.size());
     if (!r.valid) { r.names.clear(); }
     return r;
@@ -111,11 +111,11 @@ inline std::string LowerStr(std::string s)
     return s;
 }
 
-// Klasifikasi path permintaan game untuk redirect sempit.
-// Sah: "anim/<nama>.ifp" dan "./anim/<nama>.ifp" (case dan
-// backslash bebas). Bare "<nama>.ifp" TIDAK sah di OpenFile
-// (bisa file lain), kecuali lewat RwStreamOpen yang memang
-// jalur LoadAnimFile. Return basename lower atau kosong.
+
+
+
+
+
 inline std::string ClassifyAnimPath(const char* path, bool allowBare)
 {
     if (!path || !*path) return std::string();
@@ -146,11 +146,11 @@ inline bool IsPedIfp(const std::string& baseLower)
     return baseLower == "ped.ifp";
 }
 
-// Stacking: beberapa IFP block sama (mis. dance.ifp + gang.ifp
-// partial) digabung jadi satu ANP3; animasi nama sama yang
-// belakangan menang (urutan prioritas ditentukan pemanggil:
-// mtime naik, lalu anim_order config). Block beda tetap file
-// masing-masing dan aktif bersamaan bila game memintanya.
+
+
+
+
+
 struct RawAnim { std::string name; std::string bytes; };
 inline bool SplitAnp3(const std::string& c, std::string* block,
                       std::vector<RawAnim>* out)
@@ -208,4 +208,4 @@ inline std::string MergeAnp3(const std::string& block,
     return ValidateAnp3(out).valid ? out : std::string();
 }
 
-} // namespace vloader_anim
+} 

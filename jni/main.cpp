@@ -1,19 +1,19 @@
-// Vloader engine-only (open-source candidate, held — not published)
-// Loader engine without any UI: no ImGui, no Lua, no chat command.
-// Configure via monetloader/vloader/config.ini; status/log files
-// are written next to it. Live-reload engine paths remain in the
-// source but have no UI trigger in this build.
+
+
+
+
+
 
 #include <mod/amlmod.h>
 #include <mod/logger.h>
-#include "lazy_map.h" // 0.9.24: klasifikasi/cari tile map lazy (host-testable)
-#include "effect_logic.h" // 0.9.30: klasifikasi/normalisasi effect (host-testable)
-#include "timecyc_logic.h" // 0.9.35: validasi timecyc/colorcycle (host-testable)
-#include "perf_logic.h" // 0.9.38: budget decode/clamp perf (host-testable)
-#include "anim_logic.h" // 0.9.39: validasi ANP3 anim (host-testable)
-#include "texfind_chain.h" // Beta 1.0 UI6: rantai find callback asli
-#include "live_reload.h" // Beta 1.0 UI8: reload live per baris
-#include "scan_logic.h" // Beta 1.0 UI9: scan generik (host-testable)
+#include "lazy_map.h" 
+#include "effect_logic.h" 
+#include "timecyc_logic.h" 
+#include "perf_logic.h" 
+#include "anim_logic.h" 
+#include "texfind_chain.h" 
+#include "live_reload.h" 
+#include "scan_logic.h" 
 #include <string_view>
 
 #include <algorithm>
@@ -41,7 +41,7 @@
 #include <thread>
 #include <unistd.h>
 #include <vector>
-#include <zlib.h> // 0.9.4: inflate IDAT PNG (libz bawaan Android)
+#include <zlib.h> 
 
 MYMOD(net.von.vloader, Vloader, 1.0, VoN)
 
@@ -60,11 +60,11 @@ static std::string g_ProcessCmdline;
 static std::string g_ChosenMonetloader;
 static std::string g_VloaderDir;
 static std::string g_SkinsDir;
-static std::string g_FallbackDir; // <dataPath>/Vloader
+static std::string g_FallbackDir; 
 static std::vector<std::string> g_LogPaths;
 static std::vector<std::string> g_EarlyLog;
 
-// ---------------------------------------------------------------- util
+
 
 static std::string ToLower(std::string s)
 {
@@ -123,8 +123,8 @@ static bool MkdirRecursive(const std::string& path)
             cur = (cur == "/" || cur.empty()) ? cur + part : cur + "/" + part;
             if (mkdir(cur.c_str(), 0755) != 0 && errno != EEXIST)
             {
-                // Tetap lanjut: komponen berikutnya mungkin tetap bisa dibuat,
-                // dan hasil akhirnya dicek ulang oleh pemanggil.
+                
+                
             }
         }
         if (slash == std::string::npos) break;
@@ -157,8 +157,8 @@ static std::string ReadWholeFile(const std::string& path, size_t maxBytes = 6553
 
 static std::string NowString()
 {
-    // 0.9.38 perf: cache per detik per thread. Burst log map
-    // (144 baris/detik) tidak lagi localtime_r+strftime per baris.
+    
+    
     thread_local std::time_t cachedT = 0;
     thread_local std::string cached;
     std::time_t t = std::time(nullptr);
@@ -188,15 +188,15 @@ static std::string ReadCmdline()
     return raw;
 }
 
-// ---------------------------------------------------------------- logging
 
-// 0.9.17 ANR fix: VLog lama fopen/fwrite/fclose per baris ke DUA
-// path log (~360 baris startup x2 = ~720 open/close di thread
-// utama OnModLoad) + logger logcat per baris. Sekarang baris
-// dibuffer di memori dan di-flush per 16KB / milestone
-// (FlushLog), satu path utama saja sesudah folder MonetLoader
-// terpilih. verbose_log=1 mengembalikan log per-file/per-tekstur
-// + maps dump + logcat; bawaan mati.
+
+
+
+
+
+
+
+
 static std::string g_LogBuffer;
 static bool g_VerboseLog = false;
 static void FlushLogLocked()
@@ -255,7 +255,7 @@ static void FlushEarlyLog()
     FlushLogLocked();
 }
 
-// ---------------------------------------------------------------- probing
+
 
 struct Candidate
 {
@@ -287,8 +287,8 @@ static void ParseDataPath()
         g_PackageDerived = g_DataPath.substr(pkgStart,
             pkgEnd == std::string::npos ? std::string::npos : pkgEnd - pkgStart);
     }
-    // Paket dari cmdline biasanya nama proses game yang sebenarnya.
-    // Itu petunjuk tambahan kalau paket launcher != paket game.
+    
+    
 }
 
 static std::vector<std::string> BuildCandidatePaths()
@@ -302,21 +302,16 @@ static std::vector<std::string> BuildCandidatePaths()
 
     const std::string media = g_StorageRoot + "/Android/media/";
     if (!g_PackageDerived.empty()) add(media + g_PackageDerived + "/monetloader");
-    // Paket proses dari cmdline (ambil token pertama, buang akhiran :proses)
+    
     {
         std::string first = g_ProcessCmdline.substr(0, g_ProcessCmdline.find(' '));
         size_t colon = first.find(':');
         if (colon != std::string::npos) first = first.substr(0, colon);
         if (first.find('.') != std::string::npos) add(media + first + "/monetloader");
-    }
-    // Client yang dikenal VoN + kandidat umum
-    add(media + "com.nezukosamp.game/monetloader");       // Nezuko
-    add(media + "com.sampmobilerp.game/monetloader");     // James
-    add(media + "ro.alynsampmobile.launcher/monetloader");// Alyn
-    add(media + "zan.gtasa.multiplayer/monetloader");     // Zan
-    add(media + "sampfile/monetloader");                  // Alyn/James lama
-    add(media + "com.rockstargames.gtasa/monetloader");   // GTA SA offline
-    // Fallback lama di Android/data
+    }     
+    add(media + "sampfile/monetloader");                  
+    add(media + "com.rockstargames.gtasa/monetloader");   
+    
     if (!g_DataPath.empty()) add(g_DataPath + "/monetloader");
     if (!g_PackageDerived.empty())
         add(g_StorageRoot + "/Android/data/" + g_PackageDerived + "/monetloader");
@@ -353,9 +348,9 @@ static void ProbeCandidates()
 
 static std::string ChooseMonetloader()
 {
-    // Restore standalone: paket proses ini selalu memakai foldernya
-    // sendiri, dibuat otomatis bila belum ada. VLOADER.lua tidak
-    // menentukan path dan tidak diperlukan.
+    
+    
+    
     if (!g_PackageDerived.empty())
         return g_StorageRoot + "/Android/media/" + g_PackageDerived + "/monetloader";
     for (const Candidate& c : g_Candidates)
@@ -366,23 +361,23 @@ static std::string ChooseMonetloader()
     return g_StorageRoot + "/Android/media/monetloader";
 }
 
-// ---------------------------------------------------------------- skins scan
+
 
 struct SkinInfo
 {
     bool dff = false;
     bool txd = false;
     bool png = false;
-    std::string dir;      // subfolder pack ("" = langsung di folder kategori)
-    std::string category; // skin/vehicle/weapon/environment/toys
+    std::string dir;      
+    std::string category; 
 };
-static std::map<std::string, std::string> g_SkinDirs; // nama -> folder penuh file
-// UI9: folder per-file (base+ext) supaya DFF/TXD pasangan yang
-// terpisah folder pack tetap ketemu; g_SkinDirs lama tetap fallback.
+static std::map<std::string, std::string> g_SkinDirs; 
+
+
 static std::map<std::string, std::string> g_SkinFileDirs;
-// UI9: file mod yang terabaikan + alasannya, untuk status.ini
-// [ignored_files]. Dulu diam-diam hilang: user mengira loader
-// rusak padahal file salah folder / ekstensi belum didukung.
+
+
+
 static std::map<std::string, std::string> g_IgnoredFiles;
 static void NoteIgnoredFile(const std::string& relPath, const std::string& reason)
 {
@@ -407,9 +402,9 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
         std::string full = Join(dirPath, name);
         if (depth > 0 && IsDir(full))
         {
-            // UI9: pack bersarang sampai kMaxPackDepth level
-            // (kategori/pack/sub/model.dff). Dulu hanya 1 level,
-            // sisanya terabaikan diam-diam.
+            
+            
+            
             ScanSkinDir(full, rel.empty() ? name : rel + "/" + name,
                         category, skins, dffCount, txdCount, pngCount,
                         depth - 1);
@@ -429,9 +424,9 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
                                 (rel.empty() ? name : rel + "/" + name), why);
             continue;
         }
-        // 0.9.4: PNG di folder per-model (vehicle/benson/body_bak.png)
-        // adalah tekstur, bukan model. Hanya PNG yang namanya sama
-        // dengan folder langsung di atasnya yang entri model.
+        
+        
+        
         {
             size_t slash = rel.rfind('/');
             std::string parent = slash == std::string::npos
@@ -440,10 +435,10 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
                 !vloader_scan::PngIsModelEntry(base, ToLower(parent)))
                 continue;
         }
-        // 0.9.6: environment/ adalah nama utama, object/ alias lama.
-        // File sama di kedua folder = satu model, jangan dihitung dua
-        // kali dan jangan saling menimpa (yang pertama, object/, tetap
-        // dipakai; environment/ menang hanya bila isinya beda ext).
+        
+        
+        
+        
         if (skins.count(base) &&
             ((skins[base].category == "environment" && category == "environment") ||
              (skins[base].category == "toys" && category == "toys")) &&
@@ -477,22 +472,22 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
 {
     std::map<std::string, SkinInfo> skins;
     dffCount = txdCount = pngCount = 0;
-    // Folder kategori di vloader/: skin, vehicle, weapon,
-    // environment, toys. "skins" lama = skin, "object" lama =
-    // environment (alias, keduanya dipindai + dedupe di atas).
-    // toys = model object tempel SA-MP (ID 18631-19999); resolusi
-    // nama->ID generik via CModelInfo::GetModelInfo seperti kategori
-    // lain, jadi nama model apa pun yang dikenal game bisa diganti.
+    
+    
+    
+    
+    
+    
     const struct { const char* folder; const char* category; } cats[] = {
         {"skin", "skin"}, {"skins", "skin"},
         {"vehicle", "vehicle"}, {"weapon", "weapon"},
         {"object", "environment"}, {"environment", "environment"},
         {"toys", "toys"},
     };
-    // UI9: file mod di root vloader/ tidak dimuat (kategori tidak
-    // diketahui: timing/transform beda per kategori), tapi sekarang
-    // dicatat di status + log dengan petunjuk folder yang benar,
-    // bukan hilang diam-diam.
+    
+    
+    
+    
     if (DIR* root = opendir(g_VloaderDir.c_str()))
     {
         struct dirent* entry = nullptr;
@@ -505,7 +500,7 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
             size_t dot = lower.rfind('.');
             if (dot == std::string::npos) continue;
             std::string ext = lower.substr(dot);
-            if (lower == "logo.png") continue; // logo UI bawaan paket
+            if (lower == "logo.png") continue; 
             if (vloader_scan::IsModelExt(ext))
                 NoteIgnoredFile(name,
                     "di root vloader/, pindah ke folder kategori "
@@ -522,18 +517,18 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
         if (IsDir(dir))
             ScanSkinDir(dir, "", c.category, skins, dffCount, txdCount, pngCount);
     }
-    // 0.9.5: folder PNG per-model untuk SEMUA kategori, dibuat
-    // otomatis supaya user tinggal isi gambar, contoh:
-    // skin/fam1/<nama-tekstur>.png, vehicle/benson/body_bak.png,
-    // weapon/desert_eagle/<nama>.png, environment/laeroad01/<nama>.png,
-    // toys/<model>/<nama>.png.
+    
+    
+    
+    
+    
     for (const auto& kv : skins)
         if (kv.second.dff)
             MkdirRecursive(Join(Join(g_VloaderDir, kv.second.category), kv.first));
     return skins;
 }
 
-// ---------------------------------------------------------------- libs
+
 
 struct LibInfo
 {
@@ -554,7 +549,7 @@ static LibInfo ProbeLib(const char* name)
 
 static void LogMapsMatches()
 {
-    if (!g_VerboseLog) return; // 0.9.17: maps dump hanya verbose
+    if (!g_VerboseLog) return; 
     std::string maps = ReadWholeFile("/proc/self/maps", 1 << 20);
     const char* needles[] = {"libGTASA", "samp", "SAMP", "libAML", "monet", "libVloader"};
     std::vector<std::string> seen;
@@ -583,15 +578,15 @@ static void LogMapsMatches()
     if (seen.empty()) VLogV("maps: tidak ada libGTASA/libsamp/libAML/monet yang cocok");
 }
 
-// ---------------------------------------------------------------- engine Gate 1
-// Replace DFF model yang sudah ada (mis. fam1.dff) lewat arsip IMG buatan
-// sendiri + CStreaming::LoadCdDirectory. TXD sengaja BELUM ikut di tahap ini
-// supaya kalau bentuk model berubah, kita tahu redirect streaming bekerja
-// sebelum berurusan dengan tekstur mobile.
-//
-// Semua panggilan AML di sini API lama (<= AML 1.0.1) demi James (AML 1.2.1).
-// Simbol game di-resolve manual lewat GetSym, tanpa include aml-psdk,
-// supaya tidak ada static initializer psdk yang jalan sebelum waktunya.
+
+
+
+
+
+
+
+
+
 
 struct StreamingInfoLayout
 {
@@ -623,7 +618,7 @@ typedef void (*RemoveModelFn)(int index);
 typedef void (*RequestModelFn)(int index, int flags);
 typedef int  (*FindTxdSlotFn)(const char* pName);
 typedef void (*LoadAllRequestedModelsFn)(bool bOnlyPriorityRequests);
-// 0.9.10 diag env freeze: bracket convert/atomic/geometry.
+
 typedef int (*ConvertBufferToObjectFn)(char* buffer, int modelId, int a3);
 typedef int (*LoadAtomicFileFn)(void* stream, unsigned int modelId);
 typedef void* (*RpGeometryStreamReadFn)(void* stream);
@@ -638,10 +633,10 @@ typedef void (*WeaponModelFn)(void* ped, int modelId);
 typedef void (*EntitySetModelIndexFn)(void* entity, unsigned int modelId);
 typedef void (*EntityDeleteRwObjectFn)(void* entity);
 typedef void (*GameProcessFn)();
-// UI11: layout CPool<T> GTA SA mobile: objects, flags, size,
-// firstFree. Offset size/firstFree mengikuti lebar pointer
-// (arm64 16/20, arm32 8/12); dibuktikan disassembly Alyn arm64
-// CPools::Initialise + getter, dan divalidasi runtime per pool.
+
+
+
+
 struct PoolLayout {
     void* objects;
     uint8_t* flags;
@@ -660,9 +655,9 @@ static RequestModelFn     g_RequestModel = nullptr;
 static RequestModelFn     g_OrigRequestModel = nullptr;
 static RemoveModelFn      g_OrigRemoveModel = nullptr;
 static bool g_DiagHookInstalled = false;
-static std::map<int, std::string> g_DiagVloaderIds; // id -> nama model Vloader
-static std::map<int, std::string> g_DiagVloaderCats; // 0.9.8: id -> kategori
-static std::map<int, void*> g_DiagModelInfoPtrs; // 0.9.13: id -> CBaseModelInfo*
+static std::map<int, std::string> g_DiagVloaderIds; 
+static std::map<int, std::string> g_DiagVloaderCats; 
+static std::map<int, void*> g_DiagModelInfoPtrs; 
 static void LogModelInfoFields(const char* when, const std::string& name,
                                int id, void* info);
 static LoadAllRequestedModelsFn g_OrigLoadAllRequestedModels = nullptr;
@@ -680,14 +675,14 @@ static FindPlayerPedFn g_FindPlayerPed = nullptr;
 static PedSetModelIndexFn g_OrigPedSetModelIndex = nullptr;
 static PedDeleteRwObjectFn g_PedDeleteRwObject = nullptr;
 static bool g_PedHookInstalled = false;
-// UI10: skin yang sedang dipakai pemain, dilacak dari hook
-// CPed::SetModelIndex (jalur ganti skin game/SA-MP sendiri),
-// bukan tebakan offset field entitas.
+
+
+
 static std::atomic<int> g_PlayerModelId{-1};
 static std::atomic<void*> g_PlayerPedPtr{nullptr};
 static std::atomic<int> g_PlayerSkinForceCount{0};
-static std::atomic<int> g_PlayerSkinForceLast{0}; // 1 stok 2 custom -1 gagal
-// UI17 heavy live rebuild: pool + weapon tracking + counter bukti.
+static std::atomic<int> g_PlayerSkinForceLast{0}; 
+
 static void** g_PedPoolVar = nullptr;
 static void** g_VehiclePoolVar = nullptr;
 static void** g_ObjectPoolVar = nullptr;
@@ -696,7 +691,7 @@ static void** g_DummyPoolVar = nullptr;
 static PoolGetFn g_GetPed = nullptr;
 static PoolGetFn g_GetVehicle = nullptr;
 static PoolGetFn g_GetObject = nullptr;
-static PoolGetFn g_GetBuilding = nullptr; // UI18 getter resmi, bukan stride tebak
+static PoolGetFn g_GetBuilding = nullptr; 
 static PoolGetFn g_GetDummy = nullptr;
 static WeaponModelFn g_OrigAddWeaponModel = nullptr;
 static WeaponModelFn g_OrigRemoveWeaponModel = nullptr;
@@ -715,7 +710,7 @@ static std::atomic<int> g_HeavyBuildingStride{0};
 static std::atomic<int> g_HeavyDummyStride{0};
 static std::atomic<int> g_HeavyLastModel{-1};
 static std::atomic<int> g_HeavyLastEntities{0};
-static std::atomic<int> g_HeavyLastResult{0}; // 1 stok 2 custom -1 gagal -2 defer
+static std::atomic<int> g_HeavyLastResult{0}; 
 static std::mutex g_WeaponTrackMutex;
 static std::map<void*, int> g_WeaponModelByPed;
 static std::map<void*, int> g_TrackedCars;
@@ -737,68 +732,68 @@ static uintptr_t          g_GtasaBase = 0;
 
 static std::string g_ImgPath;
 static bool g_ImgBuilt = false;
-// 0.9.17 ANR fix: kerja berat startup (decode TXD/PNG, sanitize/
-// compact/normalize DFF, tulis IMG 10MB) jalan di thread latar,
-// bukan sinkron di thread utama OnModLoad (bukti log 0.9.16:
-// OnModLoad 20:24:42 -> tekstur siap 20:24:44, PNG 20 file besar
-// sampai 3264px; Android ANR dialog "tidak menanggapi" walau game
-// jalan). Redirect/callback tekstur digerbang g_PrepDone.
+
+
+
+
+
+
 static std::atomic<bool> g_PrepStarted{false};
 static std::atomic<bool> g_PrepDone{false};
 static std::atomic<long long> g_PrepMs{0};
 static std::atomic<int> g_ImgCacheHit{0};
 static bool g_TexCallbackInstalled = false;
-static long long g_ImgFileBytes = 0; // 0.9.13: ukuran file IMG sesudah padding sektor
-static long long g_ImgPadBytes = 0;  // 0.9.13: total byte nol padding sektor
+static long long g_ImgFileBytes = 0; 
+static long long g_ImgPadBytes = 0;  
 static bool g_HookInstalled = false;
 static bool g_Applied = false;
-static bool g_AnyApplied = false; // 0.8.8: autotest jalan walau sebagian ditunda
-// 0.9.1: redirect fase awal khusus vehicle. Bukti online 0.9.0
-// Alyn: server spawn benson 17:33:50, redirect telat 17:33:51,
-// benson status=1 menunggu_unload selamanya (kendaraan pemain
-// hidup); taxi baru terapan sesudah unload alami 17:34:47.
-// Weapon/skin/object tetap telat 15 detik (online aman: server
-// memberi weapon sesudah join). Autotest hanya sesudah fase telat.
+static bool g_AnyApplied = false; 
+
+
+
+
+
+
 static bool g_VehicleEarlyDone = false;
 static bool g_WeaponEarlyDone = false;
-static bool g_ToysEarlyDone = false; // 0.9.18: toys awal +3s
-static bool g_EnvEarlyDone = false; // UI13: environment awal +3s
+static bool g_ToysEarlyDone = false; 
+static bool g_EnvEarlyDone = false; 
 static bool g_LateRedirectDone = false;
-// 0.8.2: ApplyRedirect HANYA di thread game (hook CGame::Process).
-// Bukti 0.8.1 offline: delayed thread memanggil AddImageToList +
-// RemoveModel (chromegun/cuntgun/desert_eagle/m4/taxi yang sudah
-// loaded) lalu crash detik kemudian; tidak ada model Vloader yang
-// di-RequestModel sebelum crash. RemoveModel/AddImageToList dari
-// thread engine balapan dengan thread streaming game -> heap
-// corruption (cocok stack lama DeleteCollisionModel via
-// RemoveModel). Thread delayed/hook lain hanya memasang flag ini.
+
+
+
+
+
+
+
+
 static std::atomic<bool> g_RedirectPending{false};
-static std::atomic<int> g_RedirectSource{0}; // 1=manual 2=LoadCdDirectory
+static std::atomic<int> g_RedirectSource{0}; 
 static std::atomic<bool> g_GameHookInstalled{false};
-static std::atomic<bool> g_RedirectFallbackUsed{false}; // 0.9.2: hook game absen di 32-bit
+static std::atomic<bool> g_RedirectFallbackUsed{false}; 
 static int  g_ImageIndex = -1;
 static int  g_LoadCdCalls = 0;
 static std::map<std::string, bool>        g_ConfigEnabled;
 static std::map<std::string, std::string> g_ConfigRaw;
-static std::map<std::string, std::string> g_SkinState;    // nama -> status terapan
-static std::map<std::string, uint32_t>    g_ExpectedPosn; // nama -> sektor di vloader.img
-static std::map<std::string, uint32_t>    g_ExpectedSize; // nama -> ukuran sektor
+static std::map<std::string, std::string> g_SkinState;    
+static std::map<std::string, uint32_t>    g_ExpectedPosn; 
+static std::map<std::string, uint32_t>    g_ExpectedSize; 
 
-// Beta 1.0 UI8 reload live: gerbang aktif per baris (awal dari
-// config, diubah ikon reload UI tanpa relog) + item nonaktif
-// per mod (disabled_items di config). Eksekusi reload SELALU di
-// thread game (HookedGameProcess), UI hanya memasang bitmask.
+
+
+
+
 static std::atomic<bool> g_LiveModel{true}, g_LiveHudMap{true};
 static std::atomic<bool> g_LiveEffect{true}, g_LiveAnim{true};
 static std::atomic<bool> g_LiveData{true};
-static std::atomic<int> g_LiveReloadPending{0}; // bitmask baris
+static std::atomic<int> g_LiveReloadPending{0}; 
 static std::atomic<int> g_LiveReloadCount[5];
 static std::mutex g_DisabledMutex;
 static std::set<std::string> g_DisabledItems;
 static std::atomic<int> g_DisabledCount{0};
 static bool ItemDisabled(const std::string& id)
 {
-    // UI25: hud:fist tidak pernah nonaktif (label teks saja).
+    
     if (!vloader_live::DisabledIdAllowed25(id)) return false;
     if (g_DisabledCount.load(std::memory_order_relaxed) == 0) return false;
     std::lock_guard<std::mutex> lk(g_DisabledMutex);
@@ -815,14 +810,14 @@ static bool LiveRowEnabled(int row)
         default: return true;
     }
 }
-// StreamingInfo asli sebelum redirect pertama (untuk restore live).
+
 struct OrigStreamInfo { int id = -1; uint8_t image = 0;
                         uint32_t cdPosn = 0, cdSize = 0; };
-static std::map<std::string, OrigStreamInfo> g_OrigStream; // file .dff
-static std::set<std::string> g_PendingModelRestore; // menunggu unload
-static void ExecuteLiveReload(int row); // definisi dekat HookedGameProcess
+static std::map<std::string, OrigStreamInfo> g_OrigStream; 
+static std::set<std::string> g_PendingModelRestore; 
+static void ExecuteLiveReload(int row); 
 
-// Data diagnostik terakhir, untuk menulis ulang status.ini dari hook
+
 static std::map<std::string, SkinInfo> g_LastSkins;
 static int g_LastDff = 0, g_LastTxd = 0, g_LastPng = 0;
 static LibInfo g_LastGtasa, g_LastSamp;
@@ -891,7 +886,7 @@ static bool ResolveGameSymbols()
 static StreamingInfoLayout* InfoForModel(int modelId)
 {
     if (!g_GtasaBase || modelId < 0 || modelId > 30000) return nullptr;
-    // PLT slot: *(base+addr) adalah pointer ke array CStreamingInfo
+    
     StreamingInfoLayout* array =
         *reinterpret_cast<StreamingInfoLayout**>(g_GtasaBase + kAddrInfoForModel);
     if (!array) return nullptr;
@@ -948,7 +943,7 @@ static void EnsureDefaultConfig()
 static void ParseConfig()
 {
     g_ConfigEnabled.clear();
-    g_ConfigRaw.clear(); // 0.9.15: jangan warisi nilai config basi
+    g_ConfigRaw.clear(); 
     std::string cfg = ReadWholeFile(Join(g_VloaderDir, "config.ini"), 8192);
     size_t pos = 0;
     while (pos < cfg.size())
@@ -1018,25 +1013,25 @@ static int ConfigInt(const char* key, int def)
     return v;
 }
 
-// 0.8.3: kategori weapon/object dinonaktifkan secara bawaan.
-// Bukti tes offline 0.8.2: loading selesai dan pemain bisa jalan,
-// tapi chat error "Could not load model 355/365/348/349/342/359
-// attempt limit exceeded (50)" untuk model weapon (termasuk
-// desert_eagle 348 dan chromegun 349 dari Vloader), lalu crash
-// fault 0xDEAD10C0 dengan Last File Vloader\vloader.img sebelum
-// autotest spawn. Weapon/object belum pernah terbukti load di
-// device sejak dikenalkan; skin+vehicle yang sudah terbukti.
-// 0.8.7: semua kategori aktif secara bawaan. Bukti 0.8.6 offline:
-// benson 499 spawn /v 499, model custom ter-load dan dikendarai
-// tanpa crash; redirect late thread game 4/5, taxi menunggu_unload
-// (traffic taxi sudah loaded, ditunda tanpa RemoveModel, sesuai
-// desain). Weapon/object sekarang ikut di-pack/redirect dengan
-// mekanisme late+deferral yang sama. Matikan per kategori bila
-// perlu isolasi: allow_weapon=0 / allow_object=0 di config.ini.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [[maybe_unused]] static bool CategoryAllowed(const std::string& category)
 {
     if (category == "weapon") return ConfigInt("allow_weapon", 1) != 0;
-    // environment: allow_environment baru, fallback allow_object lama.
+    
     if (category == "environment")
         return ConfigInt("allow_environment",
                          ConfigInt("allow_object", 1)) != 0;
@@ -1044,13 +1039,13 @@ static int ConfigInt(const char* key, int def)
     return true;
 }
 
-// Bangun vloader.img (format IMG VER2) berisi DFF+TXD skin yang aktif.
-// Return jumlah entri; 0 kalau tidak ada skin / gagal.
+
+
 static std::string ReadSkinFile(const std::string& fileNameLower)
 {
     std::string base = fileNameLower.substr(0, fileNameLower.rfind('.'));
-    // UI9: folder per-file dulu (DFF/TXD boleh beda folder pack),
-    // lalu folder per-model lama.
+    
+    
     auto fit = g_SkinFileDirs.find(fileNameLower);
     auto dit = g_SkinDirs.find(base);
     std::string fileDir = vloader_scan::ChooseSkinDir(
@@ -1061,7 +1056,7 @@ static std::string ReadSkinFile(const std::string& fileNameLower)
         std::string data = ReadWholeFile(
             Join(fileDir, fileNameLower), 64u << 20);
         if (data.size() >= 12) return data;
-        // nama file asli mungkin beda kapital: cari di folder itu
+        
         DIR* d2 = opendir(fileDir.c_str());
         if (d2)
         {
@@ -1097,19 +1092,19 @@ static std::string ReadSkinFile(const std::string& fileNameLower)
     return data;
 }
 
-// Bersihkan DFF PC sebelum dipack: buang extension/plugin PC yang tidak
-// didukung RenderWare mobile. 0.7.2 membuang Specular+Reflection dan
-// kendaraan akhirnya bisa di-load di semua client, tapi Alyn masih
-// crash saat kendaraan ditampilkan di textdraw preview (pipeline render
-// preview beda dari render dunia). Di 0.7.3 daftar buang diperluas ke
-// plugin efek PC lain: PipelineSet, 2dfx, Night Vertex Colors,
-// Collision Model tertanam, Mesh Extension, dan MatFX (material
-// effects/env-map). Yang DIPERTAHANKAN: BinMesh (0x50E, pembagian
-// material), Skin (0x116), HAnim (0x11E), Frame name (0x253F2FE).
-// Kalau struktur tidak valid, DFF asli dipakai tanpa perubahan.
-// PERINGATAN ID: 0x253F2FE adalah Frame/node name (wheel_rf_dummy,
-// door_lf_dummy, nama tulang ped, dst) dan TIDAK BOLEH dibuang; di
-// 0.7.1 ID ini sempat salah dikira Specular dan ikut ter-strip.
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int g_DffStripped = 0;
 static bool SanitizeChunk(const std::string& d, size_t off, size_t end,
                           std::string& out, int depth)
@@ -1120,35 +1115,35 @@ static bool SanitizeChunk(const std::string& d, size_t off, size_t end,
     memcpy(&size, d.data() + off + 4, 4);
     memcpy(&ver, d.data() + off + 8, 4);
     if (off + 12 + size > end) return false;
-    // 0.7.3 membuang enam tipe sekaligus (PipelineSet/2dfx/Night/
-    // Collision/MeshExt/MatFX) dan kendaraan crash di SEMUA client:
-    // PipelineSet dan Collision itu data struktural yang dibutuhkan
-    // game. 0.7.4 kembali ke daftar 0.7.2 yang terbukti jalan di dunia
-    // (Specular+Reflection) ditambah SATU tersangka texdraw preview:
-    // MatFX env-map. Satu perubahan per build supaya hasil tes jelas.
+    
+    
+    
+    
+    
+    
     static const uint32_t kStrip[] = {
-        0x253F2F6, // Specular Material
-        0x253F2FC, // Reflection Material
-        0x00000120, // MatFX (material effects / env map)
+        0x253F2F6, 
+        0x253F2FC, 
+        0x00000120, 
     };
     for (uint32_t t : kStrip)
     {
         if (type == t)
         {
             g_DffStripped++;
-            return true; // dibuang
+            return true; 
         }
     }
     static const uint32_t kContainers[] = {
-        0x10, // Clump
-        0x0E, // FrameList
-        0x0F, // Geometry
-        0x14, // Atomic
-        0x1A, // GeometryList
-        0x08, // MaterialList
-        0x07, // Material
-        0x06, // Texture
-        0x03, // Extension
+        0x10, 
+        0x0E, 
+        0x0F, 
+        0x14, 
+        0x1A, 
+        0x08, 
+        0x07, 
+        0x06, 
+        0x03, 
     };
     bool container = false;
     for (uint32_t c : kContainers) if (c == type) container = true;
@@ -1193,31 +1188,31 @@ static std::string SanitizeDff(const std::string& data, const std::string& fileN
 }
 
 
-// ------------------------------------------------- 0.9.8 env compact
-// Bukti freeze laeroad01 (0.9.6 DAN 0.9.7, Nezuko): tekstur TXD
-// pasangan sudah dimuat 0.9.7 (txd_files_loaded=10, 26 tekstur
-// laeroads2s decode, missing hilang), taxi aman, tapi mendekati
-// area model tetap freeze. Log berhenti sesudah DIAG RequestModel
-// 5391 status=0 lalu status=3, tanpa TexFind untuk teksturnya:
-// freeze di dalam load/convert DFF, sebelum material/tekstur
-// dibaca. Bedah byte-level laeroad01.dff vs model yang load:
-//  - 1 geometry, fmt 0x1002e (POSITIONS|TEXTURED|PRELIT|LIGHT,
-//    TANPA normals), 1002 tri, 9658 vert, 17 material.
-//  - HANYA 2645 vert ter-referensi triangle/BinMesh; 7013 vert
-//    sisanya semua di (0,0,0) prelit hitam (padding exporter).
-//  - Semua triangle materialId=0 padahal 17 material; pembagian
-//    material yang benar hanya ada di BinMesh (17 mesh).
-//  - BinMesh/MeshExt/NightVC valid: NightVC magic nonzero +
-//    9658 warna persis (Ghidra Alyn: plugin ExtraVertColour
-//    terpasang, stream-read mengalokasi 2 buffer nvert*4).
-//  - Sanitizer tidak mengubah file ini sama sekali (tidak ada
-//    Specular/Reflection/MatFX), jadi IMG = DFF asli byte-per-byte.
-// Transform KHUSUS environment/toys (env_compact=1, bisa dimatikan):
-// buang vert tak ter-referensi + remap indeks triangle/BinMesh,
-// perbaiki triangle materialId dari BinMesh, subset prelit/UV/
-// morph verts+normals/warna NightVC mengikuti remap yang sama.
-// Layout geometry harus persis ter-parse; kalau tidak, DFF asli
-// dipakai tanpa perubahan. Skin/vehicle/weapon tidak disentuh.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int g_EnvCompactModels = 0;
 static int g_EnvCompactVertsOld = 0;
 static int g_EnvCompactVertsNew = 0;
@@ -1238,25 +1233,25 @@ static void WrChunkHeader(std::string& out, uint32_t type, uint32_t size,
     Wr32(out, type); Wr32(out, size); Wr32(out, ver);
 }
 
-// 0.9.10 env-matrix: compact terbukti jalan di 0.9.9 (status
-// env_compact_models=1, verts 9658->2645, IMG 48 sektor) tapi
-// freeze laeroad01 tetap, log berhenti di RequestModel 5391
-// status=3 tanpa TexFind teksturnya dan tanpa bracket LoadAll.
-// Jadi padding vert/materialId BUKAN penyembuh. Matriks variant
-// via config env_variant (ganti angka + restart game, tanpa
-// download ulang), khusus environment/toys:
-//  0 = compact saja, prelit/NightVC/BinMesh/MeshExt DIPERTAHANKAN
-//      (0.9.14 BAWAAN: env load terbukti Nezuko 0.9.13 sesudah fix
-//      padding IMG; variant5 membuang prelit/NightVC -> jalan hitam)
-//  1 = compact + strip NightVC 0x253F2F9
-//  2 = compact + strip MeshExtension 0x253F2FD
-//  3 = compact + strip BinMesh 0x50E (materialId sudah diperbaiki)
-//  4 = compact + tambah normals terhitung (prelit/NightVC tetap)
-//  5 = compact + SEMUA (strip Night/MeshExt/BinMesh, buang
-//      prelit, tambah normals) -> format seperti bat 0x10036
-//  6 = TANPA compact + semua (isolasi bug compact sendiri)
-//  7 = compact + buang prelit + tambah normals (Night/BinMesh tetap)
-// env_compact=0 = DFF asli tanpa transform apa pun (baseline raw).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct EnvXform
 {
     bool compact = true;
@@ -1285,7 +1280,7 @@ static EnvXform EnvXformForVariant(int variant)
         x.removePrelit = x.addNormals = true;
         break;
     case 7: x.removePrelit = x.addNormals = true; break;
-    default: break; // 0 = compact saja
+    default: break; 
     }
     return x;
 }
@@ -1304,8 +1299,8 @@ static const char* EnvVariantName(int variant)
     }
 }
 
-// Transform satu chunk Geometry (off menunjuk header chunk).
-// Return false = tidak diubah / tidak aman diubah.
+
+
 static bool CompactGeometryChunk(const std::string& d, size_t off,
                                  std::string& out, const EnvXform& xf)
 {
@@ -1313,7 +1308,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     uint32_t ver = Rd32At(d, off + 8);
     if (type != 0x0F || off + 12 + size > d.size()) return false;
     size_t end = off + 12 + size;
-    // Kumpulkan child langsung.
+    
     struct Kid { uint32_t type, size, ver; size_t off; };
     std::vector<Kid> kids;
     for (size_t cur = off + 12; cur < end; )
@@ -1336,15 +1331,15 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     if (st->size < 16) return false;
     uint32_t fmt = Rd32At(d, base), ntri = Rd32At(d, base + 4);
     uint32_t nvert = Rd32At(d, base + 8), nmorph = Rd32At(d, base + 12);
-    if (fmt & 0x01000000) return false; // native, jangan sentuh
+    if (fmt & 0x01000000) return false; 
     if (!nvert || !ntri || !nmorph || nmorph > 16) return false;
-    // 0.9.11 guard: tolak geometry absurd sebelum alokasi besar.
+    
     if (nvert > (1u << 20) || ntri > (1u << 20)) return false;
     uint32_t uvsets = (fmt >> 16) & 0xFF;
     if (!uvsets && (fmt & 0x80)) uvsets = 2;
     else if (!uvsets && (fmt & 0x04)) uvsets = 1;
     if (uvsets > 8) return false;
-    // Layout struct harus persis.
+    
     size_t expect = 16;
     size_t prelitOff = 0, uvOff = 0, triOff = 0;
     if (fmt & 0x08) { prelitOff = expect; expect += (size_t)nvert * 4; }
@@ -1361,13 +1356,13 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
                   (hasN ? (size_t)nvert * 12 : 0);
     }
     if (expect != st->size) return false;
-    // Extension: BinMesh + NightVC; Skin = batal (bukan env murni).
-    // 0.9.9: indeks, BUKAN pointer ke variabel loop lokal. Di 0.9.8
-    // binmesh/night = &k (Kid lokal loop) sehingga sesudah loop
-    // keduanya menunjuk Kid terakhir; parse BinMesh membaca chunk
-    // yang salah dan CompactGeometryChunk selalu gagal di device
-    // (env_compact_models=0 walau env_compact=1). Harness Python
-    // tidak menangkapnya karena logika Python benar.
+    
+    
+    
+    
+    
+    
+    
     int binmeshIdx = -1;
     int nightIdx = -1;
     std::vector<Kid> extKids;
@@ -1378,14 +1373,14 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             if (cur + 12 > ext->off + 12 + ext->size) return false;
             Kid k{Rd32At(d, cur), Rd32At(d, cur + 4), Rd32At(d, cur + 8), cur};
             if (cur + 12 + k.size > ext->off + 12 + ext->size) return false;
-            if (k.type == 0x116) return false; // Skin plugin
+            if (k.type == 0x116) return false; 
             if (k.type == 0x50E) binmeshIdx = (int)extKids.size();
             if (k.type == 0x253F2F9) nightIdx = (int)extKids.size();
             extKids.push_back(k);
             cur += 12 + k.size;
         }
     }
-    // Referensi vert + peta material BinMesh.
+    
     std::vector<char> referenced(nvert, 0);
     struct Tri { uint16_t v2, v1, mat, v3; };
     std::vector<Tri> tris(ntri);
@@ -1463,7 +1458,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
                     xf.stripBinMesh || xf.addNormals || xf.removePrelit;
     if (newVert == nvert && !matFixNeeded && !anyXform) return false;
     if (!newVert) return false;
-    // NightVC harus persis magic + nvert warna (atau nvert warna).
+    
     size_t nightColorOff = 0;
     bool nightMagic = false;
     if (night)
@@ -1481,9 +1476,9 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     std::vector<uint32_t> keep;
     for (uint32_t i = 0; i < nvert; i++)
         if (referenced[i]) { remap[i] = (uint32_t)keep.size(); keep.push_back(i); }
-    // Struct baru. 0.9.10: fmt bisa berubah (buang prelit 0x08,
-    // tambah normals 0x10). Normals dihitung dari triangle
-    // (urutan v1,v2,v3 memberi nz positif mayoritas di laeroad01).
+    
+    
+    
     uint32_t newFmt = fmt;
     if (xf.removePrelit) newFmt &= ~0x08u;
     if (xf.addNormals) newFmt |= 0x10u;
@@ -1515,16 +1510,16 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     {
         size_t mo = base + morphDataOff[m];
         uint32_t hasV = Rd32At(d, mo + 16), hasN = Rd32At(d, mo + 20);
-        newStruct.append(d, mo, 16); // bsphere
+        newStruct.append(d, mo, 16); 
         Wr32(newStruct, hasV);
         Wr32(newStruct, (hasN || xf.addNormals) ? 1 : 0);
         size_t p = mo + 24;
-        // 0.9.11 FIX crash startup 0.9.10 (SIGBUS BUS_ADRALN di
-        // CompactGeometryChunk, OnModLoad): offset morph verts
-        // laeroad01 align 1 mod 4 di dalam string DFF, jadi
-        // reinterpret_cast<const float*> + deref = unaligned float
-        // load, fatal di ARM32 (host x86 menoleransi, makanya host
-        // test 0.9.10 lolos). Baca float HANYA via memcpy.
+        
+        
+        
+        
+        
+        
         size_t vertsOff = 0;
         bool hasVerts = false;
         if (hasV)
@@ -1542,7 +1537,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
         }
         else if (xf.addNormals)
         {
-            // Normals per-vertex dari triangle (area-weighted).
+            
             std::vector<std::array<double, 3>> acc(nvert, {0, 0, 0});
             if (hasVerts)
             {
@@ -1575,7 +1570,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             }
         }
     }
-    // Extension baru (BinMesh/NightVC diremap, lain apa adanya).
+    
     std::string newExt;
     if (ext)
     {
@@ -1586,7 +1581,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             if ((xf.stripNight && k.type == 0x253F2F9) ||
                 (xf.stripMeshExt && k.type == 0x253F2FD) ||
                 (xf.stripBinMesh && k.type == 0x50E))
-                continue; // 0.9.10 env-matrix strip
+                continue; 
             if ((int)ki == binmeshIdx)
             {
                 std::string bm;
@@ -1723,18 +1718,18 @@ static std::string EnvCompactDff(const std::string& data,
 }
 
 
-// 0.9.16 toys normalize (para_pack id=3026, Nezuko 0.9.15):
-// redirect dff_ok, TexFind 'neckgold_neckgold' terlayani, tapi
-// status tidak pernah 1: loop RequestModel flags=0xC status=2 ->
-// RemoveModel, LoadAll keluar para_pack=2, textdraw putih.
-// Bedah byte-level: geometry fmt 0x10037 (bit0 TRISTRIP) padahal
-// BinMesh flags=0 (triangle list, 3174 indeks = 1058 tri persis),
-// beda dari bat/desert 0x10036 + BinMesh flags=0 yang load aman.
-// Plus ekor padding nol 763 byte sesudah clump. Geometry sendiri
-// bersih (indeks/UV/normals/sphere valid, tekstur ada di TXD).
-// Fix KHUSUS toys: samakan fmt ke triangle-list bila BinMesh
-// flags=0, buang ekor sesudah chunk clump teratas. Kategori lain
-// tidak disentuh sama sekali.
+
+
+
+
+
+
+
+
+
+
+
+
 static int g_ToysNormalized = 0;
 static bool ToysNormChunk(std::string& d, size_t off, size_t end,
                           int depth, bool& changed)
@@ -1744,7 +1739,7 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
     memcpy(&type, d.data() + off, 4);
     memcpy(&size, d.data() + off + 4, 4);
     if (off + 12 + size > end) return false;
-    if (type == 0x0F) // Geometry: cek fmt vs BinMesh di extension
+    if (type == 0x0F) 
     {
         size_t cur = off + 12, pend = off + 12 + size;
         size_t fmtOff = 0; uint32_t fmt = 0; bool binList = false;
@@ -1759,7 +1754,7 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
                 fmtOff = cur + 12;
                 memcpy(&fmt, d.data() + fmtOff, 4);
             }
-            if (ct == 0x03) // Extension: cari BinMesh 0x50E
+            if (ct == 0x03) 
             {
                 size_t ecur = cur + 12, epend = cur + 12 + cs;
                 while (ecur + 12 <= epend)
@@ -1805,16 +1800,16 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
     return cur == pend;
 }
 
-// 0.9.19 toys variant matrix (para_pack Convert hasil=0 di 0.9.18,
-// neckgold terlayani): satu-satunya beda struktural tersisa vs
-// bat/desert yang load adalah atomic extension RightToRender 0x1F
-// (+MatFX yang sudah di-strip sanitizer), MeshExtension, texture
-// filtering 0x11106 vs 0x10106, dan surface ambient/specular.
-// toys_variant: 0=0.9.18, 1=strip RightToRender+MeshExt (GAGAL device),
-// 3=DFF mentah = BAWAAN sejak 0.9.20 (para_pack Convert hasil=1 status=1
-// Nezuko 0.9.19; variant 1/2 hasil=0). Transform toys JANGAN dijadikan bawaan lagi.
-// 2=1+strip BinMesh, 3=DFF mentah (tanpa sanitize/compact/normalize,
-// ditangani BuildImg), 4=1+normalisasi filter/surface seperti bat.
+
+
+
+
+
+
+
+
+
+
 static bool ToysStripChunk(const std::string& d, size_t off, size_t end,
                            int depth, int variant, std::string& out,
                            bool& changed)
@@ -1853,7 +1848,7 @@ static void ToysNormalizeMaterialTexture(std::string& d, size_t off,
     if (depth > 16 || off + 12 > end) return;
     uint32_t type = Rd32At(d, off), size = Rd32At(d, off + 4);
     if (off + 12 + size > end) return;
-    if (type == 0x07) // Material: struct payload ambient/specular/diffuse
+    if (type == 0x07) 
     {
         size_t cur = off + 12, pend = off + 12 + size;
         while (cur + 12 <= pend)
@@ -1873,7 +1868,7 @@ static void ToysNormalizeMaterialTexture(std::string& d, size_t off,
         }
         return;
     }
-    if (type == 0x06) // Texture: struct filtering/addressing
+    if (type == 0x06) 
     {
         size_t cur = off + 12, pend = off + 12 + size;
         while (cur + 12 <= pend)
@@ -1911,7 +1906,7 @@ static std::string ToysNormalizeDff(const std::string& data,
     if (!ConfigInt("toys_normalize", 1)) return data;
     int variant = ConfigInt("toys_variant", 3);
     if (variant < 0 || variant > 4) variant = 3;
-    if (variant == 3) return data; // 0.9.20 LOCK-IN: toys mentah terbukti Convert hasil=1 (para_pack Nezuko); sanitize/normalize/strip merusak convert
+    if (variant == 3) return data; 
     std::string d = data;
     bool changed = false;
     if (variant == 1 || variant == 2 || variant == 4)
@@ -1950,13 +1945,13 @@ static std::string ToysNormalizeDff(const std::string& data,
 }
 
 
-// 0.9.17 ANR fix: cache vloader.img. Manifest berisi hash input
-// (versi + config + nama/kategori/ukuran/mtime tiap DFF aktif)
-// dan daftar entri sektor. Bila hash cocok DAN file IMG ada,
-// ukurannya persis, header VER2 + direktori entri cocok, dan
-// file berakhir di akhir sektor terakhir (aturan padding
-// permanen 0.9.13), rebuild dilewati: tidak ada sanitize/
-// compact/normalize/tulis 10MB ulang tiap launch.
+
+
+
+
+
+
+
 static std::string SkinFilePath(const std::string& fileNameLower)
 {
     std::string base = fileNameLower.substr(0, fileNameLower.rfind('.'));
@@ -1989,7 +1984,7 @@ static uint64_t ImgInputHash(const std::map<std::string, SkinInfo>& skins)
     for (const auto& kv : g_ConfigRaw) { mix(kv.first); mix(kv.second); }
     for (const auto& kv : skins)
     {
-        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; // UI8: kategori digerbang live di redirect
+        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; 
         mix(kv.first); mix(kv.second.category);
         struct stat st{};
         std::string path = SkinFilePath(kv.first + ".dff");
@@ -2036,7 +2031,7 @@ static bool TryImgCache(const std::map<std::string, SkinInfo>& skins,
     struct stat st{};
     if (!StatPath(imgPath, st) || st.st_size != imgBytes || imgBytes % 2048 != 0)
         return false;
-    // Validasi header + direktori + akhir sektor terakhir (pad rule).
+    
     std::string hdr = ReadWholeFile(imgPath, 8 + 32 * ents.size());
     if (hdr.size() < 8 + 32 * ents.size() || hdr.compare(0, 4, "VER2") != 0)
         return false;
@@ -2103,24 +2098,24 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     {
         const std::string& name = kv.first;
         if (!kv.second.dff) { g_SkinState[name] = "tanpa_dff"; continue; }
-        // UI8: semua kategori di-pack; aktif/mati per baris+item
-        // digerbang live saat redirect (reload tanpa relog).
+        
+        
         if (!SkinEnabled(name)) { g_SkinState[name] = "nonaktif"; continue; }
 
-        // 0.7.10: TXD TIDAK di-pack ke IMG dan tidak di-redirect.
-        // Ghidra libGTASA: pool streaming ms_memoryAvailable hanya
-        // 25,6MB dan accounting murni cdSize sektor. TXD PC tidak
-        // pernah di-parse game mobile (CTxdStore stub, id TXD skip
-        // parsing), tekstur datang dari callback Vloader yang baca
-        // file .txd langsung. Tapi redirect TXD benson cdSize 9608
-        // sektor = 19,68MB accounting, benson saja 97,4% pool, set
-        // 12 model 156% pool. Load benson memaksa eviction massal
-        // RemoveLoadedVehicle -> DeleteCollisionModel -> heap
-        // corruption. Tanpa TXD di IMG accounting benson tinggal
-        // DFF 5,25MB dan total set ~10,2MB.
-        // Basis bersih: 0.7.5 persis + perubahan ini saja. Strip
-        // UV2 (0.7.7) dan Collision (0.7.8) TIDAK dibawa; keduanya
-        // sudah gugur dan Collision itu data struktural.
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         const struct { const char* ext; uint32_t chunk; bool present; } parts[1] = {
             {".dff", 0x10, kv.second.dff},
         };
@@ -2149,8 +2144,8 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
             if (part.chunk == 0x10 && kv.second.category == "toys" &&
                 ConfigInt("toys_variant", 3) == 3)
             {
-                // 0.9.19 variant3: DFF toys mentah persis file user
-                // (isolasi sanitize/compact/normalize), IMG pad tetap.
+                
+                
                 en.data = data;
                 VLog("DFF %s [toys] toys_variant=3 DFF mentah tanpa transform",
                      fileName.c_str());
@@ -2175,17 +2170,17 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
         return 0;
     }
 
-    // 0.8.8: urutan IMG vehicle,skin,weapon,object (bukan alfabet).
-    // Di 0.8.7 bat masuk sebelum benson sehingga offset benson
-    // geser 99->390 dan benson crash saat load, padahal 0.8.6
-    // (offset 99) spawn/dikendarai aman. Urutan ini mengembalikan
-    // layout vehicle+skin seperti 0.8.6, weapon/object sesudahnya.
+    
+    
+    
+    
+    
     auto catRank = [](const std::string& c) {
         if (c == "vehicle") return 0;
         if (c == "skin") return 1;
         if (c == "weapon") return 2;
         if (c == "toys") return 4;
-        return 3; // environment
+        return 3; 
     };
     std::sort(entries.begin(), entries.end(),
               [&](const Entry& a, const Entry& b) {
@@ -2223,24 +2218,24 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
         strncpy(nameBuf, en.name.c_str(), sizeof(nameBuf) - 1);
         fwrite(nameBuf, 1, 24, f);
     }
-    // 0.9.13 FIX env freeze (tersangka utama, bukti log 0.9.12):
-    // laeroad01 selalu entri TERAKHIR IMG (rank environment
-    // sesudah vehicle/skin/weapon) dan BuildImg lama hanya
-    // menulis en.data.size() byte tanpa padding ke akhir sektor.
-    // cdSize=47 sektor=96256 byte tapi file berakhir 711 byte
-    // lebih awal (variant5: 95545 byte) -> baca CdStream melewati
-    // EOF, status streaming macet 3 (reading), ConvertBufferToObject
-    // tidak pernah terpanggil (bracket 0.9.11 tidak mencatat
-    // Convert masuk), TexFind teksturnya tidak pernah jalan.
-    // Semua transform DFF variant 0-7 freeze sama karena ukuran
-    // file selalu kurang dari cdSize*2048 untuk entri terakhir.
-    // Model lain aman karena entri sesudahnya mengisi padding-nya.
-    // Fix: pad SETIAP entri dengan nol sampai sectors*2048.
-    // 0.9.14 LOCK-IN (device-proven Nezuko 2026-12-15, report
-    // Vloader_0_ltic.zip: img_pad_bytes=9218, Convert masuk/keluar
-    // status=1, env tampil tanpa freeze): padding sektor ini
-    // PERMANEN, jangan dihapus/diubah. Harness wajib sebelum
-    // rilis apa pun: tools/verify_img_pad.py.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     g_ImgPadBytes = 0;
     static const char kZeros[2048] = {0};
     for (const auto& en : entries)
@@ -2257,8 +2252,8 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     long imgEnd = ftell(f);
     fclose(f);
     g_ImgFileBytes = imgEnd;
-    // 0.9.14 regression guard: file IMG WAJIB berakhir persis di
-    // akhir sektor terakhir (sector = sektor bebas berikutnya).
+    
+    
     if (imgEnd != static_cast<long>(sector) * 2048L)
         VLog("PERINGATAN IMG: ukuran file %ld != %ld (akhir sektor "
              "terakhir); padding sektor rusak, entri terakhir bisa "
@@ -2277,18 +2272,18 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     return static_cast<int>(entries.size());
 }
 
-// 0.9.13 diag modelInfo/LOD/collision/TXD: dump mentah field
-// CBaseModelInfo untuk environment/toys/weapon (bat pembanding
-// atomic yang load aman vs laeroad01 building atomic).
-// Interpretasi dari Ghidra Alyn arm64 ConvertBufferToObject:
-// txd index = int16 di info+0x24, diteruskan ke
-// CTxdStore::SetCurrentTxd; LoadAtomicFile: atomic ptr di
-// atomicModelInfo+0x40, flags ushort +0x2c (SetAtomicModelInfoFlags,
-// bit 0x80 = own col model), colModel ptr +0x30
-// (DeleteCollisionModel/SetColModel, run-env913 2026-12-15).
-// Offset arm32 TIDAK diasumsikan sama: dump u32 mentah saja,
-// perbandingan bat vs laeroad01 di log yang menentukan field-nya.
-// Semua baca via memcpy (alignment-safe, pelajaran 0.9.10).
+
+
+
+
+
+
+
+
+
+
+
+
 static void LogModelInfoFields(const char* when, const std::string& name,
                                int id, void* info)
 {
@@ -2337,7 +2332,7 @@ static void LogModelInfo(const char* when, const std::string& name)
         if (si)
             VLog("  StreamingInfo[%d] image=%u cdPosn=%u cdSize=%u status=%u flags=0x%X",
                  id, si->m_image, si->m_cdPosn, si->m_cdSize, si->m_status, si->m_flags);
-        // 0.9.13: field modelInfo env/toys + weapon (bat pembanding)
+        
         auto catIt = g_LastSkins.find(name);
         if (catIt != g_LastSkins.end() &&
             (catIt->second.category == "environment" ||
@@ -2347,7 +2342,7 @@ static void LogModelInfo(const char* when, const std::string& name)
     }
 }
 
-// Cek satu entri IMG sudah menimpa StreamingInfo target atau belum.
+
 static bool EntryRedirected(const std::string& fileName, int* outId, StreamingInfoLayout** outSi)
 {
     std::string base = fileName.substr(0, fileName.size() - 4);
@@ -2383,153 +2378,153 @@ static int CountRedirected()
 }
 
 
-// ---------------------------------------------------------------- tekstur
-// Di mobile, TXD PC tidak dipakai game: tekstur dicari by-name lewat
-// RwTexture find callback (texdb). Kita bungkus callback itu: nama tekstur
-// skin kita dibuatkan RwTexture dari TXD (DXT1/DXT5 didecode ke RGBA),
-// nama lain diteruskan ke callback asli game.
+
+
+
+
+
 struct SkinTexture { int w = 0; int h = 0; std::vector<uint8_t> rgba; };
-static std::map<std::string, SkinTexture, std::less<>> g_SkinTextures; // nama lower -> RGBA (less<> = lookup string_view tanpa alokasi, 0.9.38)
+static std::map<std::string, SkinTexture, std::less<>> g_SkinTextures; 
 static std::map<std::string, void*, std::less<>>       g_RwTextureCache;
 static bool g_TexturesLoaded = false;
-static int g_TxdFilesLoaded = 0;      // 0.9.7: semua .txd termasuk txd_only
-static int g_EnvPlaceholders = 0;     // 0.9.7: placeholder tekstur hilang env/toys
-// Beta 1.0 UI2: nama tekstur kategori toys/environment. Bukti report
-// James 2026-12-17 23:42 (Vloader-773f8f75): para_pack redirect dff_ok,
-// parapakx +2 tekstur di cache, tapi TexFind 'neckgold_neckgold' TIDAK
-// pernah diminta dan backpack/helm toys tampil putih. Jalur tekstur
-// attached-object di James melewati TexFind (sama pola HUD/map yang
-// terbukti lewat texdb/RwTextureRead). Nama toys/env dilayani juga di
-// hook RwTextureRead + GetTexture sebelum texdb; kategori lain tidak
-// berubah (prioritas stok generik vehicle/skin/weapon tetap).
+static int g_TxdFilesLoaded = 0;      
+static int g_EnvPlaceholders = 0;     
+
+
+
+
+
+
+
+
 static std::set<std::string, std::less<>> g_ToysEnvTexNames;
 static std::atomic<int> g_ToysTexReadServed{0};
 static std::atomic<int> g_ToysTexDbServed{0};
-// Beta 1.0 UI3: nama tekstur DFF per model toys/env (urutan material)
-// + counter patch material langsung sesudah RpGeometryStreamRead.
+
+
 static std::map<std::string, std::vector<std::string>> g_ModelTexNames;
-// UI10 audit reload semua baris: pemilik tekstur model (nama
-// tekstur -> model DFF yang mereferensikannya, generik vehicle*/
-// remap* dikecualikan). Tekstur hanya dilayani bila baris Model
-// aktif DAN minimal satu pemiliknya aktif; dulu per-item model
-// tidak menggerbang tekstur sama sekali.
+
+
+
+
+
 static std::map<std::string, std::set<std::string>, std::less<>> g_TexOwners;
 static std::atomic<int> g_ToysMatSeen{0};
 static std::atomic<int> g_ToysMatNull{0};
 static std::atomic<int> g_ToysMatPatched{0};
-static std::atomic<int> g_ToysMatOffset{-1}; // UI4: offset matList terbukti di device
-// 0.9.20 HUD loader (hal kecil): vloader/hud/ + subfolder
-// crosshair/radar/font/icons/map. PNG per nama tekstur + file .txd
-// apa pun (hud.txd/fonts.txd/fronten2.txd/icons4.txd/radar00.txd..)
-// didecode ke cache TexFind yang sama, prioritas tertinggi.
-// Nama terbukti dari hud.txd contoh VoN: fist, siteM16, siterocket,
-// radardisc, radarRingPlane, radar_* (ikon), arrow, skipicon;
-// icons4.txd: heart, salogo64, diskmetal32, blugrad32.
+static std::atomic<int> g_ToysMatOffset{-1}; 
+
+
+
+
+
+
+
 static int g_HudTxdFiles = 0;
 static int g_HudTextures = 0;
-// 0.9.21: map HUD terpisah, diisi SINKRON kecil di OnModLoad
-// (hud.txd+icons4.txd+3 PNG contoh VoN <1MB) lalu read-only.
-// Bukti 0.9.20 Nezuko: 74 nama HUD masuk cache prep latar, tapi
-// callback baru terpasang 21:39:13 di CGame::Process pertama,
-// sesudah CHud/CFont/CRadar Initialise memuat sprite-nya; tidak
-// ada TexFind fist/siteM16/radardisc/radar_*/font sesudah itu.
-// Map terpisah = TexFind awal hanya baca map ini (tidak balapan
-// thread latar yang menulis g_SkinTextures model).
+
+
+
+
+
+
+
+
 static std::map<std::string, SkinTexture, std::less<>> g_HudSkinTextures;
 static std::atomic<bool> g_HudLoaded{false};
 static bool g_HudEarlyHookInstalled = false;
 static std::string g_HudCallbackAt = "belum";
 static std::atomic<int> g_HudServed{0};
-static std::atomic<int> g_HudReadServed{0};      // 0.9.22: lewat hook RwTextureRead
-static std::atomic<int> g_HudRasterSwap{0};      // UI18: entri HUD ter-swap raster
-static std::atomic<int> g_HudRasterSwapFail{0};  // UI18: stok/custom tidak ketemu
-static std::atomic<int> g_AnimStockExtracted{0}; // UI18: IFP stok dari IMG game
-static std::atomic<int> g_AnimStockLoaded{0};    // UI18: direct-load stok sukses
-static std::atomic<int> g_HudStockCaptured{0};   // UI19: stok HUD tertangkap sebelum custom
-static std::atomic<int> g_AnimReloadLoads{0};    // UI20: direct-load anim saat reload (1x)
-static std::atomic<int> g_AnimTotalTimeFixed{0}; // UI20: hierarchy CalcTotalTime sesudah load
+static std::atomic<int> g_HudReadServed{0};      
+static std::atomic<int> g_HudRasterSwap{0};      
+static std::atomic<int> g_HudRasterSwapFail{0};  
+static std::atomic<int> g_AnimStockExtracted{0}; 
+static std::atomic<int> g_AnimStockLoaded{0};    
+static std::atomic<int> g_HudStockCaptured{0};   
+static std::atomic<int> g_AnimReloadLoads{0};    
+static std::atomic<int> g_AnimTotalTimeFixed{0}; 
 static bool g_HudReadHookInstalled = false;
-static bool g_MapGetTexHookInstalled = false; // 0.9.25
-static std::atomic<int> g_MapGetTexServed{0}; // 0.9.25: lewat GetTexture
-static std::atomic<int> g_MapGetTexCalls{0}; // 0.9.26 diag
-static std::atomic<int> g_MapReqCalls{0}; // 0.9.26 diag
+static bool g_MapGetTexHookInstalled = false; 
+static std::atomic<int> g_MapGetTexServed{0}; 
+static std::atomic<int> g_MapGetTexCalls{0}; 
+static std::atomic<int> g_MapReqCalls{0}; 
 static bool g_MapReqHookInstalled = false;
-static std::atomic<int> g_MapTileServed{0}; // 0.9.27: tulis gRadarTextures
-static std::atomic<int> g_MapStreamCalls{0}; // 0.9.27 diag
+static std::atomic<int> g_MapTileServed{0}; 
+static std::atomic<int> g_MapStreamCalls{0}; 
 static bool g_MapStreamHookInstalled = false;
-// 0.9.29: pause freeze + model putih. Bukti 0.9.28 Nezuko: map
-// jalan (served=272 decoded=144 bytes=37MiB) tapi pause map/
-// pengaturan freeze tidak responsif; decode tile sinkron di thread
-// game (total 1124ms, maks 76ms/tile) di hook Request/Stream, dan
-// g_TexFindMutex dipegang selama decode map + panggilan TexFind
-// asli -> load tekstur model asli ikut stall/putih. Fix: mutex
-// map terpisah, TexFind asli di luar mutex, decode tile HANYA di
-// thread latar predecode (prioritas rendah), Request/Stream hanya
-// menulis tile yang sudah ter-decode, sweep Stream di-throttle.
+
+
+
+
+
+
+
+
+
 static std::mutex g_MapMutex;
 static std::atomic<bool> g_MapPredecodeDone{false};
 static std::atomic<int> g_MapPredecoded{0};
-static std::atomic<bool> g_MapPredecodeEnabled{false}; // 0.9.32
-static std::map<std::string, std::string> g_HudTextureNames; // nama -> sumber
-// 0.9.23 perf: indeks HUD hash FNV-1a lowercase, tanpa alokasi string
-// di hook RwTextureRead/TexFind (jalur panas, dipanggil tiap tekstur).
-// Nama di-scan sinkron murah di OnModLoad (header TXD + nama PNG),
-// decode RGBA di thread latar; hook nama HUD menunggu hud_ready,
-// nama non-HUD langsung diteruskan tanpa menunggu/mutex/log.
+static std::atomic<bool> g_MapPredecodeEnabled{false}; 
+static std::map<std::string, std::string> g_HudTextureNames; 
+
+
+
+
+
 struct HudEntry {
     std::string name;
-    const SkinTexture* tex = nullptr; // HUD eager saja; map lazy = nullptr
+    const SkinTexture* tex = nullptr; 
     std::atomic<void*> rw{nullptr};
     std::atomic<bool> logged{false};
-    // 0.9.24 lazy map: index nama -> path sumber (PNG menang atas TXD,
-    // sama seperti eager). Tile TIDAK di-decode saat scan/startup.
+    
+    
     bool isMap = false;
-    // UI18: swap raster langsung untuk sprite HUD yang sudah
-    // memegang RwTexture (fist/siteM16/radar_*/radardisc/font).
-    // ReInitialise terbukti tidak membaca ulang sprite (UI17
-    // hud_read_served tetap 72 sesudah 10x reload), jadi gerbang
-    // saja tidak mengubah tampilan. Raster custom/stok disimpan
-    // sekali, lalu dipasang ke KEDUA objek RwTexture (kita +
-    // texdb stok) supaya pemegang mana pun tampil benar.
+    
+    
+    
+    
+    
+    
+    
     void* stockRw = nullptr;
     void* customRaster = nullptr;
     void* stockRaster = nullptr;
-    bool stockCaptured = false; // UI19: stok ditangkap SEBELUM custom dibuat
-    std::atomic<long long> lastCaptureTryMs{0}; // UI21 throttle retry capture
-    std::string requestedName;  // UI20: case persis permintaan game (siteM16, radar_CJ)
+    bool stockCaptured = false; 
+    std::atomic<long long> lastCaptureTryMs{0}; 
+    std::string requestedName;  
     bool hudRasterInit = false;
     bool hudShowingCustom = true;
     bool srcIsTxd = false;
     std::string srcPath;
-    std::atomic<bool> mapFailed{false}; // decode gagal: jangan retry tiap frame
+    std::atomic<bool> mapFailed{false}; 
 };
-// 0.9.24 lazy map: config di-cache saat ScanHudNames (sebelum hook
-// jalan) supaya jalur panas tidak membaca map config.
+
+
 static std::atomic<bool> g_MapLazy{true};
 static std::atomic<int> g_MapMaxSize{256};
-static std::atomic<long long> g_MapMaxBytes{64ll << 20}; // 0.9.28 budget raster map
+static std::atomic<long long> g_MapMaxBytes{64ll << 20}; 
 static std::atomic<int> g_MapIndexed{0};
-static std::atomic<int> g_MapServed{0};       // total serve lazy (RwRead+TexFind)
-static std::atomic<int> g_MapDecoded{0};      // tile unik berhasil di-decode
+static std::atomic<int> g_MapServed{0};       
+static std::atomic<int> g_MapDecoded{0};      
 static std::atomic<int> g_MapFailed{0};
-static std::atomic<long long> g_MapDecodeMs{0};     // total decode+create
-static std::atomic<long long> g_MapDecodeMaxMs{0};  // tile terlama
-static std::atomic<long long> g_MapBytes{0};        // total RGBA raster ter-cache
-// 0.9.38 perf/stabilitas (bukti ANR sekali 0.9.37, burst decode
-// 144 tile <1 detik di thread game): budget decode tile per
-// 100ms, tunggu HUD terbatas, cap tekstur bisa diturunkan user
-// device lemah. Semua di-cache dari config sebelum hook jalan;
-// nilai bawaan = perilaku terbukti kecuali anti-burst/anti-ANR.
+static std::atomic<long long> g_MapDecodeMs{0};     
+static std::atomic<long long> g_MapDecodeMaxMs{0};  
+static std::atomic<long long> g_MapBytes{0};        
+
+
+
+
+
 static std::atomic<int> g_MapDecodePer100ms{4};
 static std::atomic<int> g_MapDecodeDeferred{0};
-static vloader_perf::WindowBudget g_MapDecodeBudget; // di bawah g_MapMutex
+static vloader_perf::WindowBudget g_MapDecodeBudget; 
 static std::atomic<int> g_HudWaitMs{250};
 static std::atomic<int> g_TextureMaxSize{1024};
-static std::atomic<bool> g_DiagTexLog{false}; // cache diag_hooks>=2, jalur panas TexFind
+static std::atomic<bool> g_DiagTexLog{false}; 
 static std::atomic<long long> g_CpuTextureBytesFreed{0};
-// TXD yang SELURUH isinya tile map (mis. radar00.txd per tile):
-// file-nya tidak dibaca eager sama sekali, bukan cuma decode-nya
-// yang dilewati (144 file x ~1MB tetap 180MB IO startup).
+
+
+
 static std::set<std::string> g_HudTxdAllMap;
 static std::unordered_map<uint64_t, HudEntry> g_HudIndex;
 static std::atomic<bool> g_HudReady{false};
@@ -2559,19 +2554,19 @@ typedef void* (*RwTextureSetNameFn)(void* tex, const char* name);
 typedef void* (*RwTextureSetFilterFn)(void* tex, int mode);
 typedef void* (*RwTextureAddRefFn)(void* tex);
 typedef void* (*RwTextureReadFn)(const char* name, const char* mask);
-typedef void* (*TexDbGetTextureFn)(const char* name); // 0.9.25
-typedef void* (*RwTexDictGetCurrentFn)(); // UI23
-typedef void* (*RwTexDictFindNamedFn)(void* dict, const char* name); // UI23
+typedef void* (*TexDbGetTextureFn)(const char* name); 
+typedef void* (*RwTexDictGetCurrentFn)(); 
+typedef void* (*RwTexDictFindNamedFn)(void* dict, const char* name); 
 
-// Beta 1.0 UI6: SEMUA find callback asli unik disimpan berantai.
-// Guard lama hanya simpan terakhir: callback libsamp (18:59:56 di
-// log UI5 James) dibuang saat libGTASA memasang miliknya
-// (18:59:59), tekstur stok SA-MP tertentu NULL -> toys putih.
+
+
+
+
 static vloader_texfind::Chain g_TexFindChain;
 static std::mutex g_TexFindChainMutex;
-static std::atomic<int> g_TexFindChainServed{0}; // dilayani callback lama
-static std::atomic<int> g_TexFindFallbackServed{0}; // UI7: lowercase/texdb
-static void* HookedTexFind(const char* name); // fwd utk AddTexFindOrig
+static std::atomic<int> g_TexFindChainServed{0}; 
+static std::atomic<int> g_TexFindFallbackServed{0}; 
+static void* HookedTexFind(const char* name); 
 static bool AddTexFindOrig(RwTextureFindFn fn)
 {
     std::lock_guard<std::mutex> lk(g_TexFindChainMutex);
@@ -2587,19 +2582,19 @@ static RwTextureSetNameFn g_RwTextureSetName = nullptr;
 static RwTextureSetFilterFn g_RwTextureSetFilter = nullptr;
 static RwTextureAddRefFn  g_RwTextureAddRef = nullptr;
 static RwTextureReadFn    g_OrigRwTextureRead = nullptr;
-static std::atomic<bool> g_HudStockCaptureBypass{false}; // UI19: orig read harus stok, bukan cache kita
-static RwTextureSetFindFn g_OrigRwTexSetFind = nullptr; // setter asli (trampoline hook)
-static TexDbGetTextureFn  g_OrigTexDbGetTexture = nullptr; // 0.9.25 trampoline
-static RwTexDictGetCurrentFn g_RwTexDictGetCurrent = nullptr; // UI23
-static RwTexDictFindNamedFn  g_RwTexDictFindNamed = nullptr; // UI23
-static std::atomic<bool> g_RwTexDictResolved{false}; // UI23
+static std::atomic<bool> g_HudStockCaptureBypass{false}; 
+static RwTextureSetFindFn g_OrigRwTexSetFind = nullptr; 
+static TexDbGetTextureFn  g_OrigTexDbGetTexture = nullptr; 
+static RwTexDictGetCurrentFn g_RwTexDictGetCurrent = nullptr; 
+static RwTexDictFindNamedFn  g_RwTexDictFindNamed = nullptr; 
+static std::atomic<bool> g_RwTexDictResolved{false}; 
 typedef void (*RadarSectionFn)(int x, int y);
 static RadarSectionFn g_OrigRequestMapSection = nullptr;
 static RadarSectionFn g_OrigRemoveMapSection = nullptr;
 static RadarSectionFn g_OrigStreamRadarSections = nullptr;
-// 0.9.27: gRadarTextures = RwTexture* [144] (simbol diekspor,
-// Alyn arm64 0xc21090 size 0x480; Request/Remove/Stream semua
-// mengakses array ini, idx=y*12+x, refCount di +0x64 arm64).
+
+
+
 static void** g_RadarTextures = nullptr;
 static HudEntry* g_MapTileEntries[144] = {};
 static std::atomic<bool> g_MapTileEntriesReady{false};
@@ -2613,7 +2608,7 @@ static uint16_t Rd16(const std::string& d, size_t off)
     uint16_t v = 0; if (off + 2 <= d.size()) memcpy(&v, d.data() + off, 2); return v;
 }
 
-// Decode blok DXT1/DXT5 level-0 ke RGBA8888.
+
 static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
                       int alphaMode, std::vector<uint8_t>& out)
 {
@@ -2633,7 +2628,7 @@ static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
         const uint8_t* blk = src + (by * blocksX + bx) * blockSize;
         uint8_t alpha[16]; memset(alpha, 255, sizeof(alpha));
         const uint8_t* colorBlk = blk;
-        if (alphaMode == 2) // DXT3: alpha 4-bit eksplisit
+        if (alphaMode == 2) 
         {
             for (int i = 0; i < 16; i++)
             {
@@ -2692,14 +2687,14 @@ static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
 }
 
 
-// Decode tekstur TXD uncompressed (8888/888/565/4444/1555) ke RGBA.
+
 static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
                       uint32_t rasterFormat, std::vector<uint8_t>& out)
 {
     uint32_t fmt = rasterFormat & 0x0F00;
-    // 0.9.28: bpp dari format+kedalaman dataSize: 888 bisa 3/4 byte,
-    // LUM8 1 byte. Format tak dikenal ditolak, bukan ditebak 2 byte
-    // (tebakan lama = stripe garbled di tile map non-DXT).
+    
+    
+    
     int bpp = (fmt == 0x0500) ? 4
             : (fmt == 0x0600) ? (srcSize >= static_cast<size_t>(w) * h * 4 ? 4 : 3)
             : (fmt == 0x0400) ? 1
@@ -2718,26 +2713,26 @@ static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
         else
         {
             uint16_t c; memcpy(&c, px, 2);
-            if (fmt == 0x0200)      // 565
+            if (fmt == 0x0200)      
             {
                 dst[0]=static_cast<uint8_t>(((c>>11)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&63)*255/63);
                 dst[2]=static_cast<uint8_t>((c&31)*255/31); dst[3]=255;
             }
-            else if (fmt == 0x0300) // 4444
+            else if (fmt == 0x0300) 
             {
                 dst[0]=static_cast<uint8_t>(((c>>8)&15)*17);
                 dst[1]=static_cast<uint8_t>(((c>>4)&15)*17);
                 dst[2]=static_cast<uint8_t>((c&15)*17);
                 dst[3]=static_cast<uint8_t>(((c>>12)&15)*17);
             }
-            else if (fmt == 0x0A00) // 555
+            else if (fmt == 0x0A00) 
             {
                 dst[0]=static_cast<uint8_t>(((c>>10)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&31)*255/31);
                 dst[2]=static_cast<uint8_t>((c&31)*255/31); dst[3]=255;
             }
-            else                    // 1555
+            else                    
             {
                 dst[0]=static_cast<uint8_t>(((c>>10)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&31)*255/31);
@@ -2750,10 +2745,10 @@ static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
 }
 
 
-// 0.9.28: decode TXD palette (PAL8/PAL4). Layout sesudah header:
-// palette RGBA, rasterSize, index 1 byte/px (atau nibble 4-bit
-// terpaket bila dataSize setengah pixel count). Warna palette
-// urutan RGBA (bukan BGRA seperti raw 8888).
+
+
+
+
 static bool DecodePalette(const uint8_t* src, size_t srcSize, int w, int h,
                           int paletteBytes, std::vector<uint8_t>& out)
 {
@@ -2777,10 +2772,10 @@ static bool DecodePalette(const uint8_t* src, size_t srcSize, int w, int h,
     return true;
 }
 
-// 0.9.4: cap 1024 + power-of-two bersama TXD/PNG (perilaku sama
-// persis dengan cap TXD sejak 0.7.2: nearest-sample downscale).
+
+
 static void CapSkinTexture(SkinTexture& tex, const std::string& label,
-                           int maxSize = 0) // 0 = g_TextureMaxSize (bawaan 1024 terbukti)
+                           int maxSize = 0) 
 {
     if (tex.w <= 0 || tex.h <= 0 ||
         tex.rgba.size() < static_cast<size_t>(tex.w) * tex.h * 4) return;
@@ -2800,11 +2795,11 @@ static void CapSkinTexture(SkinTexture& tex, const std::string& label,
     tex.w = tw; tex.h = th; tex.rgba = std::move(small);
 }
 
-static std::map<std::string, std::string> g_MissingTextures; // model -> daftar nama
-// UI9: tekstur ada di TXD tapi gagal decode (format tak dikenal
-// mis. ETC/PVR/ATC mobile, atau data rusak). Dulu hanya log
-// verbose; nama tetap dihitung "ada" jadi tidak masuk laporan
-// tekstur hilang dan putihnya tanpa penjelasan di status.
+static std::map<std::string, std::string> g_MissingTextures; 
+
+
+
+
 static std::map<std::string, std::string> g_TexDecodeFailed;
 static void ParseTxdTextures(const std::string& skinName, const std::string& txd,
                              std::map<std::string, bool>* outNames = nullptr,
@@ -2817,10 +2812,10 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
     while (off + 12 <= txd.size())
     {
         uint32_t type = Rd32(txd, off), size = Rd32(txd, off + 4);
-        if (type == 0x16) { off += 12; continue; } // dictionary: masuk
-        if (type == 0x15 && size >= 12 + 92)       // texture native
+        if (type == 0x16) { off += 12; continue; } 
+        if (type == 0x15 && size >= 12 + 92)       
         {
-            size_t st = off + 24; // lewati header chunk + header struct
+            size_t st = off + 24; 
             std::string name(txd.data() + st + 8, 32);
             name = name.c_str();
             uint32_t d3d = Rd32(txd, st + 76);
@@ -2828,24 +2823,24 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             uint32_t rasterFormat = Rd32(txd, st + 72);
             int palBytesHdr = vloader_lazy::TxdPaletteBytes(rasterFormat);
             uint32_t dataSize = Rd32(txd, st + 88 + palBytesHdr);
-            // 0.9.3: DXT2 (0x32) = layout DXT3, DXT4 (0x34) = layout DXT5
-            // (premultiplied). Sebelumnya decode=0: taxi grille/badge/
-            // vehiclelights_on/brake + ikon weapon putih polos.
+            
+            
+            
             int alphaMode = (d3d == 0x35545844 || d3d == 0x34545844) ? 1
                           : (d3d == 0x33545844 || d3d == 0x32545844) ? 2 : 0;
             bool isDxt = (d3d == 0x31545844) || alphaMode != 0;
             SkinTexture tex; tex.w = w; tex.h = h;
             const uint8_t* dataPtr =
                 reinterpret_cast<const uint8_t*>(txd.data()) + st + 92;
-            // 0.9.24: tile map TIDAK di-decode eager (lihat lazy_map.h);
-            // di-decode satu-satu saat RwTextureRead memintanya.
+            
+            
             bool skipLazy = skipLazyMap &&
                 (sourceIsMapDir || vloader_lazy::IsMapTextureName(name.c_str()));
             if (skipLazy)
                 VLogV("TXD %s tekstur map '%s' dilewati eager (lazy)", skinName.c_str(), name.c_str());
             int palBytes = palBytesHdr;
-            // Palette: dataPtr menunjuk palette, rasterSize sesudahnya.
-            // Non-palette: dataPtr menunjuk data (dataSize di +88).
+            
+            
             bool inBounds = st + 88 + palBytes + 4 +
                 static_cast<size_t>(dataSize) <= txd.size();
             bool ok = !skipLazy && inBounds && w > 0 && h > 0 && (palBytes > 0
@@ -2875,10 +2870,10 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             if (ok) g_TexDecodeFailed.erase(ToLower(name));
             if (ok)
             {
-                // Batasi 1024 + power-of-two: TXD PC sering berisi tekstur
-                // raksasa/NPOT (benson: 3264x3264, 2048, 1600, 1280, 1000,
-                // 600). Di-decode semua ke RGBA bisa >100MB RAM dan raster
-                // NPOT/raksasa rawan gagal/crash di GPU mobile.
+                
+                
+                
+                
                 CapSkinTexture(tex, skinName + " tekstur '" + name + "'");
                 std::string key = ToLower(name);
                 std::map<std::string, SkinTexture, std::less<>>& dst =
@@ -2898,27 +2893,27 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
 }
 
 
-// ---------------------------------------------------------------- PNG loader (0.9.4)
-// Layout utama (permintaan VoN): folder per-model,
-// vloader/<kategori>/<nama-model>/<nama-tekstur>.png, contoh
-// vehicle/benson/body_bak.png. Layout flat vloader/textures/
-// <nama-tekstur>.png juga didukung dan menang bila nama sama. PNG didecode ke RGBA dan disajikan
-// lewat callback TexFind yang sama seperti tekstur TXD, dengan
-// prioritas di atas TXD untuk nama yang sama. Ini juga cara user
-// melengkapi tekstur yang hilang dari TXD (mis. body_bak.png untuk
-// benson) tanpa mengedit TXD. Decoder: chunk IHDR/PLTE/tRNS/IDAT,
-// inflate zlib bawaan Android, unfilter PNG, color type
-// gray/gray+alpha/palette/RGB/RGBA, bit depth 8/16, non-interlace.
-// Interlace Adam7 dilaporkan gagal decode, tidak ditebak.
-static std::map<std::string, std::string> g_PngFiles;    // nama lower -> path
-static std::map<std::string, std::string> g_PngTextures; // nama lower -> "WxH"
-static std::map<std::string, int> g_PngModelCounts;      // model lower -> jumlah PNG di foldernya
 
-// 0.9.5: rekursi sampai kedalaman 3 supaya layout pack juga
-// terbaca: <kategori>/<model>/<tekstur>.png dan
-// <kategori>/<pack>/<model>/<tekstur>.png, untuk skin, vehicle,
-// weapon, dan object. parentName = folder langsung di atas file
-// (nama model pada layout per-model).
+
+
+
+
+
+
+
+
+
+
+
+static std::map<std::string, std::string> g_PngFiles;    
+static std::map<std::string, std::string> g_PngTextures; 
+static std::map<std::string, int> g_PngModelCounts;      
+
+
+
+
+
+
 static void ScanPngDir(const std::string& dirPath, int depth,
                        const std::string& parentName, bool countModel,
                        std::map<std::string, std::string>& out)
@@ -2949,7 +2944,7 @@ static std::map<std::string, std::string> ScanPngFiles()
     g_PngModelCounts.clear();
     for (const char* cat : {"skin", "skins", "vehicle", "weapon", "object", "environment", "toys"})
         ScanPngDir(Join(g_VloaderDir, cat), 3, "", true, out);
-    // textures/ terakhir: menang atas folder kategori untuk nama sama.
+    
     ScanPngDir(Join(g_VloaderDir, "textures"), 3, "", false, out);
     return out;
 }
@@ -3049,7 +3044,7 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
         else if (colorType == 4) { dst[0] = dst[1] = dst[2] = v8(0); dst[3] = v8(1); }
         else if (colorType == 2) { dst[0] = v8(0); dst[1] = v8(1); dst[2] = v8(2); }
         else if (colorType == 6) { dst[0] = v8(0); dst[1] = v8(1); dst[2] = v8(2); dst[3] = v8(3); }
-        else // palette
+        else 
         {
             size_t idx = px[0];
             if (idx * 3 + 2 < palette.size())
@@ -3060,75 +3055,75 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
     return true;
 }
 
-// ---------------------------------------------------------------- data loader (0.9.4)
-// timecyc.dat / handling.cfg / vehicles.ide / weapon.dat di
-// vloader/data/ di-parse + divalidasi + dilaporkan. Penerapan ke
-// game SENGAJA digerbang mati (data_apply bawaan 0, dan walau =1
-// belum diterapkan): simbol CTimeCycle::Initialise dan
-// cHandlingDataMgr::LoadHandlingData/HandlingFilename terverifikasi
-// export di libGTASA Alyn arm64, tapi BELUM terverifikasi di Nezuko
-// 32-bit dan semantik panggil-ulang/reload file-nya belum terbukti
-// aman. Menebak offset/alamat di sini = risiko crash yang tidak
-// perlu. Probe simbol di bawah mencatat keberadaannya di log device
-// supaya iterasi berikut punya bukti, bukan tebakan.
-static std::map<std::string, std::string> g_DataReport; // kunci -> ringkasan
+
+
+
+
+
+
+
+
+
+
+
+static std::map<std::string, std::string> g_DataReport; 
 static bool g_SymTimeCycleInit = false;
 static bool g_SymHandlingLoad = false;
 static bool g_SymHandlingFilename = false;
 static std::atomic<int> g_TimecycValid{0}, g_TimecycApplied{0}, g_TimecycRows{0};
 static std::atomic<int> g_ColorcycleValid{0}, g_ColorcycleApplied{0}, g_ColorcycleRows{0};
-// 0.9.36: bukti 0.9.35 Nezuko timecyc_applied=1 tapi visual stok.
-// Game membuka literal DATA\TIMECYC.DAT (riset Ghidra); salinan
-// lowercase files/data/timecyc.dat mungkin kalah case/OBB, dan/atau
-// Initialise sudah membaca stok sebelum salinan terlihat. Fix dua
-// jalur aman: salinan uppercase persis literal game + reload
-// CTimeCycle::Initialise(false) SEKALI di thread game (bool tidak
-// dipakai, array statis ditimpa, preseden editor PC). Tanpa hook baru.
+
+
+
+
+
+
+
 typedef void (*TimeCycleInitFn)(bool);
 static TimeCycleInitFn g_TimeCycleInitFn = nullptr;
 static std::atomic<int> g_TimecycReloadWant{0}, g_TimecycReloaded{0};
 static std::atomic<int> g_TimecycUpperApplied{0};
-// 0.9.37: bukti 0.9.36 Nezuko upper_applied=1 + reloaded=1 tapi
-// visual stok (file golden 49 kolom, bukan Senja) -> salinan
-// loose files/data tidak terlihat game sama sekali. Langkah
-// berikutnya yang sudah direncanakan riset: hook
-// CFileMgr::OpenFile, belokkan HANYA TIMECYC.DAT (sesudah
-// SetDir DATA) / DATA\TIMECYC.DAT dan data/colorcycle.dat ke
-// salinan monetloader tervalidasi. Path lain diteruskan persis,
-// mode tulis tidak dibelokkan, gagal redirect = fallback stok,
-// guard rekursi per-thread. Hook hanya dipasang bila gerbang
-// data_apply_timecyc=1 + timecyc_redirect=1 + ada file valid.
+
+
+
+
+
+
+
+
+
+
 typedef uintptr_t (*FileMgrOpenFn)(const char*, const char*);
 static FileMgrOpenFn g_OrigFileMgrOpen = nullptr;
 static bool g_TimecycRedirectHookInstalled = false;
-static std::string g_TimecycRedirectPath;    // absolut monetloader, kosong = tidak valid/mati
+static std::string g_TimecycRedirectPath;    
 static std::string g_ColorcycleRedirectPath;
 static std::atomic<int> g_TimecycRedirectCalls{0}, g_TimecycRedirectServed{0};
 static std::atomic<int> g_ColorcycleRedirectCalls{0}, g_ColorcycleRedirectServed{0};
 static std::atomic<int> g_TimecycRedirectFallback{0};
-// 0.9.39 Anim IFP loader. Bukti disassembly libGTASA arm64:
-// CAnimManager::LoadAnimFiles membuka literal ANIM\PED.IFP via
-// RwStreamOpen(type=2, access=1, filename) lalu LoadAnimFile
-// (RwStream*,true,null); LoadAnimFile(const char*) bentuk sama
-// untuk path lain. Simbol LoadAnimFile/LoadAnimFiles/
-// RegisterAnimBlock terverifikasi export. Block non-ped di
-// streaming IMG tidak membuka file longgar, jadi jalur kita:
-// (1) salin tervalidasi ke <dataPath>/anim + ANIM (loose),
-// (2) redirect CFileMgr::OpenFile sempit anim/*.ifp,
-// (3) hook RwStreamOpen sempit type2/access1 anim/*.ifp.
-// ped.ifp = block inti semua ped, risiko jauh lebih tinggi:
-// gerbang terpisah allow_anim_ped bawaan 0.
+
+
+
+
+
+
+
+
+
+
+
+
 struct AnimFileInfo {
-    std::string path;      // absolut monetloader
+    std::string path;      
     std::string block;
     int animations = 0;
-    std::string names; // daftar animasi (partial IFP terlihat)
+    std::string names; 
     long long bytes = 0;
     bool applied = false;
-    std::string stockPath; // UI18: IFP stok hasil ekstrak IMG game (cache)
+    std::string stockPath; 
     bool stockSearched = false;
 };
-static std::map<std::string, AnimFileInfo> g_AnimFiles; // basename lower
+static std::map<std::string, AnimFileInfo> g_AnimFiles; 
 static std::atomic<int> g_AnimScanned{0}, g_AnimValid{0}, g_AnimApplied{0};
 static std::atomic<int> g_AnimPedSkipped{0};
 static std::atomic<int> g_AnimMergedBlocks{0}, g_AnimStackedFiles{0};
@@ -3137,25 +3132,25 @@ static std::atomic<int> g_AnimRedirectFallback{0};
 static std::atomic<int> g_AnimStreamCalls{0}, g_AnimStreamServed{0};
 static bool g_AnimStreamHookInstalled = false;
 static bool g_SymAnimLoadFiles = false, g_SymAnimLoadFile = false;
-// 0.9.40: bukti James 0.9.39 anim_applied=1 (salinan loose
-// dataPath/anim+ANIM) tapi visual stok, redirect/stream
-// served=0; Nezuko visual berubah juga dengan served=0, jadi
-// jalur yang bekerja di Nezuko = loose copy, dan VFS James
-// tidak melihatnya. Fix client-agnostic: panggil langsung
-// CAnimManager::LoadAnimFile(const char*) SEKALI per file
-// non-ped tervalidasi di thread game sesudah streaming init
-// + anim_direct_delay_sec. Path "anim/<nama>" sengaja bentuk
-// yang dikenali hook RwStreamOpen kita sendiri, jadi file
-// monetloader dilayani hook (counter anim_stream_served =
-// bukti serving) tanpa peduli loose override client. Bila
-// hook mati, game membuka salinan loose seperti sebelumnya.
-// ped.ifp TIDAK direct-load (block inti sudah dimuat game
-// saat startup; reload saat ped hidup risiko tinggi).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 typedef void (*AnimLoadFileFn)(const char*);
 static AnimLoadFileFn g_AnimLoadFileFn = nullptr;
-// UI20: sesudah SATU direct-load, hitung ulang m_fTotalTime
-// tiap hierarchy block (CalcTotalTime psdk). Dua pass UI19
-// terbukti slowmo+berhenti di James.
+
+
+
 typedef void* (*AnimGetBlockFn)(const char*);
 typedef void* (*AnimGetAnimFn)(const char*, const void*);
 typedef void (*AnimCalcTotalTimeFn)(void*);
@@ -3168,11 +3163,11 @@ static std::atomic<int> g_AnimDirectDone{0};
 typedef void* (*RwStreamOpenFn)(int, int, const void*);
 static RwStreamOpenFn g_OrigRwStreamOpen = nullptr;
 
-// Traversal relatif dari root file game (files/) ke target
-// monetloader: files -> <paket> -> data -> Android -> media/...
-// Bentuk bare TIMECYC.DAT dibuka sesudah SetDir("DATA"), jadi
-// satu "../" ekstra. Hanya dibangun bila pola Android/media
-// + Android/data cocok; selain itu kosong (absolut saja).
+
+
+
+
+
 static std::string RedirectTraversal(const std::string& target, bool bareInDataDir)
 {
     const std::string mediaMark = "/Android/media/";
@@ -3194,7 +3189,7 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
         return g_OrigFileMgrOpen(filename, mode);
     if (match.kind == vloader_timecyc::OpenKind::None)
     {
-        // 0.9.39: anim/*.ifp tervalidasi saja, path lain persis.
+        
         std::string base = vloader_anim::ClassifyAnimPath(filename, false);
         auto it = base.empty() ? g_AnimFiles.end() : g_AnimFiles.find(base);
         if (it == g_AnimFiles.end() || !g_LiveAnim.load() ||
@@ -3226,7 +3221,7 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
     bool isTc = match.kind == vloader_timecyc::OpenKind::Timecyc;
     const std::string& target = isTc ? g_TimecycRedirectPath
                                      : g_ColorcycleRedirectPath;
-    // UI8: gerbang live data/timecyc (ikon reload tanpa relog).
+    
     if (!g_LiveData.load() ||
         ItemDisabled(isTc ? "data:timecyc.dat" : "data:colorcycle.dat") ||
         target.empty())
@@ -3322,13 +3317,13 @@ static std::vector<std::string> SplitLines(const std::string& text)
 }
 
 
-// 0.9.39: scan vloader/anim/*.ifp, validasi ANP3 utuh, salin
-// longgar ke <dataPath>/anim/<nama> + <dataPath>/ANIM/<NAMA>
-// (literal game ANIM\PED.IFP uppercase; block lain lowercase
-// tidak terbukti, dua-duanya disiapkan). Marker hash + backup
-// paritas FXP/timecyc: gerbang mati/file hilang/tidak valid ->
-// stok dipulihkan atau salinan kita dihapus. ped.ifp hanya
-// bila allow_anim_ped=1 eksplisit.
+
+
+
+
+
+
+
 static void AnimRestoreDst(const std::string& dst)
 {
     std::string bak = dst + ".vloader-bak";
@@ -3372,7 +3367,7 @@ static void ScanApplyAnim()
 {
     std::string animDir = Join(g_VloaderDir, "anim");
     MkdirRecursive(animDir);
-    // Probe simbol CAnimManager (log/status saja, tidak dipanggil).
+    
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (handle)
     {
@@ -3400,7 +3395,7 @@ static void ScanApplyAnim()
     }
     bool allow = ConfigInt("allow_anim", 1) != 0;
     bool allowPed = ConfigInt("allow_anim_ped", 0) != 0;
-    std::map<std::string, std::string> found; // basename lower -> path
+    std::map<std::string, std::string> found; 
     if (DIR* dir = opendir(animDir.c_str()))
     {
         struct dirent* entry = nullptr;
@@ -3416,11 +3411,11 @@ static void ScanApplyAnim()
         closedir(dir);
     }
     g_AnimScanned.store((int)found.size());
-    // Stacking 0.9.39: kumpulkan file valid, urut prioritas
-    // (mtime naik; anim_order=config daftar basename, yang
-    // belakangan menang), gabung per block sama: animasi nama
-    // sama yang belakangan menang, sisanya tetap ada. Block
-    // beda (dancing vs gang) file masing-masing, aktif bersama.
+    
+    
+    
+    
+    
     struct AnimSrc {
         std::string base, path, content;
         vloader_anim::Result r;
@@ -3549,7 +3544,7 @@ static void ScanApplyAnim()
     int applied = 0;
     for (const auto& kv : g_AnimFiles) if (kv.second.applied) applied++;
     g_AnimApplied.store(applied);
-    // Bersihkan salinan lama yang file sumbernya hilang/digerbang.
+    
     if (!g_DataPath.empty())
     {
         for (const char* sub : {"anim", "ANIM"})
@@ -3584,7 +3579,7 @@ static void ScanApplyAnim()
             AnimRestoreDst(Join(Join(g_DataPath, "anim"), kv.first));
             AnimRestoreDst(Join(Join(g_DataPath, "ANIM"), upper));
         }
-    // 0.9.40: jadwalkan direct LoadAnimFile (thread game).
+    
     {
         int directFiles = 0;
         for (const auto& kv : g_AnimFiles)
@@ -3610,11 +3605,11 @@ static void ScanApplyAnim()
     FlushLog();
 }
 
-// Hook RwStreamOpen sempit: hanya type=2 (filename) + access=1
-// (read, bukti disassembly LoadAnimFiles) + path anim/*.ifp
-// tervalidasi. Semua panggilan lain diteruskan persis.
-// UI18: saat direct-load STOK, hook harus melayani file stok
-// hasil ekstrak IMG walau gerbang anim mati (itulah gunanya).
+
+
+
+
+
 static std::atomic<bool> g_AnimStockServing{false};
 static void* HookedRwStreamOpen(int type, int access, const void* data)
 {
@@ -3678,7 +3673,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
 {
     std::string dataDir = Join(g_VloaderDir, "data");
     MkdirRecursive(dataDir);
-    // Probe simbol (log saja, tidak dipanggil).
+    
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (handle)
     {
@@ -3696,12 +3691,12 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         VLog("DATA data_apply=1 tapi penerapan DIGERBANG: belum terverifikasi "
              "aman di client ini, file hanya di-parse/dilaporkan");
 
-    // 0.9.35 TIMECYC LOADER: validasi ketat (184 baris, kolom
-    // numerik) lalu salin ke <dataPath>/data/ sebelum loading,
-    // TANPA hook/panggil Initialise ulang. Marker hash + backup
-    // paritas FXP: gerbang mati/file hilang/tidak valid ->
-    // stok dipulihkan (backup) atau salinan kita dihapus.
-    // File pendek TIDAK PERNAH disalin (crash sscanf NULL).
+    
+    
+    
+    
+    
+    
     auto applyData = [&](const char* name, const std::string& content,
                          bool valid, int rows,
                          std::atomic<int>* appliedFlag) {
@@ -3767,12 +3762,12 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             VLog("DATA timecyc.dat: %s", g_DataReport["timecyc"].c_str());
         }
         applyData("timecyc.dat", tc, r.valid, r.rows, &g_TimecycApplied);
-        // 0.9.36: literal persis yang dibuka game DATA\TIMECYC.DAT
+        
         applyData("TIMECYC.DAT", tc, r.valid, r.rows, &g_TimecycUpperApplied);
-        // 0.9.37: target redirect OpenFile = file monetloader
-        // tervalidasi itu sendiri, hanya bila gerbang hidup.
+        
+        
         g_TimecycRedirectPath =
-            r.valid ? Join(dataDir, "timecyc.dat") : ""; // UI8 gerbang live di hook
+            r.valid ? Join(dataDir, "timecyc.dat") : ""; 
         if (g_TimecycApplied.load())
             g_DataReport["timecyc"] += ", diterapkan (restart total)";
     }
@@ -3855,8 +3850,8 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
 }
 
 
-// 0.9.20 HUD loader: scan rekursif vloader/hud/ (depth 3, jadi
-// hud/hud.txd, hud/icons/hud.txd, hud/radar/radar00.txd semua kena).
+
+
 static void ScanHudTxdDir(const std::string& dirPath, int depth,
                           std::map<std::string, std::string>& out)
 {
@@ -3874,32 +3869,32 @@ static void ScanHudTxdDir(const std::string& dirPath, int depth,
         std::string lower = ToLower(name);
         if (lower.size() < 5 || lower.substr(lower.size() - 4) != ".txd")
             continue;
-        out[lower] = full; // nama file sama: yang terakhir (alfabet path) menang
+        out[lower] = full; 
     }
     closedir(dir);
 }
 
 static void LoadHudTextures()
 {
-    if (g_HudLoaded.exchange(true)) return; // thread lain sedang kerja; DIA yang publish ready
-    // UI8: decode selalu di latar; serve digerbang g_LiveHudMap.
+    if (g_HudLoaded.exchange(true)) return; 
+    
     std::string hudDir = Join(g_VloaderDir, "hud");
     std::map<std::string, std::string> txds;
     ScanHudTxdDir(hudDir, 3, txds);
     for (const auto& kv : txds)
     {
         bool srcMapDir = vloader_lazy::PathUnderHudMap(kv.second);
-        // 0.9.24: TXD di hud/map/ seluruh isinya lazy per nama; jangan
-        // baca file-nya eager sama sekali (pack map bisa ~180MB).
+        
+        
         if (g_MapLazy.load() && (srcMapDir || g_HudTxdAllMap.count(kv.second)))
         {
             g_HudTxdFiles++;
             VLog("HUD TXD map %s ter-index lazy, tidak dibaca/di-decode eager", kv.first.c_str());
             continue;
         }
-        // TXD raksasa di luar hud/map/ juga jangan dibaca utuh eager:
-        // tile map di dalamnya tetap lazy via fseek, nama non-map di
-        // dalamnya tidak eager (taruh TXD itu di hud/map/ atau pecah).
+        
+        
+        
         struct stat tst{};
         if (g_MapLazy.load() && StatPath(kv.second, tst) &&
             tst.st_size > (32ll << 20))
@@ -3921,15 +3916,15 @@ static void LoadHudTextures()
              g_HudTextureNames.size() - before, g_HudTextureNames.size(),
              g_HudSkinTextures.size());
     }
-    // PNG HUD menang atas TXD HUD dan PNG model/flat: nama file =
-    // nama tekstur persis (fist.png, siteM16.png, radardisc.png,
-    // radar_police.png, font1.png, radar00.png, map.png, ...).
+    
+    
+    
     std::map<std::string, std::string> pngs;
     ScanPngDir(hudDir, 3, "", false, pngs);
     int mapPngSkipped = 0;
     for (const auto& kv : pngs)
     {
-        // 0.9.24: PNG tile map tidak di-decode eager.
+        
         if (g_MapLazy.load() &&
             (vloader_lazy::IsMapTextureName(kv.first.c_str()) ||
              vloader_lazy::PathUnderHudMap(kv.second)))
@@ -3953,22 +3948,22 @@ static void LoadHudTextures()
          "(allow_hud=1, folder hud/ + crosshair/radar/font/icons/map)",
          g_HudTxdFiles, pngs.size(), mapPngSkipped, g_HudTextures,
          g_MapLazy.load() ? 1 : 0, g_MapIndexed.load(), g_MapMaxSize.load());
-    // 0.9.38 race fix: ready dipublish PEKERJA sesudah semua tulis
-    // g_HudSkinTextures/HudEntry.tex selesai (release). Dulu thread
-    // pembungkus publish ready walau kalah balapan exchange dan
-    // thread prep masih menulis map -> TexFind/RwRead membaca map
-    // yang sedang dimutasi (UB, beda device beda nasib).
+    
+    
+    
+    
+    
     { std::lock_guard<std::mutex> lk(g_HudReadyMutex);
       g_HudReady.store(true, std::memory_order_release); }
     g_HudReadyCv.notify_all();
 }
 
-// 0.9.23: scan nama HUD saja (tanpa decode) sinkron di OnModLoad.
+
 static void ScanHudNames()
 {
-    // 0.9.24: cache config map sebelum hook/thread mana pun jalan.
+    
     g_MapLazy.store(ConfigInt("map_lazy", 1) != 0);
-    // 0.9.38 perf: cache sekali, jalur panas tidak baca config.
+    
     g_MapDecodePer100ms.store(vloader_perf::ClampMapDecodePer100ms(
         ConfigInt("map_decode_per_100ms", 4)));
     g_HudWaitMs.store(vloader_perf::ClampHudWaitMs(
@@ -3976,7 +3971,7 @@ static void ScanHudNames()
     g_TextureMaxSize.store(vloader_perf::ClampTextureMaxSize(
         ConfigInt("texture_max_size", 1024)));
     g_DiagTexLog.store(g_VerboseLog || ConfigInt("diag_hooks", 0) >= 2);
-    g_MapPredecodeEnabled.store(false); // 0.9.33 RESTORE: map_predecode config DIABAIKAN, decode tile sinkron thread game paritas 0.9.28 terbukti; config lama tidak bisa mematikan map lagi
+    g_MapPredecodeEnabled.store(false); 
     g_MapMaxSize.store(vloader_lazy::ClampMapMaxSize(
         ConfigInt("map_max_size", 256)));
     {
@@ -3985,7 +3980,7 @@ static void ScanHudNames()
         if (mb > (192ll << 20)) mb = 192ll << 20;
         g_MapMaxBytes.store(mb);
     }
-    if (!g_HudIndex.empty()) return; // UI8: scan nama selalu, serve gerbang live
+    if (!g_HudIndex.empty()) return; 
     std::string hudDir = Join(g_VloaderDir, "hud");
     std::map<std::string, std::string> txds; ScanHudTxdDir(hudDir, 3, txds);
     for (const auto& kv : txds)
@@ -4005,8 +4000,8 @@ static void ScanHudNames()
                     std::string low = ToLower(nm);
                     HudEntry& e = g_HudIndex[HudHash(low.c_str())];
                     e.name = low;
-                    // Urutan scan = urutan eager lama (TXD terurut nama
-                    // file, terakhir menang; PNG sesudahnya menang).
+                    
+                    
                     e.srcPath = kv.second;
                     e.srcIsTxd = true;
                     e.isMap = vloader_lazy::IsMapTextureName(low.c_str()) ||
@@ -4027,7 +4022,7 @@ static void ScanHudNames()
     {
         HudEntry& e = g_HudIndex[HudHash(kv.first.c_str())];
         e.name = kv.first;
-        e.srcPath = kv.second; // PNG menang atas TXD (paritas eager)
+        e.srcPath = kv.second; 
         e.srcIsTxd = false;
         e.isMap = vloader_lazy::IsMapTextureName(kv.first.c_str()) ||
                   vloader_lazy::PathUnderHudMap(kv.second);
@@ -4046,7 +4041,7 @@ static HudEntry* FindHudEntry(const char* name)
     if (!len || len > 32) return nullptr;
     auto it = g_HudIndex.find(h);
     if (it == g_HudIndex.end()) return nullptr;
-    // verifikasi anti-collision hanya saat hash kena (murah, jarang)
+    
     const std::string& n = it->second.name;
     if (n.size() != len) return nullptr;
     for (size_t i = 0; i < len; i++)
@@ -4057,7 +4052,7 @@ static HudEntry* FindHudEntry(const char* name)
 static bool WaitHudReady()
 {
     if (g_HudReady.load(std::memory_order_acquire)) return true;
-    int waitMs = g_HudWaitMs.load(); // 0.9.38: dulu 3000ms = ANR
+    int waitMs = g_HudWaitMs.load(); 
     if (waitMs <= 0) return false;
     std::unique_lock<std::mutex> lk(g_HudReadyMutex);
     return g_HudReadyCv.wait_for(lk, std::chrono::milliseconds(waitMs),
@@ -4067,24 +4062,24 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
 {
     if (g_TexturesLoaded) return;
     g_TexturesLoaded = true;
-    // 0.9.4: PNG texture loader (png_textures=0 untuk mematikan).
+    
     g_PngFiles = ConfigInt("png_textures", 1) ? ScanPngFiles()
                  : std::map<std::string, std::string>();
     VLog("PNG loader: %zu file .png ketemu (folder per-model semua kategori: "
          "skin/fam1/, vehicle/benson/, weapon/<model>/, "
          "environment/<model>/, toys/<model>/)",
          g_PngFiles.size());
-    // 0.9.7 FIX env freeze: muat SEMUA file .txd di folder kategori,
-    // termasuk entri txd_only tanpa pasangan DFF bernama sama.
-    // Bukti 0.9.6 Nezuko: laeroad01.dff (environment, 12 nama tekstur)
-    // pasangannya laeroads2s.txd (nama beda, txd_only) yang sebelumnya
-    // dilewati karena loop hanya memproses entri ber-DFF dan hanya
-    // membaca <nama-model>.txd. Semua 12 nama itu ADA di laeroads2s.txd
-    // (parse offline), tapi tidak pernah masuk cache TexFind, dan game
-    // freeze saat mendekati area laeroad01 (log berhenti sesudah
-    // RequestModel 5391 status=3). Model environment dunia memang
-    // lazim berbagi TXD bersama bernama beda (IDE txd name), jadi cache
-    // tekstur harus global per folder, bukan per pasangan nama.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     std::map<std::string, bool> allTxdNames;
     for (const auto& kv : skins)
     {
@@ -4111,16 +4106,16 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
     }
     for (const auto& kv : skins)
     {
-        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; // 0.9.4: dff+png tanpa txd ikut
-        // Nama yang tersedia = semua TXD folder (global), bukan hanya
-        // TXD pasangan nama model ini (0.9.7, lihat di atas).
+        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; 
+        
+        
         const std::map<std::string, bool>& txdNames = allTxdNames;
-        // 0.9.3: pindai referensi tekstur DFF (chunk Texture 0x06 ->
-        // string nama) dan laporkan nama yang TIDAK ada di TXD model
-        // ini. Itu tersangka utama bagian putih polos (benson: 11 nama
-        // custom hilang dari TXD-nya sendiri). Nama generik game
-        // (vehicle*/remap*/carplate/*92interior*) dikecualikan karena
-        // disediakan texdb game.
+        
+        
+        
+        
+        
+        
         std::string dff = ReadSkinFile(kv.first + ".dff");
         std::map<std::string, bool> missing;
         std::function<void(size_t, size_t)> walk = [&](size_t off, size_t end) {
@@ -4193,14 +4188,14 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                  "(taruh <nama>.png di %s/%s/)",
                  kv.first.c_str(), missing.size(), list.c_str(),
                  kv.second.category.c_str(), kv.first.c_str());
-            // 0.9.7: placeholder khusus environment/toys. Bukti freeze
-            // laeroad01 menunjukkan tekstur environment yang balik NULL
-            // bisa menggantung load dunia, beda dengan skin/vehicle
-            // yang cuma putih. Nama yang benar-benar tidak ada di
-            // TXD/PNG mana pun diberi tekstur checker 64x64 supaya
-            // TexFind tidak pernah NULL untuk model env/toys.
-            // env_placeholder=0 mematikan. Skin/vehicle/weapon tidak
-            // disentuh (perilaku terbukti aman tidak berubah).
+            
+            
+            
+            
+            
+            
+            
+            
             if ((kv.second.category == "environment" ||
                  kv.second.category == "toys") &&
                 ConfigInt("env_placeholder", 1))
@@ -4231,7 +4226,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
             }
         }
     }
-    // 0.9.4: decode PNG sesudah TXD, nama sama = PNG menang.
+    
     for (const auto& kv : g_PngFiles)
     {
         std::string data = ReadWholeFile(kv.second, 64u << 20);
@@ -4249,7 +4244,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
             kv.second.find("/object/") != std::string::npos)
             g_ToysEnvTexNames.insert(kv.first);
     }
-    LoadHudTextures(); // 0.9.20: HUD terakhir = prioritas tertinggi
+    LoadHudTextures(); 
     VLog("Tekstur skin siap: %zu nama (%zu dari PNG, %d HUD)",
          g_SkinTextures.size(), g_PngTextures.size(), g_HudTextures);
 }
@@ -4257,29 +4252,29 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
 static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& tex, bool hudClamp = false, bool mapTile = false)
 {
     if (!g_RwRasterCreate || !g_RwRasterLock || !g_RwTextureCreate) return nullptr;
-    // 0.9.38: jangan pernah upload raster setengah jadi ke GPU
-    // driver mana pun (Mali/Adreno/PowerVR): dimensi POT hasil cap
-    // + RGBA utuh wajib, selain itu fallback stok.
+    
+    
+    
     if (tex.w <= 0 || tex.h <= 0 ||
         tex.rgba.size() < static_cast<size_t>(tex.w) * tex.h * 4)
         return nullptr;
-    // flags: rwRASTERTYPETEXTURE(4) | rwRASTERFORMAT8888(0x0500)
+    
     void* raster = g_RwRasterCreate(tex.w, tex.h, 32, 4 | 0x0500);
     VLogV("RwRasterCreate %s %dx%d -> %p", lowerName.c_str(), tex.w, tex.h, raster);
     if (!raster) return nullptr;
-    uint8_t* pixels = g_RwRasterLock(raster, 0, 1); // lock write
+    uint8_t* pixels = g_RwRasterLock(raster, 0, 1); 
     VLogV("RwRasterLock %s -> %p", lowerName.c_str(), pixels);
     if (!pixels) return nullptr;
     {
-        // 0.9.28 map + 0.9.38 SEMUA tekstur: salin per baris memakai
-        // stride raster bila masuk akal. Layout RwRaster 32/64-bit:
-        // parent,cpPixels,palette,width,height,depth,stride ->
-        // stride sesudah 3 pointer+3 int. Driver GPU boleh
-        // mem-padding baris raster (alignment beda Mali/Adreno/
-        // PowerVR); memcpy datar mengabaikan stride = stripe
-        // garbled (bukti map 0.9.27). Stride == w*4 (kasus terbukti
-        // Nezuko) hasil identik persis. Nilai tak masuk akal ->
-        // fallback memcpy datar (perilaku lama terbukti).
+        
+        
+        
+        
+        
+        
+        
+        
+        
         int32_t stride = 0;
         memcpy(&stride, static_cast<char*>(raster) +
                sizeof(void*) * 3 + sizeof(int32_t) * 3, 4);
@@ -4305,8 +4300,8 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
     VLogV("RwTextureCreate %s -> %p", lowerName.c_str(), texture);
     if (texture && g_RwTextureSetName)
     {
-        // UI22: custom HUD jangan bernama nama asli (polusi
-        // dictionary, capture stok fist gagal selamanya).
+        
+        
         std::string texName = (hudClamp && !mapTile)
             ? vloader_live::HudCustomTextureName22(lowerName)
             : lowerName;
@@ -4314,11 +4309,11 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
     }
     if (texture)
     {
-        // RwTexture.filterAddressing sesudah raster+dict+lInDictionary+name+mask.
-        // Simbol RwTextureSetFilterMode tidak diekspor game, tulis langsung:
-        // filter linear (2), addressing wrap/wrap.
+        
+        
+        
         size_t off = sizeof(void*) * 2 + sizeof(void*) * 2 + 64;
-        uint32_t addr = hudClamp ? 3u : 1u; // HUD sprite: clamp, anti bleed fist/ikon
+        uint32_t addr = hudClamp ? 3u : 1u; 
         uint32_t fa = 2 | (addr << 8) | (addr << 12);
         memcpy(static_cast<char*>(texture) + off, &fa, 4);
     }
@@ -4328,22 +4323,22 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
 static void PinRwTexture(void* texture)
 {
     if (!texture) return;
-    // Cache kita menyimpan pointer RwTexture. Game bisa RwTextureDestroy
-    // saat model/clump dibongkar; tanpa ref tambahan pointer cache jadi
-    // dangling -> crash acak / tekstur putih saat model dimuat lagi.
-    // Tambah ref setiap kali diserahkan ke game: destroy game mengurangi
-    // ref ini, ref dasar dari pembuatan tetap menjaga tekstur hidup.
+    
+    
+    
+    
+    
     if (g_RwTextureAddRef) { g_RwTextureAddRef(texture); return; }
-    size_t off = sizeof(void*) * 4 + 64 + 4; // filterAddressing + 4
+    size_t off = sizeof(void*) * 4 + 64 + 4; 
     __atomic_fetch_add(reinterpret_cast<int32_t*>(static_cast<char*>(texture) + off),
-                       1, __ATOMIC_RELAXED); // 0.9.23: pin tanpa mutex
+                       1, __ATOMIC_RELAXED); 
 }
 
-// 0.9.38: sesudah RwTexture dibuat + di-cache + di-pin, salinan
-// RGBA CPU adalah duplikat murni (benson PNG saja puluhan MiB).
-// Cache hit tidak pernah membaca RGBA lagi, dan pointer cache
-// yang dangling tidak bisa diselamatkan salinan CPU juga.
-// Bebaskan supaya RAM device lemah lega; w/h dipertahankan.
+
+
+
+
+
 static void ReleaseCpuTexture(SkinTexture& tex)
 {
     if (tex.rgba.empty()) return;
@@ -4353,12 +4348,12 @@ static void ReleaseCpuTexture(SkinTexture& tex)
 }
 
 
-// ---------------------------------------------------------------- 0.9.24 lazy map
-// Satu tile di-decode HANYA saat diminta (RwTextureRead/TexFind),
-// RGBA CPU dibebaskan sesudah RwTexture dibuat, pointer Rw di-cache
-// di HudEntry.rw. Tidak menunggu hud_ready (decode HUD eager) dan
-// tidak menahan startup: radar hanya meminta tile sekitar pemain,
-// pause map meminta tile yang ditampilkan.
+
+
+
+
+
+
 static bool DecodeOneMapPng(HudEntry* e, SkinTexture& tex, int cap)
 {
     struct stat st{};
@@ -4392,7 +4387,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         VLog("MAP lazy '%s' TXD tidak bisa dibuka: %s", e->name.c_str(), e->srcPath.c_str());
         return false;
     }
-    // Cari header saja via fseek; file pack map TIDAK dibaca utuh.
+    
     vloader_lazy::TxdTexInfo info;
     bool found = vloader_lazy::FindTxdTexture(f, e->name.c_str(), info);
     if (!found)
@@ -4401,14 +4396,14 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         fclose(f);
         return false;
     }
-    // DXT2=layout DXT3, DXT4=layout DXT5 (sama seperti ParseTxdTextures).
+    
     int alphaMode = (info.d3d == 0x35545844 || info.d3d == 0x34545844) ? 1
                   : (info.d3d == 0x33545844 || info.d3d == 0x32545844) ? 2
                   : (info.d3d == 0x31545844) ? 0 : -1;
     {
-        // 0.9.28: catat format sumber sekali per kombinasi, supaya
-        // log berikutnya membuktikan format pack user (0.9.27 tidak
-        // mencatatnya sama sekali).
+        
+        
+        
         static std::mutex fmtMutex;
         static std::set<uint64_t> seenFmt;
         uint64_t key = (static_cast<uint64_t>(info.d3d) << 32) |
@@ -4423,8 +4418,8 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
                  info.paletteBytes, info.dataSize);
         }
     }
-    // FourCC tak dikenal (ETC/PVR/ATC mobile) jangan ditebak raw:
-    // fallback tile stok lebih baik daripada stripe garbled.
+    
+    
     bool knownRaw = info.paletteBytes > 0 ||
         vloader_lazy::TxdRawBpp(info.rasterFormat, info.depth) > 0;
     if (alphaMode < 0 && !knownRaw)
@@ -4452,7 +4447,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         return false;
     }
     tex.w = info.w; tex.h = info.h;
-    // raw = [palette] rasterSize data (lihat TxdNeededBytes).
+    
     bool ok = info.paletteBytes > 0
         ? DecodePalette(raw.data(), raw.size(), info.w, info.h,
                         info.paletteBytes, tex.rgba)
@@ -4470,19 +4465,19 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
            tex.rgba.size() >= static_cast<size_t>(tex.w) * tex.h * 4;
 }
 
-// Panggil dengan g_MapMutex terpegang (0.9.29: BUKAN TexFindMutex,
-// supaya decode map tidak memblokir TexFind model asli).
+
+
 static void* ServeLazyMapLocked(HudEntry* e)
 {
     void* cached = e->rw.load(std::memory_order_relaxed);
     if (cached) return cached;
     if (e->mapFailed.load(std::memory_order_relaxed)) return nullptr;
     if (!g_RwRasterCreate || !g_RwRasterLock || !g_RwTextureCreate)
-        return nullptr; // RW belum siap: jangan tandai gagal, coba lagi nanti
-    // 0.9.38 anti-burst ANR: maks N decode tile/100ms global
-    // (semua jalur di bawah g_MapMutex). Ditunda BUKAN gagal:
-    // pemanggil fallback stok frame ini, permintaan berikutnya
-    // (Request per frame / sweep pause) mengganti tile-nya.
+        return nullptr; 
+    
+    
+    
+    
     {
         long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -4495,8 +4490,8 @@ static void* ServeLazyMapLocked(HudEntry* e)
     }
     auto t0 = std::chrono::steady_clock::now();
     SkinTexture tex;
-    // Cap efektif dari budget byte: estimasi konservatif 512x512
-    // sumber; tile berikutnya turun POT bila budget hampir habis.
+    
+    
     int cap = vloader_lazy::EffectiveMapCap(
         g_MapMaxSize.load(), 512, 512,
         g_MapBytes.load(), g_MapMaxBytes.load());
@@ -4507,7 +4502,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
     void* rw = ok ? CreateRwTexture(e->name, tex, true, true) : nullptr;
     long long bytes = ok ? static_cast<long long>(tex.w) * tex.h * 4 : 0;
     int tw = tex.w, th = tex.h;
-    // RGBA CPU dibebaskan SEKARANG; yang hidup hanya raster Rw/GPU.
+    
     tex.rgba.clear(); tex.rgba.shrink_to_fit();
     long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now() - t0).count();
@@ -4522,13 +4517,13 @@ static void* ServeLazyMapLocked(HudEntry* e)
         return nullptr;
     }
     e->rw.store(rw, std::memory_order_release);
-    // 0.9.29: jangan tulis g_RwTextureCache di sini (map mutex !=
-    // TexFind mutex = race); cache tile adalah e->rw sendiri.
+    
+    
     int decodedNow = g_MapDecoded.fetch_add(1) + 1;
     g_MapBytes.fetch_add(bytes);
-    // 0.9.38: log per tile (144 baris burst + flush di thread
-    // game) -> ringkasan tiap 32 tile + tile terakhir. Detail
-    // per tile tetap ada di verbose_log=1.
+    
+    
+    
     if (g_VerboseLog || decodedNow % 32 == 0 ||
         decodedNow >= g_MapIndexed.load())
         VLog("MAP lazy '%s' %dx%d ter-decode: %lld ms, raster %lld byte (decoded=%d/%d map_bytes=%lld deferred=%d)",
@@ -4539,11 +4534,11 @@ static void* ServeLazyMapLocked(HudEntry* e)
 }
 
 static std::mutex g_TexFindMutex;
-static void* ServeEffectTexture(const char* name); // 0.9.30 definisi di bawah
-// Beta 1.0 UI2: layani tekstur toys/environment di jalur RwTextureRead/
-// GetTexture (sebelum texdb). Hanya nama kategori toys/env yang ada di
-// cache dan prep sudah selesai; nama lain nullptr -> jalur asli persis.
-// Panggil TANPA g_TexFindMutex terpegang.
+static void* ServeEffectTexture(const char* name); 
+
+
+
+
 static bool ModelTextureAllowed(std::string_view lower)
 {
     if (!g_LiveModel.load()) return false;
@@ -4587,20 +4582,20 @@ static void* ServeToysEnvTexture(const char* name, bool viaTexDb)
     return texture;
 }
 
-// UI19 HUD stock capture: bukti UI18 James hud_raster_swap=0
-// fail=696, log stok==ours persis untuk radar_*: sesudah tekstur
-// custom kita dibuat, g_OrigRwTextureRead TIDAK bisa lagi
-// mengembalikan stok -- texdb/dictionary/find-callback kita
-// sendiri mengembalikan cache custom. Jadi stok WAJIB ditangkap
-// sebelum custom pertama dibuat, dengan bypass supaya
-// HookedTexFind/GetTexture tidak melayani cache kita selama
-// orig read berjalan. Raster stok disimpan terpisah, jadi swap
-// tetap bisa walau sprite hanya memegang objek kita.
+
+
+
+
+
+
+
+
+
 static bool RwTextureNameMatches19(void* tex, const std::string& lower)
 {
     if (!tex) return false;
     const char* name = reinterpret_cast<const char*>(tex) +
-                       sizeof(void*) * 4; // raster+dict+link(2)
+                       sizeof(void*) * 4; 
     std::string got;
     for (int i = 0; i < 32 && name[i]; i++)
     {
@@ -4628,11 +4623,11 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
 {
     if (!e || e->isMap || e->stockCaptured || !stock) return false;
     void* ours = e->rw.load(std::memory_order_acquire);
-    if (stock == ours) return false; // itu custom kita, bukan stok
-    // UI21: trusted UI20 dicabut -- lookup saat dictionary
-    // aktif bukan hud.txd mengembalikan tekstur lain (fist
-    // stok segitiga play, lampu jalan jadi ikon fist).
-    // Name-field WAJIB cocok, jalur apa pun.
+    if (stock == ours) return false; 
+    
+    
+    
+    
     (void)trusted;
     if (!RwTextureNameMatches19(stock, e->name)) return false;
     void* raster = *reinterpret_cast<void**>(stock);
@@ -4643,7 +4638,7 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
     e->stockRw = stock;
     e->stockRaster = raster;
     e->stockCaptured = true;
-    PinRwTexture(stock); // anti Destroy: raster dipakai swap nanti
+    PinRwTexture(stock); 
     g_HudStockCaptured.fetch_add(1);
     if (e->name == "fist" || e->name == "sitem16" ||
         e->name == "radardisc")
@@ -4657,39 +4652,39 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
     }
     return true;
 }
-// Tangkap stok lewat orig read + bypass. Panggil SEBELUM
-// CreateRwTexture custom pertama untuk nama ini.
+
+
 static void EnsureHudStockCaptured(HudEntry* e)
 {
     if (!e || e->isMap || e->stockCaptured) return;
-    // UI25: fist di-skip total (stok tidak terjangkau, bukti
-    // UI24); jangan lookup cloud1 berulang / log spam.
+    
+    
     if (!vloader_live::HudItemToggleable25(e->name)) return;
-    if (g_HudStockCaptureBypass.load()) return; // anti rekursi
-    // UI21: retry saat game sendiri meminta nama ini (momen
-    // dictionary HUD aktif), throttle 2 detik per entri.
+    if (g_HudStockCaptureBypass.load()) return; 
+    
+    
     long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
     long long last = e->lastCaptureTryMs.load();
     if (last && nowMs - last < 2000) return;
     e->lastCaptureTryMs.store(nowMs);
-    // UI20: coba case persis permintaan game dulu (siteM16,
-    // radar_CJ), lalu lowercase; jalur texdb trampoline +
-    // rantai callback asli + orig read, semua dengan bypass
-    // supaya cache kita tidak dilayani. Hasil untuk nama
-    // persis itu dipercaya (name-field stok tidak wajib cocok).
+    
+    
+    
+    
+    
     std::vector<std::string> cand;
     if (!e->requestedName.empty()) cand.push_back(e->requestedName);
     if (cand.empty() || cand[0] != e->name) cand.push_back(e->name);
     g_HudStockCaptureBypass.store(true);
-    // UI23: dictionary RW aktif DULU, bypass texdb. Bukti UI22:
-    // texdb('fist') dan RwTextureRead('fist') sama-sama
-    // mengembalikan tekstur 'cloud1' (texdb dicek duluan di
-    // RwTextureRead, jadi dictionary hud tidak pernah dicari).
-    // Saat game sendiri meminta fist (CHud::Initialise, current
-    // txd = hud), FindNamedTexture di dictionary aktif
-    // mengembalikan stok fist asli. Nama-cocok tetap wajib,
-    // swap tetap hanya objek kita: lampu jalan aman.
+    
+    
+    
+    
+    
+    
+    
+    
     if (!g_RwTexDictResolved.exchange(true))
     {
         void* handle = aml->GetLibHandle("libGTASA.so");
@@ -4712,12 +4707,12 @@ static void EnsureHudStockCaptured(HudEntry* e)
     }
     if (g_RwTexDictFindNamed)
     {
-        // UI24: kumpulkan dictionary kandidat -- current RW +
-        // dictionary milik stok HUD lain yang sudah tertangkap
-        // (72/74 di James, mis. sitem16/radardisc dari hud.txd;
-        // field dict = pointer kedua RwTexture). Jalur kedua
-        // tidak butuh GetCurrent sama sekali. Nama-cocok tetap
-        // wajib di CaptureHudStock, swap hanya objek kita.
+        
+        
+        
+        
+        
+        
         std::vector<void*> dicts;
         if (g_RwTexDictGetCurrent)
         {
@@ -4764,9 +4759,9 @@ static void EnsureHudStockCaptured(HudEntry* e)
                  RwTextureNameField22(fromTexDb).c_str(),
                  e->rw.load(std::memory_order_acquire));
         if (CaptureHudStock(e, fromTexDb, true)) break;
-        // UI21: rantai callback TIDAK dipakai capture -- ia
-        // mencari di dictionary aktif (bisa generic/lampu
-        // jalan) dan fallback-nya mengembalikan tekstur lain.
+        
+        
+        
         void* fromRead = g_OrigRwTextureRead
                              ? g_OrigRwTextureRead(nm.c_str(), nullptr)
                              : nullptr;
@@ -4788,13 +4783,13 @@ static void EnsureHudStockCaptured(HudEntry* e)
 }
 static void* HookedTexFind(const char* name)
 {
-    // 0.9.19: streaming thread bisa memanggil TexFind bersamaan;
-    // cache RwTexture + pin refcount harus satu giliran.
-    // 0.9.29: unique_lock supaya panggilan TexFind ASLI di bawah
-    // berjalan TANPA mutex (model asli tidak ikut stall/putih).
+    
+    
+    
+    
     std::unique_lock<std::mutex> texLock(g_TexFindMutex);
-    // 0.8.1 diag: catat 50 TexFind pertama (hit maupun miss) supaya
-    // urutan load tekstur saat loading kelihatan di log.
+    
+    
     static int diagTexFindCount = 0;
     if (name && diagTexFindCount < 50)
     {
@@ -4806,13 +4801,13 @@ static void* HookedTexFind(const char* name)
                               name, lowerBuf, sizeof(lowerBuf)) : -1;
     if (lowerLen > 0)
     {
-        // 0.9.38 jalur panas tanpa alokasi: buffer stack +
-        // string_view lookup (less<> transparan). Dulu std::string
-        // lower + 3x tree lookup beralokasi tiap tekstur game.
+        
+        
+        
         std::string_view lower(lowerBuf, static_cast<size_t>(lowerLen));
-        // HUD hanya sesudah hud_ready (0.9.38 race fix: sebelum itu
-        // thread latar masih menulis g_HudSkinTextures); model
-        // hanya sesudah prep_done (thread latar selesai menulis).
+        
+        
+        
         auto hudIt = (g_LiveHudMap.load() &&
                       !g_HudStockCaptureBypass.load() &&
                       !ItemDisabled("hud:" + std::string(lower)) &&
@@ -4831,8 +4826,8 @@ static void* HookedTexFind(const char* name)
             auto cached = g_RwTextureCache.find(lower);
             if (cached != g_RwTextureCache.end())
             {
-                // 0.9.8: cache hit sebelumnya diam; catat sekali per
-                // nama supaya tekstur env yang terlayani kelihatan.
+                
+                
                 static std::unordered_set<uint64_t> loggedCache;
                 uint64_t lh = HudHash(lowerBuf);
                 if (!loggedCache.count(lh) && loggedCache.size() < 1000)
@@ -4841,8 +4836,8 @@ static void* HookedTexFind(const char* name)
                     VLog("TexFind '%s' -> tekstur Vloader (cache)", name);
                 }
                 if (isHud) { g_HudServed++;
-                    // UI21: capture di luar mutex (orig read bisa
-                    // masuk HookedTexFind lagi).
+                    
+                    
                     texLock.unlock();
                     EnsureHudStockCaptured(FindHudEntry(name));
                     texLock.lock();
@@ -4859,8 +4854,8 @@ static void* HookedTexFind(const char* name)
                 g_RwTextureCache[std::string(lower)] = texture;
                 if (isHud)
                 {
-                    // Samakan cache RwRead supaya tidak buat dua kali,
-                    // lalu salinan CPU boleh dibebaskan (0.9.38).
+                    
+                    
                     if (HudEntry* e = FindHudEntry(name))
                         if (!e->isMap)
                         {
@@ -4876,9 +4871,9 @@ static void* HookedTexFind(const char* name)
             VLog("TexFind '%s' gagal buat RwTexture, fallback game", name);
         }
     }
-    // 0.9.24: tile map juga bisa diminta lewat TexFind (texdb miss).
-    // 0.9.29: hanya tile yang SUDAH ter-decode latar yang dilayani
-    // di sini; decode sinkron di TexFind ikut memblokir streaming.
+    
+    
+    
     if (name && g_MapLazy.load() && g_LiveHudMap.load())
     {
         HudEntry* e = FindHudEntry(name);
@@ -4893,10 +4888,10 @@ static void* HookedTexFind(const char* name)
             }
         }
     }
-    texLock.unlock(); // 0.9.29: asli tanpa mutex kita
-    if (void* fx = ServeEffectTexture(name)) return fx; // 0.9.30
-    // Beta 1.0 UI6: panggil rantai callback asli terakhir->awal.
-    // Snapshot di bawah mutex rantai, panggilan tanpa mutex kita.
+    texLock.unlock(); 
+    if (void* fx = ServeEffectTexture(name)) return fx; 
+    
+    
     vloader_texfind::Chain chain;
     {
         std::lock_guard<std::mutex> lk(g_TexFindChainMutex);
@@ -4907,8 +4902,8 @@ static void* HookedTexFind(const char* name)
     if (orig && servedBy >= 0 &&
         servedBy < static_cast<int>(chain.size()) - 1)
     {
-        // Callback lama (mis. SA-MP) menyelamatkan nama yang
-        // callback utama gagal: bukti penentu UI6, catat sekali/nama.
+        
+        
         g_TexFindChainServed++;
         static std::unordered_set<uint64_t> loggedChain;
         static std::mutex loggedChainMutex;
@@ -4923,13 +4918,13 @@ static void* HookedTexFind(const char* name)
     }
     if (name && !orig)
     {
-        // Beta 1.0 UI7: hasil sudah NULL (material putih), baru
-        // fallback boleh jalan -- nama yang sudah berwarna tidak
-        // pernah menyentuh jalur ini, regresi UI6 tidak disentuh.
-        // Bukti UI6 James: 'HelmetMap2' miss di kedua callback
-        // asli; tekstur stoknya 'helmetmap2' lowercase di
-        // MatClothes.txd. Retry: rantai lowercase, lalu texdb
-        // asli exact+lowercase (trampoline, bukan hook kita).
+        
+        
+        
+        
+        
+        
+        
         int fbBy = -1;
         orig = chain.CallLower(name, &fbBy);
         const char* fbHow = orig ? "rantai lowercase" : nullptr;
@@ -4965,8 +4960,8 @@ static void* HookedTexFind(const char* name)
     }
     if (name)
     {
-        // 0.9.3: catat hasil unik per nama (vloader/game/null) supaya
-        // jelas tekstur mana yang diminta game dan siapa yang melayani.
+        
+        
         static std::unordered_set<uint64_t> loggedReq;
         uint64_t lh = HudHash(name);
         if (g_DiagTexLog.load() &&
@@ -4978,14 +4973,14 @@ static void* HookedTexFind(const char* name)
     }
     if (name && !orig)
     {
-        // Catat hanya nama yang tidak ada di TXD Vloader DAN tidak
-        // ditemukan game (sekali per nama): ini daftar tersangka
-        // tekstur putih polos. Kalau semua miss dicatat, cap 300 akan
-        // habis oleh tekstur dunia biasa sebelum model Vloader di-spawn.
+        
+        
+        
+        
         static std::unordered_set<uint64_t> loggedMiss;
         uint64_t lh = HudHash(name);
-        // Beta 1.0 UI2: miss selalu dicatat sekali per nama (cap 300)
-        // supaya tersangka tekstur putih kelihatan tanpa diag_hooks.
+        
+        
         if (!loggedMiss.count(lh) && loggedMiss.size() < 300)
         {
             loggedMiss.insert(lh);
@@ -4997,31 +4992,31 @@ static void* HookedTexFind(const char* name)
 }
 
 
-// ---------------------------------------------------------------- 0.9.30 effect loader
-// Bukti referensi libEffectLoader.so (net.shiki.effectloader
-// v1.2.6, ARM32, Ghidra 2026-12-17): hook FxManager_c::
-// LoadFxProject(char*) + LoadFxSystemBP(char*,uint) +
-// TextureDatabaseRuntime::GetTexture(const char*). Di
-// LoadFxProject: SEBELUM asli, scan rekursif "png" di
-// <dataPath>models/effects -> stbi_load -> RwTexture ->
-// RwTexDictionaryAddTexture(FX dict) + map nama; panggil asli;
-// sesudah sukses scan "fxs": baris pertama harus
-// FX_SYSTEM_DATA:, lalu LoadFxSystemBP(manager, path,
-// OpenFile(path,"rb")) dan CloseFile. GetTexture: nama
-// dinormalisasi (lower, '\'->'/'), map hit dilayani sebelum
-// texdb. TIDAK ada effects.fxp/particle.txd/effectsPC.txd di
-// referensi (string tidak ditemukan): .fxp tidak diganti.
-// Adaptasi Vloader (regresi terkunci tidak disentuh):
-// folder vloader/effect/ (+ alias effects/), PNG/TXD di-decode
-// thread latar cap 1024, dilayani lewat GetTexture +
-// RwTextureRead + TexFind (jalur terbukti HUD), FXS dimuat
-// sesudah LoadFxProject asli sukses. Mutex effect sendiri;
-// tidak pernah menahan mutex TexFind/map saat decode/asli.
-static std::map<std::string, std::string> g_EffectPngFiles; // nama -> path
-static std::map<std::string, std::string> g_EffectTxdFiles; // file -> path
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static std::map<std::string, std::string> g_EffectPngFiles; 
+static std::map<std::string, std::string> g_EffectTxdFiles; 
 static std::vector<std::string> g_EffectFxsFiles;
 static std::vector<std::string> g_EffectFxpFiles;
-static std::unordered_set<std::string> g_EffectNames; // nama PNG (scan sinkron)
+static std::unordered_set<std::string> g_EffectNames; 
 static std::map<std::string, SkinTexture, std::less<>> g_EffectTextures;
 static std::map<std::string, void*, std::less<>> g_EffectRwCache;
 static std::mutex g_EffectMutex;
@@ -5070,12 +5065,12 @@ static void ScanEffectDir(const std::string& dirPath, int depth)
     closedir(dir);
 }
 
-// Scan nama saja (murah, sinkron OnModLoad) supaya hook tahu
-// nama effect sebelum decode latar selesai.
+
+
 static void ScanEffectNames()
 {
     if (g_EffectScanDone.exchange(true)) return;
-    // UI8: scan selalu; serve digerbang g_LiveEffect.
+    
     ScanEffectDir(Join(g_VloaderDir, "effect"), 3);
     ScanEffectDir(Join(g_VloaderDir, "effects"), 3);
     std::sort(g_EffectFxsFiles.begin(), g_EffectFxsFiles.end());
@@ -5091,17 +5086,17 @@ static void ScanEffectNames()
 }
 
 
-// 0.9.34 FXP loader TANPA hook FX. Bukti log 0.9.31: game
-// memanggil LoadFxProject('models\\effects.fxp') relatif.
-// Jalur teraman: salin vloader/effect/effects.fxp tervalidasi
-// ke <dataPath>/models/effects.fxp pada OnModLoad (sebelum
-// loading), paritas override file longgar timecyc. Tanpa hook
-// LoadFxProject/LoadFxSystemBP (jalur crash 0.9.30/0.9.31),
-// tanpa OpenFile path absolut monetloader (ditolak game).
-// File lama di tujuan di-backup .vloader-bak sekali; marker
-// hash mencatat salinan kita. effect_fxp=0 / file hilang /
-// tidak valid -> backup dipulihkan atau salinan kita dihapus,
-// stok (OBB) kembali dipakai. Nama selain effects.fxp diabaikan.
+
+
+
+
+
+
+
+
+
+
+
 static void ApplyEffectFxp()
 {
     if (g_DataPath.empty()) return;
@@ -5138,8 +5133,8 @@ static void ApplyEffectFxp()
     g_EffectFxpBytes.store(valid ? (long long)content.size() : 0);
     if (!valid)
     {
-        // Kembalikan stok: backup menang; tanpa backup, hapus
-        // hanya bila isi tujuan persis salinan kita (marker).
+        
+        
         if (IsFile(bak))
         {
             std::string orig = ReadWholeFile(bak, 16u << 20);
@@ -5183,10 +5178,10 @@ static void ApplyEffectFxp()
     FlushLog();
 }
 
-// Decode latar prioritas rendah: TXD dulu, PNG menang nama sama.
+
 static void LoadEffectTextures()
 {
-    // UI8: decode selalu di latar; serve digerbang g_LiveEffect.
+    
     auto t0 = std::chrono::steady_clock::now();
     std::map<std::string, SkinTexture, std::less<>> decoded;
     for (const auto& kv : g_EffectTxdFiles)
@@ -5219,15 +5214,15 @@ static void LoadEffectTextures()
     FlushLog();
 }
 
-// Layani tekstur effect untuk nama permintaan game, atau
-// nullptr (fallback asli). Pin +1 ref seperti HUD/model.
+
+
 static void* ServeEffectTexture(const char* name)
 {
-    // 0.9.38 race+perf: gerbang ready DULU (acquire). Dulu
-    // g_EffectNames.count() dibaca tanpa mutex sementara thread
-    // latar insert nama (data race UB). Sesudah ready, set nama
-    // tidak dimutasi lagi. Normalisasi buffer stack, lookup
-    // string_view tanpa alokasi di jalur panas semua tekstur.
+    
+    
+    
+    
+    
     if (!name || !g_LiveEffect.load() ||
         !g_EffectReady.load(std::memory_order_acquire))
         return nullptr;
@@ -5271,8 +5266,8 @@ static FxReadLineFn g_FxReadLine = nullptr;
 
 static void HookedLoadFxSystemBP(void* mgr, char* path, uint32_t file)
 {
-    // 0.9.31 guard: crash 0.9.30 PC=0 sesudah LoadFxProject;
-    // jangan pernah teruskan mgr/path/file null ke asli.
+    
+    
     if (!mgr || !path || file == 0 || file == 0xFFFFFFFFu)
     {
         VLog("EFFECT LoadFxSystemBP DITOLAK mgr=%p path=%p file=%u (guard 0.9.31)",
@@ -5287,20 +5282,20 @@ static void HookedLoadFxSystemBP(void* mgr, char* path, uint32_t file)
     if (g_OrigLoadFxSystemBP) g_OrigLoadFxSystemBP(mgr, path, file);
 }
 
-// Sesudah proyek FX asli sukses: muat tiap .fxs user sekali,
-// paritas referensi (validasi header, OpenFile game, lalu
-// LoadFxSystemBP asli, CloseFile). Path absolut folder
-// monetloader: bila OpenFile game menolak, dicatat gagal dan
-// game tetap jalan stok (tidak crash, tidak ditebak).
+
+
+
+
+
 static void LoadEffectFxsFiles(void* mgr)
 {
     if (g_EffectFxsDone.exchange(true)) return;
     if (g_EffectFxsFiles.empty()) return;
-    // 0.9.31: .fxs MATI secara bawaan (effect_fxs=0). Bukti
-    // 0.9.30 Nezuko: teargas.fxs merujuk tekstur memek1 yang
-    // tidak ada (0 PNG), OpenFile path absolut monetloader
-    // ditolak game (return 0), lalu crash PC=0/freeze loading.
-    // Jalur tekstur PNG/TXD tetap jalan tanpa .fxs.
+    
+    
+    
+    
+    
     if (!ConfigInt("effect_fxs", 0))
     {
         VLog("EFFECT FXS dilewati: effect_fxs=0 (bawaan aman 0.9.31), %zu file tidak dimuat",
@@ -5326,7 +5321,7 @@ static void LoadEffectFxsFiles(void* mgr)
             g_EffectFxsFailed++;
             continue;
         }
-        // Validasi tekstur rujukan harus ada di folder effect.
+        
         std::string missing;
         for (const std::string& tex : vloader_effect::ExtractFxsTextures(content))
             if (!g_EffectNames.count(tex))
@@ -5338,9 +5333,9 @@ static void LoadEffectFxsFiles(void* mgr)
             g_EffectFxsFailed++;
             continue;
         }
-        // Referensi memuat dari <dataPath>models/effects; OpenFile
-        // game menolak path absolut monetloader (bukti 0.9.30).
-        // Salin ke folder data game, buka relatif dari sana.
+        
+        
+        
         std::string base = path.substr(path.find_last_of('/') + 1);
         std::string rel = "models\\effects\\" + base;
         std::string openPath = path;
@@ -5360,7 +5355,7 @@ static void LoadEffectFxsFiles(void* mgr)
             continue;
         }
         VLog("EFFECT FXS dimuat: %s via %s file=%u", path.c_str(), openPath.c_str(), file);
-        FlushLog(); // bukti sebelum panggilan game berikutnya
+        FlushLog(); 
         g_OrigLoadFxSystemBP(mgr, const_cast<char*>(openPath.c_str()), file);
         g_FxCloseFile(file);
         g_EffectFxsLoaded++;
@@ -5372,12 +5367,12 @@ static int HookedLoadFxProject(void* mgr, char* path)
 {
     int n = ++g_EffectProjectCalls;
     VLog("EFFECT LoadFxProject #%d '%s'", n, path ? path : "(null)");
-    // Tekstur effect harus siap sebelum sistem FX dibuat.
-    // Decode sudah jalan latar sejak OnModLoad; tunggu terbatas
-    // (effect_wait_ms, bawaan 3000) hanya bila ada file effect.
+    
+    
+    
     if (!g_EffectNames.empty() && !g_EffectReady.load())
     {
-        int waitMs = ConfigInt("effect_wait_ms", 0); // 0.9.31: jangan blokir thread loading
+        int waitMs = ConfigInt("effect_wait_ms", 0); 
         if (waitMs < 0) waitMs = 0;
         if (waitMs > 10000) waitMs = 10000;
         auto t0 = std::chrono::steady_clock::now();
@@ -5397,27 +5392,27 @@ static int HookedLoadFxProject(void* mgr, char* path)
     return rc;
 }
 
-// 0.9.22: AKAR HUD tidak berubah, bukti disassembly RwTextureRead
-// libGTASA (Alyn arm64 0x2742c8, simbol sama di Nezuko):
-//   RwTextureRead(name,mask):
-//     tex = TextureDatabaseRuntime::GetTexture(name)  // texdb DULU
-//     if (tex) { tex->refCount++; return tex; }       // callback TIDAK jalan
-//     tex = findCallBack(name)                        // hanya bila texdb miss
-//     ...
-// fist/siteM16/radardisc/radar_*/font ADA di texdb game, jadi
-// find callback kita tidak pernah dipanggil untuk nama HUD
-// (0.9.21: callback terpasang di CFont::Initialise, hud_served=0,
-// TexFind hanya nama SAMP mylogo/afk/speaker/chat/voice).
-// Sprite HUD (CSprite2d::SetTexture -> RwTextureRead) harus
-// dicegat DI RwTextureRead, sebelum texdb. Hook dipasang di
-// OnModLoad (InstallHudEarlyHooks) — hanya memasang hook, tidak
-// memanggil fungsi RW apa pun, jadi aman sebelum RW init
-// (aturan lama: RwTextureGetFindCallBack crash 0x18 sebelum init).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void* HookedRwTextureRead(const char* name, const char* mask)
 {
-    // 0.9.23 jalur panas: hash lookup tanpa alokasi; non-HUD langsung
-    // ke fungsi asli. Cache hit tanpa mutex/log. Mutex hanya saat
-    // pertama membuat RwTexture nama itu.
+    
+    
+    
     HudEntry* e = FindHudEntry(name);
     if (e && e->requestedName.empty() && name) e->requestedName = name;
     if (e && (!g_LiveHudMap.load() ||
@@ -5425,19 +5420,19 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
     {
         void* stock = g_OrigRwTextureRead
                           ? g_OrigRwTextureRead(name, mask) : nullptr;
-        // UI19: sprite pegang stok; tangkap buat swap hidup lagi.
+        
         if (!e->isMap && CaptureHudStock(e, stock))
             e->hudShowingCustom = false;
         return stock;
     }
     if (!e)
     {
-        if (void* fx = ServeEffectTexture(name)) return fx; // 0.9.30
-        if (void* tx = ServeToysEnvTexture(name, false)) return tx; // Beta 1.0 UI2
+        if (void* fx = ServeEffectTexture(name)) return fx; 
+        if (void* tx = ServeToysEnvTexture(name, false)) return tx; 
         return g_OrigRwTextureRead ? g_OrigRwTextureRead(name, mask) : nullptr;
     }
-    // 0.9.24 lazy map: TIDAK menunggu hud_ready/decode HUD eager.
-    // Cache hit tanpa mutex; decode satu tile hanya permintaan pertama.
+    
+    
     if (e->isMap && g_MapLazy.load())
     {
         void* tex = e->rw.load(std::memory_order_acquire);
@@ -5457,7 +5452,7 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
     void* tex = e->rw.load(std::memory_order_acquire);
     if (!tex)
     {
-        EnsureHudStockCaptured(e); // UI19: SEBELUM custom dibuat
+        EnsureHudStockCaptured(e); 
         std::lock_guard<std::mutex> texLock(g_TexFindMutex);
         tex = e->rw.load(std::memory_order_relaxed);
         if (!tex)
@@ -5476,7 +5471,7 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
         }
     }
     if (!tex) return g_OrigRwTextureRead ? g_OrigRwTextureRead(name, mask) : nullptr;
-    if (!e->stockCaptured) EnsureHudStockCaptured(e); // UI21 retry nama-cocok
+    if (!e->stockCaptured) EnsureHudStockCaptured(e); 
     g_HudServed++; g_HudReadServed++;
     if (e->name == "fist") g_HudFistServed++;
     PinRwTexture(tex);
@@ -5484,22 +5479,22 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
 }
 
 
-// 0.9.25: AKAR map_served=0 (bukti disassembly Alyn arm64 +
-// report Nezuko 0.9.24 map_indexed=144 served=0 HUD72 fist ok):
-// CRadar::RequestMapSection(x,y) TIDAK lewat RwTextureRead.
-//   GetDatabase("gta3"); Register(db);
-//   snprintf(buf,"radar%02d", y*12+x);
-//   tex = TextureDatabaseRuntime::GetTexture(buf); // LANGSUNG texdb
-//   tile[y*12+x]=tex; tex->refCount++
-// RemoveMapSection: RwTextureDestroy(tile); tile=nullptr.
-// Jadi tile radar/pause-map harus dicegat di GetTexture, sebelum
-// texdb. Hanya nama map ter-index yang dicegat; nama lain (semua
-// tekstur game/model) diteruskan ke fungsi asli persis. Pin ref
-// kita + refCount++ game membuat Destroy di RemoveMapSection
-// hanya mengurangi ref game, cache kita tetap hidup.
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void* HookedTexDbGetTexture(const char* name)
 {
-    // UI19: selama capture stok HUD, jangan layani cache kita.
+    
     if (g_HudStockCaptureBypass.load())
         return g_OrigTexDbGetTexture ? g_OrigTexDbGetTexture(name) : nullptr;
     int callNo = ++g_MapGetTexCalls;
@@ -5527,30 +5522,30 @@ static void* HookedTexDbGetTexture(const char* name)
             }
         }
     }
-    if (void* fx = ServeEffectTexture(name)) return fx; // 0.9.30
-    if (void* tx = ServeToysEnvTexture(name, true)) return tx; // Beta 1.0 UI2
+    if (void* fx = ServeEffectTexture(name)) return fx; 
+    if (void* tx = ServeToysEnvTexture(name, true)) return tx; 
     return g_OrigTexDbGetTexture ? g_OrigTexDbGetTexture(name) : nullptr;
 }
 
-// 0.9.27: BUKTI Nezuko 0.9.26 map_req_calls=17882 tapi
-// map_gettex_calls=0 served=0 indexed=144 HUD72 fist ok.
-// RequestMapSection JALAN (dipanggil DrawRadarMap per tile per
-// frame), tapi GetTexture hook tidak pernah kena: jalur Nezuko
-// 32-bit beda dari Alyn arm64 (GetTexture ter-inline/internal,
-// bukan lewat entry yang kita hook). Hook fungsi perantara
-// gugur semua (RwTextureRead 0.9.24, GetTexture 0.9.25/26).
-// Solusi langsung: tulis pointer RwTexture lazy kita ke array
-// tile game gRadarTextures[y*12+x] di hook Request. Layout
-// terbukti Alyn disassembly: Request/Remove/StreamRadarSections
-// semua baca/tulis array ini; Request asli early-return bila
-// tile non-null lalu refCount++; Remove Destroy+null. Jadi:
-// tile kita sudah terpasang -> selesai; tile stok -> Remove
-// asli dulu (Destroy stok) lalu tulis kita + Pin (+1 ref game,
-// seimbang dengan Destroy Remove nanti; ref dasar cache kita
-// menjaga tekstur hidup). Decode gagal/tidak ada entry/array
-// tidak ketemu -> Request asli (fallback stok, tidak crash).
-// Force-Remove tiap Request (0.9.26) DIBUANG: itu reload stok
-// tiap frame, boros dan tetap stok.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static HudEntry* MapTileEntry(int idx)
 {
     if (!g_MapTileEntriesReady.load(std::memory_order_acquire))
@@ -5570,8 +5565,8 @@ static HudEntry* MapTileEntry(int idx)
     return g_MapTileEntries[idx];
 }
 
-// Tulis tile kita ke gRadarTextures[idx]. true bila terpasang
-// (atau sudah terpasang). Panggil TANPA g_TexFindMutex.
+
+
 static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
 {
     int idx = vloader_lazy::TileIndex(x, y);
@@ -5584,15 +5579,15 @@ static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
         g_RadarTextures[idx], ours, e != nullptr);
     if (action == vloader_lazy::TileAction::kOriginal) return false;
     if (action == vloader_lazy::TileAction::kAlreadyOurs) return true;
-    // 0.9.33 RESTORE paritas 0.9.28 TERBUKTI (map served=272
-    // decoded=144 Nezuko): decode tile sinkron di thread game
-    // saat diminta, tulis langsung gRadarTextures. Jalur latar
-    // 0.9.29-0.9.32 DIBUANG: config map_predecode=0 di mesin
-    // 0.9.31 mematikan map total (served=0 decoded=0 bukti
-    // Vloader-fb78e1e7) dan predecode latar tersangka race.
-    // Satu-satunya beda dari 0.9.28: mutex map terpisah
-    // (g_MapMutex, bukan TexFindMutex) supaya tekstur model
-    // asli tidak stall, + budget decode khusus sweep pause.
+    
+    
+    
+    
+    
+    
+    
+    
+    
     if (!ours)
     {
         if (decodeBudget)
@@ -5602,14 +5597,14 @@ static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
         }
         std::lock_guard<std::mutex> mapLock(g_MapMutex);
         ours = ServeLazyMapLocked(e);
-        if (!ours) return false; // decode gagal: fallback stok
+        if (!ours) return false; 
     }
     if (g_RadarTextures[idx] && g_RadarTextures[idx] != ours &&
         g_OrigRemoveMapSection)
-        g_OrigRemoveMapSection(x, y); // Destroy stok + null
+        g_OrigRemoveMapSection(x, y); 
     if (g_RadarTextures[idx] == ours) return true;
     g_RadarTextures[idx] = ours;
-    PinRwTexture(ours); // +1 ref milik game (paritas Request asli)
+    PinRwTexture(ours); 
     g_HudServed++; g_MapServed++; g_MapTileServed++;
     if (!e->logged.exchange(true))
         VLog("MAP tile '%s' -> gRadarTextures[%d] tekstur Vloader (tulis langsung)",
@@ -5625,21 +5620,21 @@ static void HookedRequestMapSection(int x, int y)
     if (g_OrigRequestMapSection) g_OrigRequestMapSection(x, y);
 }
 
-// 0.9.27: StreamRadarSections(x,y) meng-inline logika
-// Request/Remove (Alyn disassembly) dan bisa memuat tile stok
-// tanpa lewat hook Request (mis. pause map). Sesudah fungsi
-// asli, ganti tile stok yang benar-benar termuat dengan tile
-// kita; tile kosong dibiarkan (lazy tetap: hanya yang diminta
-// game yang di-decode). Sweep 144 cek pointer per panggilan.
+
+
+
+
+
+
 static void HookedStreamRadarSections(int x, int y)
 {
     ++g_MapStreamCalls;
     if (g_OrigStreamRadarSections) g_OrigStreamRadarSections(x, y);
     if (!g_RadarTextures || !g_MapLazy.load()) return;
-    // 0.9.33: sweep pause di-throttle 100ms + budget decode
-    // 12 tile/sweep supaya tombol pause responsif (freeze
-    // 0.9.28); tile radar via Request tetap decode langsung
-    // paritas 0.9.28 tanpa budget.
+    
+    
+    
+    
     static std::atomic<long long> lastSweepMs{0};
     long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -5651,16 +5646,16 @@ static void HookedStreamRadarSections(int x, int y)
         if (g_RadarTextures[i]) WriteMapTile(i % 12, i / 12, &decodeBudget);
 }
 
-// 0.9.22: jaga find callback dari ditimpa game/SAMP sesudah kita
-// pasang. Siapa pun memanggil RwTextureSetFindCallBack(fn) sesudah
-// hook ini: fn disimpan sebagai callback asli (tujuan fallback
-// HookedTexFind), yang benar-benar dipasang tetap HookedTexFind.
+
+
+
+
 static int HookedRwTexSetFind(RwTextureFindFn fn)
 {
     if (fn && fn != &HookedTexFind)
     {
-        // Beta 1.0 UI6: jangan timpa callback lama, tambahkan ke
-        // rantai. Callback SA-MP tetap dipanggil sebagai fallback.
+        
+        
         if (AddTexFindOrig(fn))
         {
             size_t n;
@@ -5680,17 +5675,17 @@ static void InstallTextureCallback(const char* where = "delayed",
                                    bool earlyHud = false)
 {
     if (g_TexCallbackInstalled) return;
-    // 0.9.21: jalur awal (hook CHud/CFont/CRadar::Initialise) tidak
-    // digerbang prep_done/streaming: RW sudah init saat fungsi itu
-    // jalan, dan TexFind awal hanya melayani map HUD read-only.
-    // Jalur lama tetap digerbang persis seperti 0.9.17-0.9.20.
+    
+    
+    
+    
     if (!earlyHud)
     {
         if (!g_PrepDone.load()) return;
         if (g_SkinTextures.empty() && g_HudSkinTextures.empty()) return;
-        // RwTextureGetFindCallBack crash (fault 0x18) kalau RW engine
-        // belum init: di 0.4.0 callback dipasang di OnAllModsLoaded
-        // dan game stuck hitam.
+        
+        
+        
         if (!StreamingInitialised())
         {
             VLog("Callback tekstur ditunda: streaming/RW belum init");
@@ -5717,9 +5712,9 @@ static void InstallTextureCallback(const char* where = "delayed",
     RwTextureFindFn current = g_RwTexGetFind();
     VLog("RwTextureGetFindCallBack -> %p", reinterpret_cast<void*>(current));
     if (current == &HookedTexFind) { g_TexCallbackInstalled = true; return; }
-    AddTexFindOrig(current); // UI6: callback awal masuk rantai
-    // 0.9.22: bila RwTextureSetFindCallBack di-hook, panggil setter
-    // ASLI (trampoline), bukan alamat simbol (itu masuk hook kita).
+    AddTexFindOrig(current); 
+    
+    
     (g_OrigRwTexSetFind ? g_OrigRwTexSetFind : g_RwTexSetFind)(&HookedTexFind);
     g_TexCallbackInstalled = true;
     g_HudCallbackAt = where;
@@ -5727,13 +5722,13 @@ static void InstallTextureCallback(const char* where = "delayed",
          where, reinterpret_cast<void*>(current), g_HudSkinTextures.size());
 }
 
-// 0.9.21: hook init HUD/font/radar. Callback TexFind dipasang di
-// ENTRY fungsi-fungsi ini, sebelum sprite fist/siteM16/radardisc/
-// radar_*/font dimuat game. Di 0.9.20 callback baru terpasang di
-// CGame::Process pertama (21:39:13), sesudah semua itu termuat,
-// jadi HUD tidak pernah meminta nama kita. Simbol diekspor
-// libGTASA (cek nm Alyn arm64: CHud::Initialise/ReInitialise,
-// CFont::Initialise, RwTextureRead/Get/SetFindCallBack).
+
+
+
+
+
+
+
 typedef void (*VoidFn)();
 static VoidFn g_OrigHudInit = nullptr;
 static VoidFn g_OrigHudReInit = nullptr;
@@ -5777,10 +5772,10 @@ static void InstallHudEarlyHooks()
              hooked ? 1 : 0, orig);
     }
     g_HudEarlyHookInstalled = ok > 0;
-    // 0.9.22: hook RwTextureRead (cegat HUD sebelum texdb) +
-    // RwTextureSetFindCallBack (callback tidak bisa ditimpa).
-    // Dipasang SEKARANG di OnModLoad; hanya resolve simbol +
-    // pasang hook, tidak memanggil fungsi RW (aman pra-init).
+    
+    
+    
+    
     if (!g_RwRasterCreate)
     {
         g_RwRasterCreate = ResolveSym<RwRasterCreateFn>(handle, "_Z14RwRasterCreateiiii");
@@ -5814,8 +5809,8 @@ static void InstallHudEarlyHooks()
             VLog("HUD SetFindCallBack guard terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    // 0.9.25: hook TextureDatabaseRuntime::GetTexture (jalur tile
-    // radar CRadar::RequestMapSection, bypass RwTextureRead).
+    
+    
     if (!g_MapGetTexHookInstalled)
     {
         uintptr_t gtAddr = aml->GetSym(handle, "_ZN22TextureDatabaseRuntime10GetTextureEPKc");
@@ -5833,7 +5828,7 @@ static void InstallHudEarlyHooks()
     if (!g_MapReqHookInstalled)
     {
         uintptr_t rmAddr = aml->GetSym(handle, "_ZN6CRadar16RemoveMapSectionEii");
-        // Remove tidak di-hook; GetSym = alamat fungsi asli.
+        
         g_OrigRemoveMapSection = reinterpret_cast<RadarSectionFn>(rmAddr);
         uintptr_t rqAddr = aml->GetSym(handle, "_ZN6CRadar17RequestMapSectionEii");
         VLog("MAP RequestMapSection addr=0x%llX Remove addr=0x%llX",
@@ -5849,7 +5844,7 @@ static void InstallHudEarlyHooks()
             VLog("MAP RequestMapSection hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    // 0.9.27: array tile + hook StreamRadarSections(ii).
+    
     if (!g_RadarTextures)
     {
         uintptr_t arrAddr = aml->GetSym(handle, "gRadarTextures");
@@ -5870,25 +5865,25 @@ static void InstallHudEarlyHooks()
             VLog("MAP StreamRadarSections hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    // 0.9.30 effect loader: hook FxManager + resolve OpenFile
-    // game. Hanya pasang hook/resolve, tidak memanggil fungsi
-    // FX/RW (aman pra-init, paritas HUD early).
-    // 0.9.31: pasang hook FX hanya bila ada kerja nyata:
-    // tekstur effect, atau .fxs yang eksplisit diaktifkan.
-    // Kasus crash VoN (0 tekstur + 1 .fxs + effect_fxs=0) =
-    // tidak ada hook FX sama sekali, startup paritas 0.9.29.
-    // 0.9.32 ISOLASI: hook FX MATI total secara bawaan
-    // (effect_hook=0). Bukti 0.9.31: memek1.png ada -> hook
-    // LoadFxProject tetap terpasang walau effect_fxs=0, project
-    // terpanggil rc=1, served=0, lalu crash/freeze startup.
-    // Tekstur effect tetap dilayani jalur terbukti RwTextureRead/
-    // GetTexture/TexFind tanpa hook FX. Nyalakan effect_hook=1
-    // hanya untuk isolasi .fxs sesudah startup bersih terbukti.
-    // 0.9.33 RESTORE: hook FX TIDAK PERNAH dipasang, apa pun
-    // isi config lama (effect_hook/effect_fxs diabaikan).
-    // Effect = tekstur saja via RwTextureRead/GetTexture/
-    // TexFind terbukti; .fxs tidak dimuat. Jalur FX 0.9.30/
-    // 0.9.31 terbukti crash/freeze startup Nezuko.
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     bool effectWork = false;
     if (!g_EffectHookInstalled && effectWork)
     {
@@ -5930,13 +5925,13 @@ static void InstallHudEarlyHooks()
         VLog("EFFECT hook FX tidak dipasang: FXP via salinan file, .fxs tidak dimuat (config effect_hook/effect_fxs diabaikan)");
 }
 
-// Terapkan redirect MANUAL: tulis langsung m_image/m_cdPosn/m_cdSize di
-// StreamingInfo target. Kita TIDAK memanggil CStreaming::LoadCdDirectory
-// lagi: di 0.3.1 panggilan itu crash di Nezuko/Alyn (log berhenti tepat
-// sebelum panggilan), kemungkinan karena dipanggil dari thread kita saat
-// streaming game sudah jalan / entri TXD diproses kode mobile.
-// Nama arsip tetap relatif pendek "Vloader\\vloader.img" supaya muat di
-// m_name[40] dan bisa dibuka CdStream.
+
+
+
+
+
+
+
 static bool EnsureImageSlot()
 {
     if (g_ImageIndex >= 0) return true;
@@ -5961,12 +5956,12 @@ static bool EnsureImageSlot()
         VLog("Slot %d nama=%.40s bukan milik kita", idx, files[idx].m_name);
     }
 
-    // Slot arsip penuh (James: 8 arsip, AddImageToList gagal).
-    // Rename manual slot PLAYER tidak cukup: CdStream tidak pernah membuka
-    // file kita (di 0.4.2 redirect ok tapi model gagal load, TexFind tidak
-    // pernah terpanggil). Jadi kosongkan dulu nama PLAYER supaya slotnya
-    // bebas, lalu AddImageToList lagi agar game sendiri yang mendaftarkan
-    // dan membuka vloader.img. Kalau tetap gagal, nama PLAYER dipulihkan.
+    
+    
+    
+    
+    
+    
     if (files)
     {
         for (int i = 0; i < 16; i++)
@@ -5988,7 +5983,7 @@ static bool EnsureImageSlot()
                     if (ToLower(slotName).find("vloader") != std::string::npos)
                     {
                         g_ImageIndex = idx2;
-                        VLog("Slot arsip %d milik Vloader (jalur James), lsn=%d",
+                        VLog("Archive slot %d belongs to Vloader, lsn=%d",
                              idx2, files[idx2].m_lsn);
                         return true;
                     }
@@ -6005,22 +6000,22 @@ static bool EnsureImageSlot()
     return false;
 }
 
-// 0.8.4: JANGAN RemoveModel model yang sudah loaded.
-// Bukti Ghidra 0.8.3: crash CAutomobile::ProcessControl
-// +0x6745E8 ldr x22,[x0,#0x30] dengan x0=0 sesudah
-// CEntity::GetColModel(). RemoveModel -> DeleteRwObject ->
-// CClumpModelInfo::DeleteRwObject -> DeleteCollisionModel
-// men-null-kan modelInfo+0x30 (col model), padahal entitas
-// traffic taxi yang hidup masih ProcessControl frame berikut.
-// Redirect diterapkan sedini mungkin (frame game pertama
-// sesudah streaming init) dan entri yang modelnya sudah
-// loaded DITUNDA sampai unload alami, dicoba lagi berkala
-// di thread game. Satu variabel: timing redirect.
-// scope: 0=semua, 1=weapon, 2=vehicle, 3=toys, 4=environment
+
+
+
+
+
+
+
+
+
+
+
+
 static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
                                 int scope = 0)
 {
-    // Pemanggil WAJIB memegang g_Mutex dan berada di thread game.
+    
     if (g_ExpectedPosn.empty())
     {
         VLog("ApplyRedirect (%s): tidak ada skin di IMG, lewati", fromWhere);
@@ -6043,7 +6038,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
     int okCount = 0;
     int newlyApplied = 0;
     std::set<std::string> deferredFiles;
-    std::set<std::string> unknownFiles; // UI9: nama tak dikenal game
+    std::set<std::string> unknownFiles; 
     static std::set<std::string> loggedDeferred;
     int total = 0;
     for (const auto& kv : g_ExpectedPosn)
@@ -6059,14 +6054,14 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (scope == 4 && cat0 != "environment") continue;
         if (!g_LiveModel.load() || ItemDisabled("model:" + baseName0) ||
             !SkinEnabled(baseName0))
-            continue; // UI8: baris/item mati, redirect tidak dipasang
+            continue; 
         total++;
         int id = -1; StreamingInfoLayout* si = nullptr;
         bool already = EntryRedirected(fileName, &id, &si);
         if (!si)
         {
-            // UI9: bedakan model tak dikenal game (add-on/IDE baru,
-            // nama salah) dari redirect gagal biasa di status.
+            
+            
             unknownFiles.insert(fileName);
             VLog("Redirect manual %s: model tidak dikenal game (id=%d); "
                  "loader hanya replace model bernama sama yang sudah "
@@ -6077,16 +6072,16 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (already) { okCount++; continue; }
         if (si->m_status != 0)
         {
-            // 0.8.9: RemoveModel weapon yang dipegang TERBUKTI
-            // crash (0.8.8: redirect 9/11, weapon reload status=1
-            // image=7, lalu null deref fault 0x3D0 Last Object
-            // Model 356 m4 - entitas weapon pemain masih menunjuk
-            // clump/atomic yang dibuang). Semua kategori sekarang
-            // ditunda tanpa RemoveModel; weapon dicegah loaded
-            // duluan lewat fase redirect awal.
-            // Model sudah loaded/dipakai entitas hidup: jangan
-            // RemoveModel (col model jadi null, crash
-            // ProcessControl). Tunda sampai unload alami.
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             deferredFiles.insert(fileName);
             if (loggedDeferred.insert(fileName).second)
                 VLog("Redirect manual %s id=%d: status=%u sudah loaded, "
@@ -6109,7 +6104,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         VLog("Redirect manual selesai (%s): %d/%d entri ok, %zu ditunda",
              fromWhere, okCount, total, deferredFiles.size());
     if (retry && newlyApplied == 0 && okCount != total)
-        return; // belum ada perubahan, jangan spam status/log
+        return; 
     DiagRefreshVloaderIds();
     VLog("DIAG: sesudah redirect, %zu id Vloader dipantau", g_DiagVloaderIds.size());
     {
@@ -6155,8 +6150,8 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
             VLog("Hasil %s: menunggu_unload", name.c_str());
             continue;
         }
-        // TXD tidak lagi di IMG (0.7.10); tekstur via callback dari
-        // file .txd langsung, jadi status cukup dari keberadaan file.
+        
+        
         bool hasTxd = kv.second.txd;
         g_SkinState[name] = dffOk ? (hasTxd ? "dff+txd_ok" : "dff_ok")
                                   : "redirect_gagal";
@@ -6164,23 +6159,23 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
     }
 }
 
-// Minta redirect; TIDAK menyentuh streaming dari thread pemanggil.
-// Dieksekusi hook CGame::Process di thread game. Kalau hook game
-// tidak terpasang, redirect sengaja TIDAK diterapkan dari thread
-// delayed (lebih aman model tidak terganti daripada heap corrupt).
+
+
+
+
 static void RequestRedirect(const char* fromWhere)
 {
     if (!g_GameHookInstalled.load())
     {
-        // 0.9.2 nezuko32: simbol CGame::Process belum terverifikasi
-        // export di libGTASA 32-bit Nezuko/James. Tanpa fallback,
-        // redirect tidak akan pernah jalan di sana. Fallback aman:
-        // fase delayed-15/30/45s menerapkan redirect dari thread
-        // delayed HANYA untuk entri status=0 (deferral tanpa
-        // RemoveModel tetap berlaku, beda dari 0.8.1 yang crash
-        // karena RemoveModel model loaded dari thread delayed;
-        // 0.7.2 membuktikan redirect delayed-thread jalan di
-        // Nezuko/James). Pending tetap dipasang di sini.
+        
+        
+        
+        
+        
+        
+        
+        
+        
         g_RedirectSource.store(3);
         bool wasFb = g_RedirectPending.exchange(true);
         VLog("ApplyRedirect (%s): hook CGame::Process tidak terpasang, "
@@ -6202,13 +6197,13 @@ static void HookedLoadCdDirectory()
     RequestRedirect("hook LoadCdDirectory");
 }
 
-// Menu pilihan kendaraan server (mis. /v UIF, kategori Industrial
-// berisi benson) spawn mobil beneran lewat script, bukan cuma gambar
-// textdraw. Crashlog menunjukkan jalur CreateCarForScript ->
-// CAutomobile ctor -> SetupSuspensionLines null. Dugaan: model custom
-// besar (benson DFF 5,2 MB) belum selesai streaming saat mobil dibuat,
-// jadi node roda belum ada. Hook ini memastikan model kendaraan
-// Vloader dimuat penuh dulu, di thread game, sebelum mobil dibuat.
+
+
+
+
+
+
+
 static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
                                       unsigned char mission)
 {
@@ -6236,8 +6231,8 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
              modelId, vehicleName.c_str(), status);
         if (status != 1 && (g_OrigRequestModel || g_RequestModel) && g_LoadAllRequestedModels)
         {
-            // STREAMING_GAME_REQUIRED = 0x04; pakai trampoline asli
-            // supaya tidak rekursi lewat hook diagnostik 0.8.1.
+            
+            
             (g_OrigRequestModel ? g_OrigRequestModel : g_RequestModel)(modelId, 0x04);
             g_LoadAllRequestedModels(false);
             si = InfoForModel(modelId);
@@ -6256,17 +6251,17 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
     return car;
 }
 
-// ------------------------------------------------- 0.8.1 diagnostik load
-// Crash 0.8.0 offline: redirect 11/11 terapan di delayed-15s, lalu
-// crash saat game loading, sebelum autotest spawn (queue=0,
-// spawned=0, tanpa TexFind/CreateCar). Jadi tersangka adalah model
-// yang diminta/dimuat game sendiri saat loading sesudah redirect.
-// Hook ini HANYA logging, tanpa perubahan perilaku: RequestModel
-// dan RemoveModel dicatat untuk id model Vloader (selalu) dan 300
-// request pertama model lain, lengkap status/image/cdSize sebelum
-// panggilan asli. Baris terakhir sebelum crash = model tersangka.
-// Simbol terverifikasi export di libGTASA.so Alyn (nm):
-// _ZN10CStreaming12RequestModelEii, _ZN10CStreaming11RemoveModelEi.
+
+
+
+
+
+
+
+
+
+
+
 static void DiagRefreshVloaderIds()
 {
     if (!g_GetModelInfo) return;
@@ -6285,10 +6280,10 @@ static void DiagRefreshVloaderIds()
 }
 
 
-// 0.9.16: redam spam log Request/Remove berulang identik
-// (para_pack loop 33 ribu baris di report 0.9.15). Baris pertama
-// dicatat, pengulangan identik dihitung, ringkasan dicatat saat
-// tanda tangan berubah.
+
+
+
+
 static bool DiagSpamAllow(const std::string& sig)
 {
     static std::string lastSig;
@@ -6310,9 +6305,9 @@ static void HookedRequestModel(int index, int flags)
     auto catIt = g_DiagVloaderCats.find(index);
     bool isToys = catIt != g_DiagVloaderCats.end() && catIt->second == "toys";
     int diagHooks = ConfigInt("diag_hooks", 1);
-    // 0.9.18: diag_hooks=1 hanya ringkasan RequestModel toys +
-    // bracket Convert toys. Tanpa LogModelInfoFields/hot-path log
-    // kategori lain, supaya ANR fix 0.9.17 tidak mundur.
+    
+    
+    
     if (diagHooks == 1 && !isToys)
     {
         if (g_OrigRequestModel) g_OrigRequestModel(index, flags);
@@ -6360,10 +6355,10 @@ static void HookedRequestModel(int index, int flags)
              index, it->second.c_str(), catIt->second.c_str(), statusAfter);
 }
 
-// 0.9.8 diag env freeze: bracket LoadAllRequestedModels bila ada
-// model environment/toys yang sedang loading (status=3). Log
-// "masuk" tanpa "keluar" = freeze di dalam convert/load streaming;
-// "keluar" + status=1 = load beres, freeze sesudahnya (render).
+
+
+
+
 static void HookedLoadAllRequestedModels(bool bOnlyPriorityRequests)
 {
     std::string pending;
@@ -6408,19 +6403,19 @@ static void HookedRemoveModel(int index)
 }
 
 
-// Beta 1.0 UI4: bukti James 2026-12-18 18:38 (UI3) —
-// version=1.0-beta-ui3, toys_tex_read_served=16, neckgold_neckgold
-// TERLAYANI via RwTextureRead di dalam Convert para_pack, tapi
-// ToysMat matList offset standar 80 tidak valid (num=0 mats=0) dan
-// toys_mat_seen/null/patched=0/0/0. Jadi layout RpGeometry mobile
-// James beda dari RW 3.7 standar; UI3 tidak pernah patch apa pun.
-// UI4 mencari triple matList {materials,num,space} di 256 byte
-// pertama geometry, HANYA menerima kandidat yang seluruh pointer
-// array/material/teksturnya berada di mapping readable
-// /proc/self/maps dan nama tekstur material cocok nama DFF model
-// ini (atau null). Kandidat ambigu = tidak patch, hanya log.
-// Ini membuktikan offset asli + pointer tekstur material di sesi
-// berikutnya, bukan tebakan offset baru.
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct ReadableRange { uintptr_t lo, hi; };
 static std::vector<ReadableRange> ReadableRanges()
 {
@@ -6493,7 +6488,7 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
             void* tex = nullptr; memcpy(&tex, mat, sizeof(tex));
             if (!tex) { score += 1; continue; }
             if (!RangeReadable(ranges, tex, 96)) { ok = false; break; }
-            // RwTexture.name: coba layout standar (20/40) + asumsi UI3 (16/32)
+            
             std::string n1 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 20 : 40, ranges);
             std::string n2 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 16 : 32, ranges);
             if (want.count(n1) || want.count(n2)) score += 4;
@@ -6559,9 +6554,9 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
          model.c_str(), geom, c.off, c.num, nullCount, patched, c.score);
 }
 
-// 0.9.10: log masuk/keluar ConvertBufferToObject khusus
-// environment/toys. Masuk tanpa keluar = freeze di convert
-// (streaming thread); keluar = load beres, freeze sesudahnya.
+
+
+
 static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
 {
     auto cat = g_DiagVloaderCats.find(modelId);
@@ -6569,7 +6564,7 @@ static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
     bool env = cat != g_DiagVloaderCats.end() &&
                (cat->second == "toys" || cat->second == "environment");
     bool diagLog = env && (cat->second == "toys" || diagHooks >= 2);
-    if (env) g_DiagEnvConvertId = modelId; // UI3: patch material
+    if (env) g_DiagEnvConvertId = modelId; 
     if (diagLog)
     {
         uint32_t chunk = 0;
@@ -6592,7 +6587,7 @@ static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
             LogModelInfoFields("ConvertKeluar", g_DiagVloaderIds[modelId],
                                modelId, g_DiagModelInfoPtrs[modelId]);
     }
-    if (env) { g_DiagEnvConvertId = -1; FlushLog(); } // UI5 bukti Convert
+    if (env) { g_DiagEnvConvertId = -1; FlushLog(); } 
     return r;
 }
 
@@ -6622,7 +6617,7 @@ static void* HookedRpGeometryStreamRead(void* stream)
     {
         auto it = g_DiagVloaderIds.find(envId);
         if (it != g_DiagVloaderIds.end())
-            PatchToysEnvMaterials(r, it->second); // Beta 1.0 UI3
+            PatchToysEnvMaterials(r, it->second); 
         VLog("DIAG RpGeometryStreamRead keluar (convert id=%d) geom=%p",
              envId, r);
     }
@@ -6632,14 +6627,14 @@ static void* HookedRpGeometryStreamRead(void* stream)
 static void InstallDiagHooks()
 {
     if (g_DiagHookInstalled) return;
-    // 0.9.18: diag_hooks bawaan 1, tetapi HANYA ringkasan
-    // RequestModel toys + bracket Convert toys (ringan, tanpa
-    // Remove/LoadAll/modelInfo dump) supaya ANR fix 0.9.17 utuh.
-    // diag_hooks=0 mati total, 2 = diagnostik penuh lama.
+    
+    
+    
+    
     int diagHooksEarly = ConfigInt("diag_hooks", 1);
-    // Beta 1.0 UI3: Convert+RpGeometryStreamRead SELALU dipasang
-    // (patch material toys/env), diag_hooks hanya mengatur log +
-    // hook diagnostik lain. Config siap pakai diag_hooks=0.
+    
+    
+    
     if (diagHooksEarly <= 0)
         VLog("DIAG: hook diagnostik MATI, Convert+Geometry tetap (UI3)");
     void* handle = aml->GetLibHandle("libGTASA.so");
@@ -6695,11 +6690,11 @@ static void InstallDiagHooks()
              reinterpret_cast<void*>(g_OrigLoadAllRequestedModels));
     }
     }
-    // 0.9.18: bracket Convert toys bawaan aktif (diag_hooks=1).
-    // di 0.9.13 (Convert masuk/keluar status=1 laeroad01), jadi
-    // tidak perlu hook hot-path di pemakaian normal.
-    // diag_hooks=1 = bracket Convert saja, 2 = tambah
-    // LoadAtomicFile+RpGeometryStreamRead, khusus diagnostik.
+    
+    
+    
+    
+    
     int diagHooks = diagHooksEarly;
     VLog("DIAG: bracket hooks AKTIF diag_hooks=%d (%s)", diagHooks,
          diagHooks >= 2 ? "Convert+LoadAtomicFile+RpGeometryStreamRead"
@@ -6796,14 +6791,14 @@ static void InstallStreamingHook()
 }
 
 
-// ------------------------------------------------------- offline autotest
-// 0.8.0-aml-offline: tes OFFLINE full AML, tanpa MonetLoader Lua.
-// UI sederhana = ShowToast (AML 1.0.2, aman di bawah floor 1.2.1)
-// + config.ini + status.ini/vloader.log. Auto-spawn kendaraan aktif
-// satu per satu di thread game lewat hook CGame::Process, supaya
-// spawn tidak dilakukan dari thread engine. Simbol terverifikasi
-// export di libGTASA.so Alyn: FindPlayerCoors, CreateCarForScript,
-// CGame::Process.
+
+
+
+
+
+
+
+
 static bool g_OfflineDone = false;
 static bool g_OfflineStarted = false;
 static size_t g_OfflineIndex = 0;
@@ -6823,17 +6818,17 @@ static void OfflineBuildQueue()
     g_OfflineQueue.clear();
     std::string only = ToLower(ConfigStr("offline_only", ""));
     int maxCount = ConfigInt("offline_max", 0);
-    // 0.8.7: antrian semua kategori. Kendaraan di-spawn beneran;
-    // skin/weapon/object hanya RequestModel+LoadAllRequestedModels
-    // lalu statusnya dicatat (spawn ped tidak aman dibuktikan di
-    // sini). Urutan kendaraan dulu, lalu skin, weapon, object.
+    
+    
+    
+    
     const char* order[] = {"vehicle", "skin", "weapon", "environment", "toys"};
     for (const char* cat : order)
     for (const auto& kv : g_LastSkins)
     {
         if (kv.second.category != cat || !kv.second.dff) continue;
         if (!SkinEnabled(kv.first)) continue;
-        if (!EntryRedirected(kv.first + ".dff", nullptr, nullptr)) continue; // 0.8.8: lewati menunggu_unload
+        if (!EntryRedirected(kv.first + ".dff", nullptr, nullptr)) continue; 
         if (!only.empty() && kv.first != only) continue;
         int id = -1;
         if (g_GetModelInfo) g_GetModelInfo(kv.first.c_str(), &id);
@@ -6848,7 +6843,7 @@ static void OfflineBuildQueue()
 
 static void OfflineStep()
 {
-    if (!g_PrepDone.load()) return; // 0.9.17
+    if (!g_PrepDone.load()) return; 
     if (g_OfflineDone) return;
     if (ConfigInt("offline_autotest", 0) == 0) { g_OfflineDone = true; return; }
     if (!g_LateRedirectDone || !g_AnyApplied || !StreamingInitialised())
@@ -6896,8 +6891,8 @@ static void OfflineStep()
     g_OfflineIndex++;
     if (item.category != "vehicle")
     {
-        // Skin/weapon/object: buktikan model bisa di-load streaming
-        // tanpa spawn entitas. Status 1 = loaded.
+        
+        
         StreamingInfoLayout* si2 = item.id >= 0 ? InfoForModel(item.id) : nullptr;
         int before = si2 ? si2->m_status : -1;
         VLog("OFFLINE: cek %zu/%zu %s id=%d kategori=%s status=%d",
@@ -6942,7 +6937,7 @@ static void OfflineStep()
         VLog("OFFLINE: preload %s status=%d", item.name.c_str(),
              si ? si->m_status : -1);
     }
-    CVectorLayout pos{2488.0f, -1666.0f, 13.5f}; // Grove Street fallback
+    CVectorLayout pos{2488.0f, -1666.0f, 13.5f}; 
     if (g_FindPlayerCoors)
     {
         CVectorLayout p = g_FindPlayerCoors(0);
@@ -6961,31 +6956,31 @@ static void OfflineStep()
 }
 
 
-// Beta 1.0 UI8: eksekusi reload live SATU baris di thread game.
-// Jujur per kategori:
-// - Data/Timecyc: penuh live. Gerbang redirect dibalik lalu
-//   CTimeCycle::Initialise(false) membaca ulang (custom bila
-//   aktif, stok bila mati) -- grafik kembali normal tanpa relog.
-// - HUD & Map: tile map kita dicabut (Remove asli + Request stok)
-//   atau dipasang lagi; sprite HUD dibuat ulang via
-//   CHud::ReInitialise asli dengan gerbang baru.
-// - Model: UI10 skin pemain force dua arah. UI11 model loaded
-//   weapon/vehicle/environment/toys/skin non-pemain di-rebuild
-//   sinkron: entitas pool di-DeleteRwObject, senjata dipegang
-//   di-RemoveWeaponModel, base model di-swap+dimuat status=1,
-//   lalu SetModelIndex/AddWeaponModel ulang. Simbol/scan pool
-//   tidak lengkap = defer jujur, bukan RemoveModel membabi buta
-//   (bukti crash 0.8.3/0.8.8).
-// - Animasi: file aktif di-direct-load ulang; file mati loose
-//   copy dipulihkan + direct-load jalur stok (gerbang mati).
-// - Effect: tekstur + file effects.fxp live; sistem FX yang
-//   SUDAH termuat di memori game tidak bisa di-unload aman
-//   (hook LoadFxProject = jalur crash 0.9.30/0.9.31, tidak
-//   dihidupkan lagi) -- berlaku penuh saat game memuat ulang
-//   project FX / restart. Dicatat di log, tidak diklaim live.
-// UI10: hook CPed::SetModelIndex HANYA melacak skin pemain.
-// Alamat wajib di dalam libGTASA + mapping executable (pelajaran
-// UiTest 0.10/0.15: GetSym bisa mengembalikan alamat bogus).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static bool AddrExecutableInLib(uintptr_t addr)
 {
     uintptr_t base = aml->GetLib("libGTASA.so");
@@ -7029,7 +7024,7 @@ static void InstallPedSkinHook()
          "FindPlayerPed=%p DeleteRwObject=%p",
          (unsigned long long)addr, valid ? 1 : 0,
          (void*)g_FindPlayerPed, (void*)g_PedDeleteRwObject);
-    if (!valid) return; // tanpa hook, force skin tidak jalan (defer)
+    if (!valid) return; 
     void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                         reinterpret_cast<void*>(&HookedPedSetModelIndex),
@@ -7039,18 +7034,18 @@ static void InstallPedSkinHook()
     VLog("UI10 hook CPed::SetModelIndex terpasang=%d orig=%p",
          g_PedHookInstalled ? 1 : 0, orig);
 }
-// UI10: force live skin PEMAIN saja, dua arah (custom->stok dan
-// stok->custom), sinkron penuh di thread game:
-//   1. entri streaming diarahkan ke target (stok/custom)
-//   2. RemoveModel + RequestModel + LoadAllRequestedModels
-//      (model target termuat penuh, status=1 wajib)
-//   3. DeleteRwObject pemain (clone clump lama dibuang game)
-//   4. CPed::SetModelIndex asli (NoCreate+CreateRwObject+anim,
-//      jalur ganti skin game sendiri; disassembly Alyn arm64)
-// Clone clump pemain terpisah dari base modelInfo, jadi langkah 2
-// tidak membuang clump yang sedang dirender; bila load target
-// gagal, langkah 3-4 TIDAK jalan dan tampilan tidak berubah.
-// Kategori selain skin tidak disentuh jalur ini.
+
+
+
+
+
+
+
+
+
+
+
+
 static void ForcePlayerSkinLiveLocked()
 {
     bool symbolsOk = g_PedHookInstalled && g_FindPlayerPed &&
@@ -7061,8 +7056,8 @@ static void ForcePlayerSkinLiveLocked()
     int playerModel = g_PlayerModelId.load();
     if (player && player != g_PlayerPedPtr.load())
     {
-        // Pointer pemain berubah tanpa hook menangkapnya: id lama
-        // tidak bisa dipercaya, jangan force model yang salah.
+        
+        
         VLog("UI10 force skin dilewati: pointer pemain berubah "
              "(%p -> %p), menunggu SetModelIndex berikutnya",
              g_PlayerPedPtr.load(), player);
@@ -7094,7 +7089,7 @@ static void ForcePlayerSkinLiveLocked()
             if (!wantOn) g_PendingModelRestore.insert(kv.first);
             continue;
         }
-        // Target entri streaming.
+        
         if (wantOn)
         {
             if (!g_OrigStream.count(kv.first))
@@ -7127,8 +7122,8 @@ static void ForcePlayerSkinLiveLocked()
         si = InfoForModel(id);
         if (!si || si->m_status != 1)
         {
-            // Coba sekali lagi; bila tetap gagal JANGAN sentuh
-            // RwObject pemain (tampilan lama tetap utuh).
+            
+            
             g_RequestModel(id, 0x04);
             g_LoadAllRequestedModels(false);
             si = InfoForModel(id);
@@ -7161,22 +7156,22 @@ static void ForcePlayerSkinLiveLocked()
         FlushLog();
     }
 }
-// UI13: heavy live rebuild model loaded (weapon/vehicle/
-// environment/toys/skin non-pemain). Prinsip anti-crash 0.8.3/
-// 0.8.8: JANGAN RemoveModel selagi entitas hidup masih menunjuk
-// clump/col lama. Urutan sinkron thread game:
-//   1. temukan entitas hidup model target di pool game
-//   2. DeleteRwObject tiap entitas (virtual slot 9) dan
-//      CPed::RemoveWeaponModel untuk senjata yang dipegang
-//   3. arahkan streaming entry ke target, RemoveModel +
-//      RequestModel + LoadAllRequestedModels, wajib status=1
-//   4. SetModelIndex tiap entitas (virtual slot 6; override
-//      vehicle/ped ikut jalan) + AddWeaponModel lagi
-// Slot vtable dibuktikan dari relokasi vtable Alyn arm64:
-// 0 D2,1 D0,2 Add,3 AddRect,4 Remove,5 SetIsStatic,
-// 6 SetModelIndex,7 SetModelIndexNoCreate,8 CreateRwObject,
-// 9 DeleteRwObject. Runtime wajib slot7 == alamat simbol
-// CEntity::SetModelIndexNoCreate; kalau tidak cocok, defer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static bool AddrInLibFast(uintptr_t addr)
 {
     static uintptr_t base = 0, len = 0;
@@ -7205,10 +7200,10 @@ static int EntityModelId(void* entity)
 #endif
     return EntityModelIdAt(entity, offset);
 }
-// UI12: offset m_nModelIndex arm32 tidak ditebak. Kalibrasi dari
-// ped pemain yang model id-nya diketahui pasti (hook UI10):
-// kandidat yang nilainya persis id pemain menang; seri/ragu =
-// tetap default dan log mencatat kandidatnya sebagai bukti.
+
+
+
+
 static void CalibrateEntityModelIdOffset()
 {
     if (g_HeavyModelIdOffset.load() > 0) return;
@@ -7217,9 +7212,9 @@ static void CalibrateEntityModelIdOffset()
 #else
     const int carCandidates[] = {0x26, 0x22, 0x2A, 0x1E};
 #endif
-    // UI17: kalibrasi dari kendaraan terlacak (model diketahui
-    // pasti dari CreateCarForScript). Ped pemain id=0 ambigu:
-    // dua field nol cocok (bukti UI15), tidak membuktikan apa pun.
+    
+    
+    
     {
         std::lock_guard<std::mutex> lk(g_TrackedCarsMutex);
         int match = 0, matches = 0;
@@ -7268,10 +7263,10 @@ static void CalibrateEntityModelIdOffset()
              "%d untuk id pemain %d, pakai default", matches,
              playerModel);
 }
-// UI14: segmen PT_LOAD ELF libGTASA dibaca dari header ELF di
-// base (magic+class+phoff divalidasi, phnum dibatasi). Ini
-// otoritas rentang virtual lib termasuk .bss (p_memsz), bukan
-// panjang file dan bukan tebakan mapping maps.
+
+
+
+
 static const std::vector<vloader_live::ElfSegment>& GtasaSegments()
 {
     static std::vector<vloader_live::ElfSegment> segs;
@@ -7338,20 +7333,20 @@ static uintptr_t GtasaBaseCached()
 static bool AddrInGtasaSegment(uintptr_t addr, bool writable,
                                bool executable)
 {
-    // UI17: GetLib TIDAK boleh dipanggil di hot path validasi
-    // (UI14: ~82 ribu panggilan saat scan stride = freeze 20 dtk).
+    
+    
     uintptr_t base = GtasaBaseCached();
     uintptr_t a = executable ? (addr & ~(uintptr_t)1) : addr;
     return vloader_live::AddrInElfLoadSegment(
         a, base, GtasaSegments(), writable, executable);
 }
-// UI17: cache mapping proses SEKALI per scan (bukan per entitas,
-// pelajaran freeze UI14). Entitas vehicle/object SA-MP James:
-// pool terisi tetapi valid=0 semua di UI16 karena vtable
-// subclass SA-MP hidup di libsamp, bukan segmen libGTASA.
-// Validasi yang benar: vptr di mapping readable, slot 6/7/9
-// executable di library game (GTASA/SA-MP) atau library yang
-// sama dengan vtable-nya.
+
+
+
+
+
+
+
 struct EntityMapRange {
     uintptr_t lo = 0, hi = 0;
     bool r = false, w = false, x = false;
@@ -7427,7 +7422,7 @@ static bool EntityVtableValid(void* entity)
     if (!vtableRange || !setFn || !noCreateFn || !deleteFn)
         return false;
     auto slotOk = [&](uintptr_t fn) {
-        uintptr_t a = fn & ~(uintptr_t)1; // bit Thumb arm32
+        uintptr_t a = fn & ~(uintptr_t)1; 
         const EntityMapRange* range = EntityMapFor(a);
         if (!range) return false;
         bool gtasa = range->path.find("libGTASA") != std::string::npos;
@@ -7455,13 +7450,13 @@ static bool EntityVtableValid(void* entity)
     }
     return ok;
 }
-// UI12/UI13: simbol DATA libGTASA (variabel pool) hidup di
-// .bss di luar GetLibLength; validasi maps dua kali gagal di
-// James (mask 32736 UI11+UI13). UI14 pakai PT_LOAD ELF.
+
+
+
 static bool AddrInLibData(uintptr_t addr)
 {
-    // UI14: PT_LOAD ELF (p_memsz mencakup .bss). Fallback maps
-    // lama hanya bila header ELF tidak terbaca sama sekali.
+    
+    
     if (!GtasaSegments().empty())
         return AddrInGtasaSegment(addr, true, false);
     uintptr_t base = aml->GetLib("libGTASA.so");
@@ -7487,8 +7482,8 @@ static bool AddrInLibData(uintptr_t addr)
     }
     return false;
 }
-// Diagnostik sekali: baris maps yang memuat alamat pool var,
-// supaya bukti berikutnya tidak menebak bentuk mapping .bss.
+
+
 static void LogMapsLineFor(uintptr_t addr, const char* what)
 {
     std::string maps = ReadWholeFile("/proc/self/maps", 4 << 20);
@@ -7513,9 +7508,9 @@ static void LogMapsLineFor(uintptr_t addr, const char* what)
 }
 static PoolLayout* PoolFromVar(void** var, int minSize, int maxSize)
 {
-    // var sudah divalidasi AddrInLibData saat install; di sini
-    // cukup alignment + kewarasan isi pool (maps tidak dibaca
-    // ulang tiap reload).
+    
+    
+    
     if (!var || (reinterpret_cast<uintptr_t>(var) &
                  (sizeof(void*) - 1)))
         return nullptr;
@@ -7558,9 +7553,9 @@ static void HookedRemoveWeaponModel(void* ped, int modelId)
 }
 static void InstallHeavyReloadHooks()
 {
-    // UI14: boleh re-resolve simbol data bila pool var masih
-    // null (install awal sebelum lib siap); hook senjata tidak
-    // dipasang dua kali.
+    
+    
+    
     if (g_HeavyHookInstalled && g_PedPoolVar && g_VehiclePoolVar &&
         g_ObjectPoolVar && g_BuildingPoolVar && g_DummyPoolVar)
         return;
@@ -7684,7 +7679,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
         if (seen[modelId].insert(entity).second)
             scan.entities[modelId].push_back(entity);
     };
-    RefreshEntityMaps(); // UI17: sekali per scan, anti-freeze
+    RefreshEntityMaps(); 
     CalibrateEntityModelIdOffset();
     auto scanGetterPool = [&](void** var, PoolGetFn getter, int lo,
                               int hi, bool& ok, int& occupied,
@@ -7706,7 +7701,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
         for (int i = 0; i < pool->size; i++)
         {
             uint8_t flag = pool->flags[i];
-            if (flag & 0x80) continue; // slot bebas
+            if (flag & 0x80) continue; 
             occupied++;
             int handle = (i << 8) | flag;
             void* entity = getter(handle);
@@ -7732,10 +7727,10 @@ static void CollectHeavyEntities(const std::set<int>& needed,
             addEntity(entity);
         }
     };
-    // UI17: scan HANYA pool kategori yang direload. UI14
-    // menscan semua pool (termasuk stride building 1020 sampel
-    // x 9 kandidat) untuk reload benson saja = freeze 20 detik
-    // di thread game (16:37:51 -> 16:38:11 report James).
+    
+    
+    
+    
     bool needPed = cats.count("skin") || cats.count("weapon");
     bool needVehicle = cats.count("vehicle");
     bool needObject = cats.count("weapon") || cats.count("toys") ||
@@ -7776,10 +7771,10 @@ static void CollectHeavyEntities(const std::set<int>& needed,
 #if defined(__aarch64__)
             const int candidates[] = {vloader_live::HeavyEnvStride(true)};
 #else
-            // UI20: ukuran pasti psdk CBuilding/CDummy=0x3C.
+            
             const int candidates[] = {vloader_live::HeavyEnvStride(false)};
 #endif
-            // UI17: sampel maks 96 tersebar, bukan 1024 pertama.
+            
             std::vector<int> sample;
             int step = std::max(1, pool->size / 96);
             for (int i = 0; i < pool->size && (int)sample.size() < 96; i += step)
@@ -7827,10 +7822,10 @@ static void CollectHeavyEntities(const std::set<int>& needed,
     };
     if (cats.count("environment"))
     {
-        // UI18: getter resmi CPools::GetBuilding/GetDummy dulu
-        // (handle index<<8|flag, sama ped/vehicle/object yang
-        // terbukti UI17). Stride tebakan hanya fallback bila
-        // simbol getter tidak ada di client ini.
+        
+        
+        
+        
         if (g_GetBuilding)
             scanGetterPool(g_BuildingPoolVar, g_GetBuilding, 100,
                            100000, scan.buildingOk,
@@ -7856,18 +7851,18 @@ static void CollectHeavyEntities(const std::set<int>& needed,
              scan.buildingOccupied, scan.dummyOccupied,
              scan.buildingValid, scan.dummyValid);
     }
-    // UI14: pemegang senjata dari field ped. Tracking hook
-    // terbukti bocor (UI13 Add=4 Remove=511 tracked=0), jadi
-    // cari pointer di dalam objek ped yang menunjuk entitas
-    // valid bermodel senjata target. Stride ped diturunkan
-    // dari jarak antar entitas pool (sizeof CPed), kandidat
-    // wajib di mapping readable + vtable valid + model cocok.
+    
+    
+    
+    
+    
+    
     if (!weaponNeeded.empty() && scan.pedOk && !scan.pedPtrs.empty())
     {
-        // UI17: pakai cache mapping scan ini (bukan parse maps
-        // kedua). Stride ped tunggal tidak diketahui: scan field
-        // sampai 0x800 (sizeof CPed mobile di bawah itu; kandidat
-        // tetap wajib model cocok + vtable valid).
+        
+        
+        
+        
         std::vector<uintptr_t> pedAddrs;
         for (void* ped : scan.pedPtrs)
             pedAddrs.push_back(reinterpret_cast<uintptr_t>(ped));
@@ -7960,7 +7955,7 @@ static bool HeavyScanComplete(const std::string& cat,
     if (cat == "skin") return ped;
     if (cat == "weapon") return ped && obj && g_HeavyHookInstalled;
     if (cat == "vehicle") return veh;
-    if (cat == "environment") return vloader_live::HeavyEnvScanComplete21(bld, obj); // UI21 dummy opsional
+    if (cat == "environment") return vloader_live::HeavyEnvScanComplete21(bld, obj); 
     (void)dum;
     if (cat == "toys") return obj;
     return false;
@@ -7980,7 +7975,7 @@ static bool HeavySymbolsOk(const std::string& cat)
                                  g_OrigRemoveWeaponModel;
     if (cat == "vehicle") return g_VehiclePoolVar && g_GetVehicle;
     if (cat == "environment") return g_BuildingPoolVar &&
-                                      g_ObjectPoolVar && g_GetObject; // UI21 dummy opsional
+                                      g_ObjectPoolVar && g_GetObject; 
     if (cat == "toys") return g_ObjectPoolVar && g_GetObject;
     return false;
 }
@@ -8015,7 +8010,7 @@ static void ForceHeavyModelRedirectsLocked()
         needed.insert(id);
     }
     if (targets.empty()) return;
-    // UI14: simbol pool bisa belum ter-resolve saat install awal.
+    
     if (!g_PedPoolVar || !g_VehiclePoolVar || !g_ObjectPoolVar)
         InstallHeavyReloadHooks();
     std::set<int> weaponNeeded;
@@ -8040,8 +8035,8 @@ static void ForceHeavyModelRedirectsLocked()
         const char* deferReason = "simbol/scan pool tidak lengkap";
         if (t.cat == "skin" && t.id == playerModel)
         {
-            // Clone pemain ditangani jalur UI10; base model tidak
-            // boleh di-swap di bawahnya oleh jalur generik.
+            
+            
             scanComplete = false;
             deferReason = "skin pemain ditangani jalur UI10";
         }
@@ -8236,20 +8231,20 @@ static void RestoreModelRedirectsLocked()
                  base.c_str(), si->m_status);
     }
 }
-// UI18 HUD raster swap: sprite fist/siteM16/radar_*/radardisc/
-// font sudah memegang RwTexture sejak Initialise; ReInitialise
-// TIDAK membaca ulang (bukti UI17: 10x reload HUD, hud_read_
-// served tetap 72, fist/ikon tidak berubah; map bisa karena
-// tile ditulis langsung ke gRadarTextures). Jalur yang benar
-// sama seperti map: tulis langsung. Di sini yang ditulis
-// pointer raster (offset 0 RwTexture) pada objek kita DAN
-// objek stok texdb, jadi pemegang mana pun (sprite yang
-// memegang objek kita sejak boot custom, atau objek stok
-// bila boot HUD mati) menampilkan raster yang diminta.
-// Kedua objek di-pin ekstra supaya Destroy game tidak
-// membuang raster yang sedang dipakai bersama.
-// UI20: satu direct-load + CalcTotalTime tiap hierarchy.
-// Dua pass UI19 slowmo+berhenti (totalTime menumpuk).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static void FixAnimTotalTime(const AnimFileInfo& info)
 {
     if (!vloader_live::AnimFixTotalTimeAfterLoad(
@@ -8269,7 +8264,7 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
              info.block.c_str());
         return;
     }
-    // names = daftar dipisah koma dari parse IFP.
+    
     int fixed = 0;
     size_t pos = 0;
     while (pos <= info.names.size())
@@ -8283,8 +8278,8 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
             void* hier = g_AnimGetAnimFn(nm.c_str(), block);
             if (hier)
             {
-                // m_bCompressed offset: 32-bit 10, 64-bit 18;
-                // m_fTotalTime: 32-bit 16, 64-bit 24 (psdk).
+                
+                
 #if defined(__aarch64__)
                 const size_t compOff = 18, totalOff = 24;
 #else
@@ -8320,19 +8315,19 @@ static int ApplyHudRasterLive(bool rowOn)
     for (auto& kv : g_HudIndex)
     {
         HudEntry& e = kv.second;
-        if (e.isMap || e.name.empty()) continue; // tile map jalur sendiri
-        // UI25: fist label saja, selalu custom, tidak di-swap
-        // dan tidak dihitung gagal (stok tidak terjangkau).
+        if (e.isMap || e.name.empty()) continue; 
+        
+        
         if (!vloader_live::HudItemToggleable25(e.name))
         { skipped++; continue; }
         bool wantOn = rowOn && !ItemDisabled("hud:" + e.name);
         void* ours = e.rw.load(std::memory_order_acquire);
-        // UI19: stok ditangkap sebelum custom dibuat (capture di
-        // RwTextureRead/TexFind). Di sini hanya kesempatan terakhir
-        // bila custom belum pernah dibuat; bila custom sudah ada
-        // dan stok belum tertangkap, orig read mengembalikan
-        // custom kita sendiri (bukti UI18 stok==ours) -- jujur gagal.
-        if (!e.stockCaptured) EnsureHudStockCaptured(&e); // UI20 retry texdb/chain
+        
+        
+        
+        
+        
+        if (!e.stockCaptured) EnsureHudStockCaptured(&e); 
         if (!ours && wantOn && e.tex && WaitHudReady())
         {
             std::lock_guard<std::mutex> texLock(g_TexFindMutex);
@@ -8354,7 +8349,7 @@ static int ApplyHudRasterLive(bool rowOn)
         if (!e.hudRasterInit)
         {
             if (!ours && !wantOn)
-            { skipped++; continue; } // sprite pegang stok, gerbang cukup
+            { skipped++; continue; } 
             if (!ours || !e.stockCaptured || !e.customRaster ||
                 !e.stockRaster || e.customRaster == e.stockRaster)
             {
@@ -8367,20 +8362,20 @@ static int ApplyHudRasterLive(bool rowOn)
                          e.customRaster, e.stockRaster);
                 continue;
             }
-            PinRwTexture(ours); // anti Destroy saat raster dipakai bersama
+            PinRwTexture(ours); 
             e.hudRasterInit = true;
-            // hudShowingCustom sudah dicatat capture/serve; bila
-            // custom baru dibuat di sini sprite belum memegangnya,
-            // swap di bawah memasang raster yang diminta.
+            
+            
+            
         }
         if (e.hudShowingCustom == wantOn && ours &&
             *reinterpret_cast<void**>(ours) ==
                 (wantOn ? e.customRaster : e.stockRaster))
         { skipped++; continue; }
         void* desired = wantOn ? e.customRaster : e.stockRaster;
-        // UI21 PRIORITAS 1: hanya objek kita yang ditulis.
-        // Menulis objek stok hasil capture salah membuat
-        // tekstur lampu jalan jadi ikon fist (James UI20).
+        
+        
+        
         if (ours) *reinterpret_cast<void**>(ours) = desired;
         e.hudShowingCustom = wantOn;
         swapped++;
@@ -8398,15 +8393,15 @@ static int ApplyHudRasterLive(bool rowOn)
          g_HudStockCaptured.load());
     return swapped;
 }
-// UI18 Anim unload: stok dancing.ifp dkk ada di IMG streaming
-// game (gta3.img/anim.img), bukan file loose -- direct-load
-// path loose = stream NULL crash (UI16). Solusi: ekstrak entri
-// IFP stok dari IMG game sendiri (direktori VER2 dibaca saja,
-// file game tidak diubah), validasi ANP3 + nama block sama,
-// cache di vloader/stock-anim/, lalu direct LoadAnimFile
-// dilayani hook RwStreamOpen dari cache stok itu. Tidak
-// ketemu/tidak valid = jujur belum unload, tanpa panggilan
-// game yang bisa NULL.
+
+
+
+
+
+
+
+
+
 static bool ExtractIfpFromImg(const std::string& imgPath,
                               const std::string& base,
                               const std::string& wantBlock,
@@ -8438,7 +8433,7 @@ static bool ExtractIfpFromImg(const std::string& imgPath,
         std::string content(static_cast<size_t>(bytes), '\0');
         if (fread(&content[0], 1, content.size(), f) != content.size())
             break;
-        // Panjang asli dari header ANP3 (ukuran-8), sisanya padding sektor.
+        
         if (content.compare(0, 4, "ANP3") != 0) break;
         uint32_t declared = 0;
         memcpy(&declared, content.data() + 4, 4);
@@ -8533,7 +8528,7 @@ static void ExecuteLiveReload(int row)
     std::unique_lock<std::recursive_mutex> lock(g_Mutex, std::try_to_lock);
     if (!lock.owns_lock())
     {
-        g_LiveReloadPending.fetch_or(1 << row); // coba frame berikut
+        g_LiveReloadPending.fetch_or(1 << row); 
         return;
     }
     bool on = LiveRowEnabled(row);
@@ -8547,15 +8542,15 @@ static void ExecuteLiveReload(int row)
         VLog("UI22 environment live-rebuild DI-SKIP (keputusan "
              "VoN): env berubah saat unload alami/menjauh atau "
              "restart, tanpa rebuild entitas building hidup");
-        ForcePlayerSkinLiveLocked(); // UI10 skin pemain dua arah
-        ForceHeavyModelRedirectsLocked(); // UI17 heavy, env skip UI22
+        ForcePlayerSkinLiveLocked(); 
+        ForceHeavyModelRedirectsLocked(); 
     }
     else if (row == 1)
     {
         int cleared = 0;
-        // UI10: per-item juga -- tile item yang dinonaktifkan
-        // dicabut walau baris HUD&Map tetap aktif (dulu hanya
-        // baris mati yang mencabut, item mati tile-nya nempel).
+        
+        
+        
         if (g_RadarTextures && g_OrigRemoveMapSection)
         {
             for (int i = 0; i < 144; i++)
@@ -8582,17 +8577,17 @@ static void ExecuteLiveReload(int row)
         VLog("UI8 HUD&Map %s: tile map kita dicabut=%d, sprite HUD dibuat ulang",
              on ? "aktif" : "mati", cleared);
         FlushLog();
-        // UI18: ReInitialise saja terbukti tidak mengubah fist/
-        // ikon/crosshair (sprite tidak dibaca ulang). Swap raster
-        // langsung dulu, ReInitialise sesudahnya untuk sprite
-        // yang memang dibuat ulang game.
+        
+        
+        
+        
         ApplyHudRasterLive(on);
         if (g_OrigHudReInit) g_OrigHudReInit();
         VLog("UI8 CHud::ReInitialise selesai (gerbang HUD=%d)", on ? 1 : 0);
     }
     else if (row == 2)
     {
-        ApplyEffectFxp(); // salin/pulihkan effects.fxp sesuai gerbang
+        ApplyEffectFxp(); 
         VLog("UI8 Effect %s: tekstur+file live; sistem FX yang sudah "
              "termuat di memori tidak di-unload (tanpa hook FX, "
              "jalur crash lama tidak dihidupkan)", on ? "aktif" : "mati");
@@ -8623,24 +8618,24 @@ static void ExecuteLiveReload(int row)
                     AnimRestoreDst(Join(Join(g_DataPath, "ANIM"), upper));
                 }
             }
-            // UI17 crash fix: anim MATI tidak direct-load stok.
-            // Bukti UI16: loose copy dihapus, lalu LoadAnimFile
-            // ('anim/dancing.ifp') gerbang=0 -> RwStreamOpen stok
-            // NULL (stok di IMG streaming) -> RwStreamRead fault
-            // 0x0. Matikan = gerbang + hapus loose saja; block
-            // yang sudah termuat berlaku sampai game memuat ulang
-            // block/restart, dicatat jujur di log.
+            
+            
+            
+            
+            
+            
+            
             if (vloader_live::DecideAnimDirectLoad(
                     itemOn, g_AnimLoadFileFn != nullptr))
             {
                 std::string rel = "anim/" + kv.first;
-                // UI19: bukti UI18 unload stok berhasil, load
-                // custom lagi berubah/kepotong. LoadAnimFile
-                // menimpa hierarchy in-place; metadata (durasi/
-                // sequence) file sebelumnya (stok pendek) ikut
-                // terbawa pada pass pertama. Pass kedua menimpa
-                // dari keadaan custom, jadi hasil = custom utuh
-                // seperti boot. Sama untuk unload stok di bawah.
+                
+                
+                
+                
+                
+                
+                
                 VLog("UI20 anim %s aktif: direct LoadAnimFile('%s') x1 "
                      "+ CalcTotalTime (anti slowmo UI19)",
                      kv.first.c_str(), rel.c_str());
@@ -8654,9 +8649,9 @@ static void ExecuteLiveReload(int row)
                          kv.first,
                          const_cast<AnimFileInfo&>(kv.second)))
             {
-                // UI18: unload beneran -- muat ulang IFP STOK hasil
-                // ekstrak IMG game lewat hook RwStreamOpen kita.
-                // Bukan path loose stok (stream NULL crash UI16).
+                
+                
+                
                 std::string rel = "anim/" + kv.first;
                 int servedBefore = g_AnimStreamServed.load();
                 VLog("UI18 anim %s mati: direct LoadAnimFile STOK "
@@ -8688,8 +8683,8 @@ static void ExecuteLiveReload(int row)
     }
     else if (row == 4)
     {
-        // Salinan loose diselaraskan, lalu Initialise membaca ulang
-        // lewat gerbang redirect: aktif=custom, mati=stok.
+        
+        
         if (g_TimeCycleInitFn)
         {
             VLog("UI8 data/timecyc %s: CTimeCycle::Initialise(false) ulang",
@@ -8711,7 +8706,7 @@ static void ExecuteLiveReload(int row)
 
 static void HookedGameProcess()
 {
-    // UI8: reload live dari ikon UI dieksekusi di thread game.
+    
     {
         int pending = g_LiveReloadPending.exchange(0);
         for (int r = 0; r < 5; r++)
@@ -8726,9 +8721,9 @@ static void HookedGameProcess()
             if (lk.owns_lock()) RestoreModelRedirectsLocked();
         }
     }
-    // 0.9.36 timecyc reload: sekali, thread game, sesudah streaming
-    // init (core data pasti sudah dibaca stok). Guard atomic exchange
-    // anti rekursi/ulang. File tujuan sudah tervalidasi 184 baris.
+    
+    
+    
     if (g_TimecycReloadWant.load() && g_TimeCycleInitFn &&
         StreamingInitialised() &&
         g_TimecycReloadWant.exchange(0))
@@ -8739,10 +8734,10 @@ static void HookedGameProcess()
         VLog("DATA timecyc reload selesai (0.9.36)");
         RefreshStatusFile("timecyc-reload");
     }
-    // 0.9.40 anim direct load: sekali, thread game, streaming
-    // init + delay (block terdaftar game, sebelum user memicu
-    // /anim). Guard atomic exchange anti ulang. Flush log
-    // sebelum tiap panggilan game = bukti titik crash bila ada.
+    
+    
+    
+    
     if (g_AnimDirectWant.load() && g_AnimLoadFileFn &&
         StreamingInitialised())
     {
@@ -8764,7 +8759,7 @@ static void HookedGameProcess()
             {
                 if (vloader_anim::IsPedIfp(kv.first)) continue;
                 if (!g_LiveAnim.load() || ItemDisabled("anim:" + kv.first))
-                    continue; // UI8 gerbang live/item
+                    continue; 
                 std::string rel = "anim/" + kv.first;
                 VLog("ANIM direct LoadAnimFile('%s') block=%s mulai "
                      "(stream_served sebelum=%d)",
@@ -8782,8 +8777,8 @@ static void HookedGameProcess()
             RefreshStatusFile("anim-direct");
         }
     }
-    // Retry berkala untuk entri yang ditunda (model loaded):
-    // coba lagi tiap 1 detik di thread game sampai semua terapan.
+    
+    
     static std::chrono::steady_clock::time_point lastRetry{};
     if (!g_Applied && g_LateRedirectDone && g_ImgBuilt && g_PrepDone.load() &&
         StreamingInitialised() && !g_RedirectPending.load())
@@ -8807,39 +8802,39 @@ static void HookedGameProcess()
     }
     if (g_RedirectPending.load() && g_PrepDone.load() && StreamingInitialised())
     {
-        // 0.9.1 fase awal vehicle, satu variabel dari 0.9.0:
-        // - Fase vehicle: streaming init + vehicle_delay_sec
-        //   (bawaan 3). AddImageToList (sekali, EnsureImageSlot)
-        //   + redirect HANYA entri vehicle, sebelum server spawn
-        //   kendaraan pemain (0.9.0: benson spawn +14s, redirect
-        //   telat +15s kalah balapan, menunggu_unload selamanya).
-        //   Beda dari 0.8.4 yang crash: di sana SEMUA kategori
-        //   di-redirect frame pertama tengah loading massal; di
-        //   sini +3s, hanya vehicle, tanpa RemoveModel, tanpa
-        //   autotest/toast. AddImageToList awal saat loading
-        //   online tetap tersangka yang diuji fase ini.
-        // - Fase weapon: weapon_delay_sec bawaan = telat (online
-        //   aman); config bisa mengecilkan untuk offline.
-        // - Fase telat: streaming init + late_delay_sec (bawaan
-        //   15, timing 0.8.6 terbukti) redirect semua sisa entri.
-        // Vehicle yang telanjur loaded di fase awal ditunda tanpa
-        // RemoveModel dan dicoba lagi fase telat/retry; log status
-        // per vehicle menunjukkan delay perlu digeser via config.
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         static std::chrono::steady_clock::time_point redirectStartAt{};
         static bool redirectTimerStarted = false;
         int lateSec = ConfigInt("late_delay_sec",
                                 ConfigInt("redirect_delay_sec", 15));
         if (lateSec < 0) lateSec = 0;
-        int weaponSec = ConfigInt("weapon_delay_sec", 3); // 0.9.15: weapon awal +3s (desert_eagle loaded sebelum +15s di Nezuko 0.9.14); tanpa RemoveModel
+        int weaponSec = ConfigInt("weapon_delay_sec", 3); 
         if (weaponSec < 0) weaponSec = 0;
         if (weaponSec > lateSec) weaponSec = lateSec;
-        int vehicleSec = ConfigInt("vehicle_delay_sec", 3); // 0.9.19: vehicle awal +3s; benson 0.9.18 loaded original sebelum redirect +15s, tekstur sisi putih
+        int vehicleSec = ConfigInt("vehicle_delay_sec", 3); 
         if (vehicleSec < 0) vehicleSec = 0;
         if (vehicleSec > lateSec) vehicleSec = lateSec;
-        int toysSec = ConfigInt("toys_delay_sec", 3); // 0.9.18: toys awal seperti weapon; para_pack 0.9.17 baru redirect +15s dan tidak ada RequestModel sesudahnya di log
+        int toysSec = ConfigInt("toys_delay_sec", 3); 
         if (toysSec < 0) toysSec = 0;
         if (toysSec > lateSec) toysSec = lateSec;
-        int envSec = ConfigInt("env_delay_sec", 3); // UI13: environment awal +3s; laeroad01 redirect +15s kalah dari stok yang loaded duluan dekat spawn
+        int envSec = ConfigInt("env_delay_sec", 3); 
         if (envSec < 0) envSec = 0;
         if (envSec > lateSec) envSec = lateSec;
         if (!redirectTimerStarted)
@@ -8934,8 +8929,8 @@ static void HookedGameProcess()
 static void InstallOfflineHook()
 {
     if (g_OfflineHookInstalled) return;
-    // 0.8.2: hook ini wajib selalu terpasang, bukan hanya autotest,
-    // karena ApplyRedirect dimarshal ke thread game lewat sini.
+    
+    
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (!handle) { VLog("OFFLINE: handle libGTASA null"); return; }
     uintptr_t addr = aml->GetSym(handle, "_ZN5CGame7ProcessEv");
@@ -8952,7 +8947,7 @@ static void InstallOfflineHook()
          reinterpret_cast<void*>(g_OrigGameProcess));
 }
 
-// ---------------------------------------------------------------- status
+
 
 static void WriteStatus(const char* phase,
                         const LibInfo& gtasa, const LibInfo& samp,
@@ -9145,8 +9140,8 @@ static void WriteStatus(const char* phase,
     s += "effect_system_hook=" + std::to_string(g_EffectSystemHookInstalled ? 1 : 0) + "\n";
     s += "effect_project_calls=" + std::to_string(g_EffectProjectCalls.load()) + "\n";
     s += "effect_system_calls=" + std::to_string(g_EffectSystemCalls.load()) + "\n";
-    s += "effect_fxs_enabled=0\n"; // 0.9.33 .fxs tidak pernah dimuat
-    s += "effect_hook_enabled=0\n"; // 0.9.33 hook FX tidak pernah dipasang
+    s += "effect_fxs_enabled=0\n"; 
+    s += "effect_hook_enabled=0\n"; 
     s += "effect_fxs_loaded=" + std::to_string(g_EffectFxsLoaded.load()) + "\n";
     s += "effect_fxs_failed=" + std::to_string(g_EffectFxsFailed.load()) + "\n";
     s += "effect_served=" + std::to_string(g_EffectServed.load()) + "\n";
@@ -9258,7 +9253,7 @@ static void WriteStatus(const char* phase,
     if (g_HudTextureNames.empty() && g_MapIndexed.load() == 0)
         s += "; kosong (taruh PNG/TXD di hud/)\n";
     for (const auto& kv : g_HudTextureNames) s += kv.first + "=" + kv.second + "\n";
-    // 0.9.24: tile map ter-index lazy (belum tentu sudah ter-decode).
+    
     {
         std::vector<std::string> lazyNames;
         for (const auto& kv : g_HudIndex)
@@ -9284,13 +9279,13 @@ static void WriteStatus(const char* phase,
                       : (g_FallbackDir.empty() ? false
                          : WriteWholeFile(Join(g_FallbackDir, "status.ini"), s));
     VLogV("status.ini ditulis: monetloader=%d fallback=%d", okMain, okFallback);
-    FlushLog(); // milestone: log tidak hilang bila ANR/crash sesudah ini
+    FlushLog(); 
 }
 
 
-// 0.9.2: eksekusi fallback redirect dari fase delayed bila hook
-// CGame::Process tidak terpasang (simbol mungkin absen di 32-bit).
-// Hanya entri status=0 yang disentuh; model loaded ditunda.
+
+
+
 static void FallbackRedirectIfNeeded(const char* phase)
 {
     if (g_GameHookInstalled.load()) return;
@@ -9309,16 +9304,16 @@ static void FallbackRedirectIfNeeded(const char* phase)
     RefreshStatusFile("redirect-fallback-delayed");
 }
 
-// ---------------------------------------------------------------- main diag
+
 
 static void RunDiagnostic(const char* phase)
 {
     std::lock_guard<std::recursive_mutex> lock(g_Mutex);
     logger->SetTag("Vloader");
-    // 0.9.17 ANR: fase delayed/OnAllModsLoaded TIDAK lagi scan
-    // ulang semua folder + maps dump + status penuh (dulu tiap
-    // 15/30/45s dan langsung sesudah OnModLoad). Cukup callback
-    // tekstur, fallback redirect, status.
+    
+    
+    
+    
     if (g_PathsReady && g_PrepStarted.load() &&
         (std::string(phase).find("delayed") != std::string::npos ||
          std::string(phase) == "OnAllModsLoaded"))
@@ -9342,8 +9337,8 @@ static void RunDiagnostic(const char* phase)
         g_FallbackDir = g_DataPath.empty() ? "" : Join(g_DataPath, "Vloader");
         if (!g_FallbackDir.empty()) MkdirRecursive(g_FallbackDir);
 
-        // Log fallback dulu supaya laporan kandidat tidak hilang
-        // kalau folder MonetLoader ternyata tidak bisa ditulis.
+        
+        
         if (!g_FallbackDir.empty())
             g_LogPaths.push_back(Join(g_FallbackDir, "vloader.log"));
         FlushEarlyLog();
@@ -9357,10 +9352,10 @@ static void RunDiagnostic(const char* phase)
         VLog("AML GetCurrentGame=%s", game ? game : "(null)");
         const char* cfg = aml->GetConfigPath();
         VLog("AML GetConfigPath=%s", cfg ? cfg : "(null)");
-        // PENTING: jangan panggil method IAML yang lebih baru dari AML 1.2.1
-        // tanpa cek versi. Client James memakai AML Core 1.2.1, sedangkan
-        // GetInternalModsPath baru ada di AML 1.2.3 -> crash SIGSEGV.
-        // HasModOfVersion/HasModOfBiggerVersion adalah API AML 1.0.0.0/1.0.2.1, aman.
+        
+        
+        
+        
         VLog("AML core: HasMod=%d ver>=1.2.1:%d ver>1.2.1:%d ver>1.2.3:%d ver>1.3.0:%d ver>1.4.0:%d",
              aml->HasMod("net.rusjj.aml"),
              aml->HasModOfBiggerVersion("net.rusjj.aml", "1.2.0"),
@@ -9387,20 +9382,20 @@ static void RunDiagnostic(const char* phase)
         VLog("Buat folder vloader=%d skins=%d (%s)", madeVloader, madeSkins,
              madeSkins ? "ok" : strerror(errno));
 
-        // Log utama di folder MonetLoader (gampang diambil user)
+        
         if (madeVloader)
         {
             std::string mainLog = Join(g_VloaderDir, "vloader.log");
             if (std::find(g_LogPaths.begin(), g_LogPaths.end(), mainLog) == g_LogPaths.end())
             {
-                // Salin log fallback yang sudah terkumpul ke log utama
+                
                 std::string soFar = g_FallbackDir.empty() ? ""
                     : ReadWholeFile(Join(g_FallbackDir, "vloader.log"), 1 << 20);
                 FlushLogLocked();
                 soFar = g_FallbackDir.empty() ? ""
                     : ReadWholeFile(Join(g_FallbackDir, "vloader.log"), 1 << 20);
                 if (!soFar.empty()) WriteWholeFile(mainLog, soFar);
-                g_LogPaths.clear(); // 0.9.17: satu path log utama saja
+                g_LogPaths.clear(); 
                 g_LogPaths.push_back(mainLog);
             }
         }
@@ -9444,28 +9439,28 @@ static void RunDiagnostic(const char* phase)
     if (!samp.base) samp = ProbeLib("libSAMP.so");
     if (!samp.base) samp = ProbeLib("libsamp64.so");
     g_LastGtasa = gtasa; g_LastSamp = samp;
-    LogMapsMatches(); // hanya verbose_log=1
+    LogMapsMatches(); 
 
     if (!g_PrepStarted.exchange(true))
     {
-        // Timecyc/data copy tetap sinkron (kecil, harus sebelum game
-        // membaca data); decode tekstur + build IMG ke thread latar.
+        
+        
         ParseDataFiles(skins);
-        ScanApplyAnim(); // 0.9.39: validasi ANP3 + salin longgar
-        InstallTimecycRedirectHook(); // 0.9.37+0.9.39: OpenFile sempit
-        InstallAnimStreamHook(); // 0.9.39: RwStreamOpen sempit ANIM/*.IFP
-        // 0.9.21: HUD decode sinkron kecil (<1MB contoh VoN, bukan
-        // prep berat model/IMG) + hook init awal, SEBELUM thread
-        // latar dan sebelum game memuat sprite HUD.
-        ScanHudNames(); // 0.9.23: nama saja sinkron, decode latar
-        ScanEffectNames(); // 0.9.30: nama effect sinkron, decode latar
-        ApplyEffectFxp(); // 0.9.34: salin effects.fxp sebelum loading, tanpa hook FX
+        ScanApplyAnim(); 
+        InstallTimecycRedirectHook(); 
+        InstallAnimStreamHook(); 
+        
+        
+        
+        ScanHudNames(); 
+        ScanEffectNames(); 
+        ApplyEffectFxp(); 
         ResolveGameSymbols();
         InstallHudEarlyHooks();
         std::thread([]() {
             LowerThreadPriority();
             auto t0 = std::chrono::steady_clock::now();
-            LoadHudTextures(); // publish ready sendiri (0.9.38)
+            LoadHudTextures(); 
             { std::unique_lock<std::mutex> lk(g_HudReadyMutex);
               g_HudReadyCv.wait_for(lk, std::chrono::seconds(30),
                   [] { return g_HudReady.load(); }); }
@@ -9475,20 +9470,20 @@ static void RunDiagnostic(const char* phase)
                  g_HudDecodeMs.load());
             FlushLog();
         }).detach();
-        std::thread([]() { // 0.9.30 effect decode latar sendiri
+        std::thread([]() { 
             LowerThreadPriority();
             LoadEffectTextures();
         }).detach();
-        InstallPedSkinHook();    // UI10 lacak skin pemain
-        InstallHeavyReloadHooks(); // UI14 pool + weapon tracking
-        InstallDiagHooks();      // bawaan 1=ringan toys saja; 0=mati total
+        InstallPedSkinHook();    
+        InstallHeavyReloadHooks(); 
+        InstallDiagHooks();      
         InstallStreamingHook();
         InstallCarHook();
         InstallOfflineHook();
-        RequestRedirect("awal"); // pending, digerbang prep_done
+        RequestRedirect("awal"); 
         auto prepSkins = skins;
         std::thread([prepSkins]() {
-            LowerThreadPriority(); // 0.9.23: prep tidak rebut CPU game
+            LowerThreadPriority(); 
             auto t0 = std::chrono::steady_clock::now();
             LoadSkinTextures(prepSkins);
             int entries = BuildImg(prepSkins);
@@ -9534,11 +9529,11 @@ ON_MOD_LOAD()
             RunDiagnostic("delayed-30s");
             std::this_thread::sleep_for(std::chrono::seconds(15));
             RunDiagnostic("delayed-45s");
-            // Beta 1.0 UI5: bukti UI4 Nezuko 2026-12-18 berhenti di
-            // delayed-45s sebelum para_pack Convert, jadi counter
-            // ToysMat sesudah itu tidak pernah masuk status/log.
-            // Refresh status+log berkala (tanpa RunDiagnostic/rescan)
-            // supaya laporan sesudah memakai toys tetap penentu.
+            
+            
+            
+            
+            
             for (int i = 0; i < 40; i++)
             {
                 std::this_thread::sleep_for(std::chrono::seconds(15));

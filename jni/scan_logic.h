@@ -1,27 +1,27 @@
-// Beta 1.0 UI9: logika scan generik (host-testable).
-// Latar: audit alhambra.rar (laeexaminerbuild1.dff +
-// tempstuff_lae.txd) terbukti ke-load di James UI7, dan tidak ada
-// nama model contoh yang di-hardcode di jalur loader. Celah
-// generalisasi yang ditemukan audit kode, bukan tebakan:
-//  1. Scan folder kategori hanya 1 level pack; pack mod yang
-//     bersarang lebih dalam (kategori/pack/sub/model.dff) diam-diam
-//     terabaikan.
-//  2. Satu folder per nama model (g_SkinDirs[base]): DFF dan TXD
-//     pasangan yang terpisah folder (mis. DFF di environment/,
-//     TXD di environment/pack/) salah satu tidak ketemu.
-//  3. File mod di root vloader/ atau ekstensi yang belum didukung
-//     (.col/.ipl/.ide/arsip) terabaikan tanpa jejak di status,
-//     user tidak tahu kenapa mod-nya tidak jalan.
-// Header ini murni klasifikasi; main.cpp yang melakukan I/O.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #pragma once
 #include <string>
 
 namespace vloader_scan {
 
-// Kedalaman subfolder pack maksimum di bawah folder kategori.
-// 3 = kategori/a/b/c/model.dff masih terbaca; lebih dalam dari
-// itu dianggap bukan layout mod (hindari scan folder backup
-// raksasa / loop symlink).
+
+
+
+
 inline constexpr int kMaxPackDepth = 3;
 
 inline bool IsModelExt(const std::string& extLower)
@@ -29,9 +29,9 @@ inline bool IsModelExt(const std::string& extLower)
     return extLower == ".dff" || extLower == ".txd" || extLower == ".png";
 }
 
-// Ekstensi file mod GTA yang dikenal tapi BELUM didukung loader
-// model. Return alasan + petunjuk penempatan, "" bila bukan
-// file mod yang dikenal (readme/txt/ini diam saja).
+
+
+
 inline const char* UnsupportedReason(const std::string& extLower)
 {
     if (extLower == ".col")
@@ -54,24 +54,24 @@ inline const char* UnsupportedReason(const std::string& extLower)
     return "";
 }
 
-// PNG di dalam subfolder adalah tekstur per-model, kecuali namanya
-// sama dengan folder langsung di atasnya (entri model layout pack
-// lama skins/pack/fam1.png). parentLower = komponen terakhir rel.
+
+
+
 inline bool PngIsModelEntry(const std::string& baseLower,
                             const std::string& parentLower)
 {
     return parentLower.empty() || baseLower == parentLower;
 }
 
-// Kunci path per-file: DFF dan TXD nama sama boleh beda folder.
+
 inline std::string SkinFileKey(const std::string& baseLower,
                                const std::string& extLower)
 {
     return baseLower + extLower;
 }
 
-// Pilih folder file: per-file menang, lalu per-model lama, lalu
-// folder skins fallback. String kosong = tidak ada.
+
+
 inline std::string ChooseSkinDir(const std::string& perFileDir,
                                  const std::string& perModelDir,
                                  const std::string& fallbackDir)
@@ -81,4 +81,4 @@ inline std::string ChooseSkinDir(const std::string& perFileDir,
     return fallbackDir;
 }
 
-} // namespace vloader_scan
+} 

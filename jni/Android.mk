@@ -7,7 +7,6 @@ ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
 else
     LOCAL_MODULE := Vloader64
 endif
-# Engine only: no UI sources, no OpenGL/EGL linkage.
 LOCAL_SRC_FILES := main.cpp mod/logger.cpp
 LOCAL_CXXFLAGS += -O2 -DNDEBUG -std=c++17 -Wall -Wextra -Wno-unused-parameter
 LOCAL_LDLIBS += -llog -lz

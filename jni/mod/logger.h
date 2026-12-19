@@ -2,10 +2,10 @@
 #define _LOGGER_H
 
 #include <stdio.h>
-#define TMPBUF_SIZE 2048 // Max logging buf is 4096 btw
+#define TMPBUF_SIZE 2048 
 
-/* Define NOLOGGING if you DONT need logs in any form */
-/* You can do it like that in Android.mk: LOCAL_CXXFLAGS += -DNOLOGGING */
+ 
+ 
 
 enum eLogPrio
 {
@@ -78,4 +78,4 @@ private:
     LoggerToggledCB m_fnToggledCallback;
 };
 
-#endif // _LOGGER_H
+#endif 

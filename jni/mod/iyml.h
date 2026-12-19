@@ -1,7 +1,7 @@
 #ifndef _IYML
 #define _IYML
 
-// Not ready for use.
+
 
 #include <string>
 
@@ -19,4 +19,4 @@ public:
     virtual void ParseFrom(YMLHandle* yml, std::string szText) = 0;
 };
 
-#endif // _IYML
+#endif 

@@ -1,4 +1,4 @@
-// Host test 0.9.39 anim_logic.h (ASan+UBSan).
+
 #include "../jni/anim_logic.h"
 #include <cassert>
 #include <cstdio>
@@ -12,7 +12,7 @@ static std::string Read(const char* p)
 }
 int main(int argc, char** argv)
 {
-    // Matcher redirect sempit
+    
     assert(ClassifyAnimPath("ANIM\\PED.IFP", false) == "ped.ifp");
     assert(ClassifyAnimPath("anim/dancing.ifp", false) == "dancing.ifp");
     assert(ClassifyAnimPath("./Anim/Dancing.IFP", false) == "dancing.ifp");
@@ -26,8 +26,8 @@ int main(int argc, char** argv)
     assert(ClassifyAnimPath(nullptr, true).empty());
     assert(IsPedIfp("ped.ifp") && !IsPedIfp("dancing.ifp"));
     assert(!ValidateAnp3("").valid);
-    {   // Partial IFP 1 animasi (mis. Anim 403): wajib diterima,
-        // validasi tidak menuntut block penuh.
+    {   
+        
         std::string c;
         auto put32 = [&](unsigned v) {
             c += (char)(v & 255); c += (char)((v >> 8) & 255);
@@ -42,10 +42,10 @@ int main(int argc, char** argv)
         c[4] = (char)(sz & 255); c[5] = (char)((sz >> 8) & 255);
         c[6] = (char)((sz >> 16) & 255); c[7] = (char)((sz >> 24) & 255);
         auto rp1 = ValidateAnp3(c);
-        // Stacking: partial kedua block sama, nama sama belakangan
-        // menang + animasi baru ikut; hasil tetap ANP3 valid.
+        
+        
         std::string c2 = c;
-        // ganti nama animasi only_anim -> second_anim (panjang sama)
+        
         size_t pos = c2.find("only_anim");
         c2.replace(pos, 9, "second_an");
         std::string merged = MergeAnp3("partial", {c, c2, c});
@@ -57,7 +57,7 @@ int main(int argc, char** argv)
                rp1.names.size() == 1 && rp1.names[0] == "only_anim");
     }
     assert(!ValidateAnp3(std::string(100, '\0')).valid);
-    if (argc > 2) // dancing.ifp + ped.ifp asli VoN
+    if (argc > 2) 
     {
         std::string d = Read(argv[1]);
         auto rd = ValidateAnp3(d);
@@ -66,7 +66,7 @@ int main(int argc, char** argv)
                     rd.frames, (int)rd.valid);
         assert(rd.valid && rd.block == "DANCING" && rd.animations == 13);
         assert(rd.names.size() == 13 && rd.names[0] == "bd_clap");
-        // Terpotong / ekor sampah / ukuran bohong = tolak
+        
         assert(!ValidateAnp3(d.substr(0, d.size() - 1)).valid);
         assert(!ValidateAnp3(d + "x").valid);
         std::string bad = d; bad[0] = 'X';

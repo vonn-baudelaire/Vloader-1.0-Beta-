@@ -1,7 +1,7 @@
-// Host test Beta 1.0 UI4: scan matList geometry mobile.
-// Bukti UI3 James: offset standar 80 num=0 mats=0 patched=0,
-// neckgold terlayani RwTextureRead=16. Mirror scan kandidat:
-// triple {mats,num,space} + material/tekstur valid + nama cocok.
+
+
+
+
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
@@ -45,14 +45,14 @@ int main(){
     alignas(8) char mat0[64]={0},mat1[64]={0};
     alignas(8) char stock[96]={0}; strcpy(stock+40,"neckgold_neckgold");
     void* mats[2]={mat0,mat1}; void* stockp=stock; memcpy(mat1,&stockp,sizeof(stockp));
-    // layout mobile bukan 80/136: taruh di 96
+    
     void** mp=mats;int num=2,space=2;
     memcpy(geom+96,&mp,sizeof(mp));memcpy(geom+96+sizeof(void*),&num,4);memcpy(geom+96+sizeof(void*)+4,&space,4);
     alignas(8) char oursTex[96]={0};void* ours=oursTex;
     std::set<std::string> want={"neckgold_neckgold"};
     assert(ScanPatch(geom,want,ours)==2);
     void*t0;memcpy(&t0,mat0,sizeof(t0));assert(t0==ours);
-    // kandidat rusak ditolak
+    
     alignas(8) char bad[256]={0};int badnum=9999;memcpy(bad+96,&mp,sizeof(mp));memcpy(bad+96+sizeof(void*),&badnum,4);
     assert(ScanPatch(bad,want,ours)==-1);
     printf("test_toys_mat PASS\n");return 0;

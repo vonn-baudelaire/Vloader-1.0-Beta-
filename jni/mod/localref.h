@@ -3,30 +3,30 @@
 
 #include <functional>
 
-// When LocalRef is instantiated, it calls your FIRST function
-// When LocalRef gets deleted, it calls your SECOND function
-// It automatically cleans up your memory when it leaves the current scope
-// Detailed example is THE LATEST
 
-// Example:
-// LocalRef<void*> buf(malloc(1024), [](void* p){ free(p); });
-// LocalRef<FILE*> f(fopen("/sdcard/x.txt", "r"), [](FILE* fp){ fclose(fp); });
-// LocalRef<void*> asset(aml->OpenAsset("data.bin"), [](void* a){ aml->CloseAsset(a); });
 
-// JNIEnv* env = aml->GetJNIEnvironment();
-// LocalRef<jclass> cls(env->FindClass("java/lang/String"), [env](jclass c){ env->DeleteLocalRef(c); });
 
-//ON_MOD_LOAD()
-//{
-//    JNIEnv* env = aml->GetJNIEnvironment();
-//    LocalRef<jclass> cls(env->FindClass("java/lang/String"), [env](jclass c){ env->DeleteLocalRef(c); });
-//    // *using your cls variable here*
-//
-//    // You NEED to delete reference when its done.
-//    // LocalRef is out of the function's scope after it's ended,
-//    //   that means it calls LocalRef's destruction and cls' ref is cleared.
-//    // You dont need to call env->DeleteLocalRef(cls); automatically.
-//}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template<typename T>
 class LocalRef

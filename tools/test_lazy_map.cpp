@@ -1,7 +1,7 @@
-// Host test 0.9.24 lazy map: logika ASLI dari jni/lazy_map.h
-// (bukan salinan). Build:
-//   g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined
-//       -fno-sanitize-recover=all tools/test_lazy_map.cpp -o /tmp/test_lazy_map
+
+
+
+
 #include "../jni/lazy_map.h"
 
 #include <cassert>
@@ -15,10 +15,10 @@ static void Put32(std::vector<uint8_t>& d, size_t off, uint32_t v)
 static void Put16(std::vector<uint8_t>& d, size_t off, uint16_t v)
 { std::memcpy(d.data() + off, &v, 2); }
 
-// Bangun satu chunk texture native 0x15 seperti layout TXD yang
-// dibaca ParseTxdTextures: header chunk, header struct chunk,
-// struct 92 byte (name+8, rasterFormat+72, d3d+76, w+80, h+82,
-// dataSize+88), lalu data level-0.
+
+
+
+
 static std::vector<uint8_t> TexChunk(const char* name, int w, int h,
                                      uint32_t d3d, uint32_t rasterFormat,
                                      uint32_t dataSize, uint8_t fill)
@@ -51,7 +51,7 @@ static FILE* TmpFile(const std::vector<uint8_t>& d)
 
 int main()
 {
-    // Klasifikasi nama: tile map ya, sprite HUD kecil bukan.
+    
     assert(IsMapTextureName("radar00"));
     assert(IsMapTextureName("radar143"));
     assert(IsMapTextureName("RADAR07"));
@@ -60,7 +60,7 @@ int main()
     assert(!IsMapTextureName("radardisc"));
     assert(!IsMapTextureName("radar_police"));
     assert(!IsMapTextureName("radarRingPlane"));
-    assert(!IsMapTextureName("radar1"));     // GTA selalu 2-3 digit
+    assert(!IsMapTextureName("radar1"));     
     assert(!IsMapTextureName("radar0000"));
     assert(!IsMapTextureName("fist"));
     assert(!IsMapTextureName("font1"));
@@ -73,12 +73,12 @@ int main()
     assert(!PathUnderHudMap("/x/vloader/hud/radar/radardisc.png"));
     assert(!PathUnderHudMap("/x/vloader/hud/mapx/radar00.png"));
 
-    // Cap 0.9.28: bawaan 256, naik eksplisit maks 512.
+    
     assert(ClampMapMaxSize(256) == 256);
     assert(ClampMapMaxSize(512) == 512);
     assert(ClampMapMaxSize(1024) == 512);
     assert(ClampMapMaxSize(4096) == 512);
-    // Budget byte: 144 tile 256 = 36MiB muat 64MiB; 512 turun.
+    
     assert(EffectiveMapCap(256, 512, 512, 36ll << 20, 64ll << 20) == 256);
     assert(EffectiveMapCap(512, 512, 512, 63ll << 20, 64ll << 20) == 512);
     assert(EffectiveMapCap(512, 512, 512, 67000000ll, 64ll << 20) == 128);
@@ -90,13 +90,13 @@ int main()
     assert(CappedDim(300, 512) == 256);
     assert(CappedDim(2048, 1024) == 1024);
     assert(CappedDim(1024, 1024) == 1024);
-    // Aritmetika risiko eager 144 tile (alasan lazy):
+    
     assert(144ull * 256 * 256 * 4 == 36ull << 20);
     assert(144ull * 512 * 512 * 4 == 144ull << 20);
     assert(144ull * 1024 * 1024 * 4 == 576ull << 20);
 
-    // TXD sintetis: dictionary + fist (bukan map) + radar00 lama +
-    // map (fronten2) + radar00 baru (duplikat, terakhir menang).
+    
+    
     const uint32_t DXT5 = 0x35545844, DXT1 = 0x31545844;
     std::vector<uint8_t> txd;
     auto append = [&](const std::vector<uint8_t>& c) {
@@ -114,20 +114,20 @@ int main()
     FILE* f = TmpFile(txd);
     TxdTexInfo info;
     assert(FindTxdTexture(f, "radar00", info));
-    assert(info.w == 512 && info.h == 512); // terakhir menang
+    assert(info.w == 512 && info.h == 512); 
     assert(info.dataOff == lastRadarOff + 24 + 88);
-    assert(TxdNeededBytes(info, 1) == 512ull * 512 + 4); // +rasterSize
+    assert(TxdNeededBytes(info, 1) == 512ull * 512 + 4); 
     assert(FindTxdTexture(f, "map", info));
     assert(info.w == 1024 && TxdNeededBytes(info, 1) == 1024ull * 1024 + 4);
     assert(FindTxdTexture(f, "fist", info) && info.w == 128);
     assert(!FindTxdTexture(f, "radar99", info));
     fclose(f);
 
-    // dataSize lebih kecil dari kebutuhan level-0 -> ditolak.
+    
     TxdTexInfo bad = info;
     bad.w = 512; bad.h = 512; bad.dataSize = 100;
     assert(TxdNeededBytes(bad, 1) == 0);
-    // Raw 8888 4096 = 64MiB transient -> ditolak; 2048 diterima.
+    
     bad.w = 4096; bad.h = 4096; bad.rasterFormat = 0x0500;
     bad.dataSize = 0xFFFFFFFFu;
     assert(TxdNeededBytes(bad, -1) == 0);
@@ -136,14 +136,14 @@ int main()
     bad.w = 8192; bad.h = 16;
     assert(TxdNeededBytes(bad, 1) == 0);
 
-    // Chunk truncated: scan berhenti aman, tidak baca lewat EOF.
+    
     std::vector<uint8_t> trunc = txd;
     trunc.resize(trunc.size() - 1000);
     f = TmpFile(trunc);
-    assert(FindTxdTexture(f, "map", info));      // sebelum potongan
+    assert(FindTxdTexture(f, "map", info));      
     assert(!FindTxdTexture(f, "radar00", info) || info.w == 256);
     fclose(f);
-    // File sampah/kosong.
+    
     f = TmpFile(std::vector<uint8_t>(64, 0xFF));
     assert(!FindTxdTexture(f, "map", info));
     fclose(f);
@@ -151,17 +151,17 @@ int main()
     assert(!FindTxdTexture(f, "map", info));
     fclose(f);
 
-    // PNG IHDR.
+    
     uint8_t png[24] = {137, 80, 78, 71, 13, 10, 26, 10,
                        0, 0, 0, 13, 'I', 'H', 'D', 'R',
-                       0, 0, 4, 0, 0, 0, 2, 0}; // 1024x512
+                       0, 0, 4, 0, 0, 0, 2, 0}; 
     int pw = 0, ph = 0;
     assert(PngDimensions(png, sizeof(png), pw, ph) && pw == 1024 && ph == 512);
     png[0] = 0;
     assert(!PngDimensions(png, sizeof(png), pw, ph));
     assert(!PngDimensions(png, 10, pw, ph));
 
-    // Palette PAL8: header88 + palette1024 + rasterSize + index.
+    
     {
         std::vector<uint8_t> pc(12 + 12 + 88 + 1024 + 4 + 64 * 64, 0);
         Put32(pc, 0, 0x15);
@@ -170,7 +170,7 @@ int main()
         Put32(pc, 16, static_cast<uint32_t>(88 + 1024 + 4 + 64 * 64));
         size_t st = 24;
         std::memcpy(pc.data() + st + 8, "radar00", 7);
-        Put32(pc, st + 72, 0x2500); // PAL8|8888
+        Put32(pc, st + 72, 0x2500); 
         Put32(pc, st + 76, 0);
         Put16(pc, st + 80, 64); Put16(pc, st + 82, 64);
         pc[st + 84] = 8; pc[st + 85] = 1;
@@ -190,7 +190,7 @@ int main()
         assert(TxdRawBpp(0x0400, 8) == 1 && TxdRawBpp(0x0F00, 32) == 0);
     }
     std::printf("LAZY MAP HOST TEST PASS\n");
-    // 0.9.27 tile array: indeks + keputusan + simulasi refcount.
+    
     assert(TileIndex(0, 0) == 0);
     assert(TileIndex(11, 0) == 11);
     assert(TileIndex(0, 1) == 12);
@@ -205,17 +205,17 @@ int main()
     assert(DecideTileAction(nullptr, &oursTex, true) == TileAction::kWriteOurs);
     assert(DecideTileAction(&stock, &oursTex, true) == TileAction::kWriteOurs);
     assert(DecideTileAction(&oursTex, &oursTex, true) == TileAction::kAlreadyOurs);
-    // Simulasi array+refcount paritas Request/Remove asli:
-    // tulis kita = Pin +1, Remove game = Destroy -1, ref dasar
-    // cache = 1 menjaga hidup; siklus tulis/hapus seimbang.
+    
+    
+    
     void* tiles[144] = {};
-    int ref = 1; // ref dasar cache
+    int ref = 1; 
     for (int cycle = 0; cycle < 100; cycle++)
     {
         int idx = TileIndex(cycle % 12, (cycle / 12) % 12);
-        tiles[idx] = &oursTex; ref++;       // WriteMapTile + Pin
+        tiles[idx] = &oursTex; ref++;       
         assert(tiles[idx] == &oursTex);
-        tiles[idx] = nullptr; ref--;        // RemoveMapSection Destroy
+        tiles[idx] = nullptr; ref--;        
         assert(ref == 1);
     }
     printf("HOST MAPTILE PASS\n");

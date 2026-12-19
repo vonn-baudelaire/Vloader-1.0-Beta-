@@ -4,7 +4,7 @@
 #define KEY_SECTION_BUFFER_C 64
 #define VALUE_BUFFER_C 384
 
-/* Is not required. Can be used only for a smaller size of mod (~480kb savings) */
+ 
 #include "icfg.h"
 #include <stdint.h>
 
@@ -31,28 +31,28 @@ public:
     Config(const char* szName);
     void Init();
     void Save();
-    // Allocated, needs to be manually deleted
+    
     ConfigEntry* Bind(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, int nDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, float flDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, bool bDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, rgba_t clrDefaultValue, const char* szSection = "Preferences");
     
-    // FAST GET. NO NEED TO CLEAN THE MEMORY.
-    const char*  GetString(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences"); // Unsafe
+    
+    const char*  GetString(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences"); 
     int          GetInt(const char* szKey, int nDefaultValue, const char* szSection = "Preferences");
     float        GetFloat(const char* szKey, float flDefaultValue, const char* szSection = "Preferences");
     bool         GetBool(const char* szKey, bool bDefaultValue, const char* szSection = "Preferences");
     rgba_t       GetColor(const char* szKey, rgba_t clrDefaultValue, const char* szSection = "Preferences");
 
-    // AML 1.4.0+
+    
     bool         HasSection(const char* szSection);
     bool         HasKey(const char* szSection, const char* szKey);
     bool         HasSectionComment(const char* szSection);
     bool         HasKeyComment(const char* szSection, const char* szKey);
     void         GetString(char* out, size_t outLen, const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences");
 
-    // Self-explained
+    
     inline bool  IsValueChanged() { return m_bValueChanged; }
     inline void  ClearLast();
     
@@ -66,7 +66,7 @@ private:
     void* m_iniMyConfig;
 
 #if defined(_ICFG)
-    // Built-in optimizer thinks he's the best! Ha-ha... Not funny. It's 3AM...
+    
     ICFG* m_pICFG;
 #endif
     
@@ -156,4 +156,4 @@ private:
 inline void Config::ClearLast() { if(pLastEntry) { delete pLastEntry; pLastEntry = NULL; } }
 extern Config* cfg;
 
-#endif // _CONFIG
+#endif 

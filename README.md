@@ -1,44 +1,45 @@
 # Vloader (engine)
 
-Loader model untuk GTA SA / SA-MP mobile berbasis
+A model loader for GTA SA / SA-MP mobile, based on
 [Android Mod Loader (AML)](https://github.com/RusJJ/AndroidModLoader).
-Repo ini **engine saja, tanpa UI**: tidak ada panel/ImGui/Lua.
-Pengaturan lewat `config.ini`, status dan log ditulis sebagai file.
+This repository contains the **engine only, without a UI**: no panel,
+ImGui, or Lua. Settings live in `config.ini`; status and logs are
+written as files.
 
-> Status: **Beta**. Terbukti di Nezuko & James (32-bit).
-> Alyn (64-bit) ter-compile tapi belum terbukti penuh di device.
-> Bukan afiliasi Rockstar Games / SA-MP. Tidak ada aset game
-> atau sample mod di repo ini — bawa file mod kamu sendiri.
+> Status: **Beta**. Proven on 32-bit clients only.
+> The 64-bit build compiles but is not yet fully proven on device.
+> Not affiliated with Rockstar Games or SA-MP. This repository
+> contains no game assets or sample mods; bring your own mod files.
 
-## Fitur
-- Ganti model by-name: skin, vehicle, weapon, environment/object, toys
-- Tekstur TXD (DXT1/3/5, raw, palet) + PNG per model / folder `textures/`
-- HUD (crosshair/radar/font/icons), radar map tiles lazy per-tile
-- Effect `effects.fxp`, timecyc/colorcycle redirect, anim IFP (ANP3)
-- IMG hasil generate: DFF saja, tiap entri di-pad ke sektor 2048
+## Features
+- Replace models by name: skin, vehicle, weapon, environment/object, toys
+- TXD textures (DXT1/3/5, raw, palette) and per-model PNG / `textures/` folder
+- HUD (crosshair/radar/font/icons), lazy per-tile radar map
+- `effects.fxp` effect, timecyc/colorcycle redirect, IFP (ANP3) animation
+- Generated IMG: DFF only, every entry padded to a 2048-byte sector
 
-## Batas jujur
-- Hanya mengganti model game yang sudah ada (by original name).
-  Bukan add-on ID/IDE/IPL, `.col`, ASI/CLEO, audio, `.fxs`, handling,
-  CJ `player.img`, tekstur ETC/PVR/ATC, atau arsip `.rar/.zip`.
-- Streaming pool game ~25,6MB: mod besar/banyak tetap berisiko.
-- `ped.ifp` mati secara default (`allow_anim_ped=0`).
+## Honest limits
+- Replaces existing game models by original name only.
+  No add-on ID/IDE/IPL, `.col`, ASI/CLEO, audio, `.fxs`, handling,
+  CJ `player.img`, ETC/PVR/ATC textures, or `.rar/.zip` archives.
+- The game streaming pool is about 25.6 MB: large or many mods remain risky.
+- `ped.ifp` is disabled by default (`allow_anim_ped=0`).
 
-## Pakai
-1. Taruh `libVloader.so` (32-bit) / `libVloader64.so` (64-bit)
-   di folder mods AML client kamu.
-2. Salin folder `vloader/` ke
-   `Android/media/<package-client>/monetloader/vloader/`.
-3. Taruh mod per kategori, mis. `vloader/vehicle/benson.dff` +
-   `benson.txd` (atau folder `vehicle/benson/` berisi PNG).
-4. Restart game total. Cek `vloader/status.txt` + log bila gagal.
+## Usage
+1. Put `libVloader.so` (32-bit) / `libVloader64.so` (64-bit)
+   in your AML client mods folder.
+2. Copy the `vloader/` folder to
+   `Android/media/<client-package>/monetloader/vloader/`.
+3. Put mods per category, for example `vloader/vehicle/benson.dff` +
+   `benson.txd` (or a `vehicle/benson/` folder containing PNG files).
+4. Fully restart the game. Check `vloader/status.txt` and the log on failure.
 
 ## Build
-Lihat [BUILD.md](BUILD.md). Singkat: NDK r27c, `ndk-build` di root
-repo menghasilkan `libs/armeabi-v7a/libVloader.so` dan
+See [BUILD.md](BUILD.md). In short: NDK r27c, `ndk-build` at the
+repository root produces `libs/armeabi-v7a/libVloader.so` and
 `libs/arm64-v8a/libVloader64.so`.
 
-## Lisensi
-Kode Vloader: [MIT](LICENSE).
-Header AML (`jni/mod/`) dan stb_sprintf mempertahankan lisensi
-upstream masing-masing — lihat [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+## License
+Vloader code: [MIT](LICENSE).
+The AML headers (`jni/mod/`) and stb_sprintf keep their respective
+upstream licenses; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

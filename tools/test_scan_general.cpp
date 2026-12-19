@@ -1,5 +1,5 @@
-// Host test UI9 scan generik: pack bersarang, DFF/TXD beda
-// folder, file terabaikan terdiagnosis. ASan+UBSan.
+
+
 #include "../jni/scan_logic.h"
 #include <cassert>
 #include <cstdio>
@@ -9,7 +9,7 @@ using namespace vloader_scan;
 
 int main()
 {
-    // Ekstensi model vs belum didukung vs bukan file mod.
+    
     assert(IsModelExt(".dff") && IsModelExt(".txd") && IsModelExt(".png"));
     assert(!IsModelExt(".col"));
     assert(std::string(UnsupportedReason(".col")).find("collision") != std::string::npos);
@@ -20,15 +20,15 @@ int main()
     assert(std::string(UnsupportedReason(".ini")).empty());
     assert(std::string(UnsupportedReason(".dff")).empty());
 
-    // PNG tekstur per-model bukan entri model; pack lama tetap.
-    assert(PngIsModelEntry("fam1", ""));            // langsung di kategori
-    // Aturan lama base==parent: pack/fam1.png bukan entri model
-    // sejak 0.9.4 kecuali foldernya bernama fam1.
+    
+    assert(PngIsModelEntry("fam1", ""));            
+    
+    
     assert(!PngIsModelEntry("fam1", "pack"));
-    assert(!PngIsModelEntry("body_bak", "benson")); // tekstur per-model
-    assert(PngIsModelEntry("benson", "benson"));    // entri model pack
+    assert(!PngIsModelEntry("body_bak", "benson")); 
+    assert(PngIsModelEntry("benson", "benson"));    
 
-    // DFF/TXD beda folder: kunci per-file memisahkan keduanya.
+    
     std::map<std::string, std::string> perFile;
     perFile[SkinFileKey("laeexaminerbuild1", ".dff")] = "environment";
     perFile[SkinFileKey("tempstuff_lae", ".txd")] = "environment/alhambra";

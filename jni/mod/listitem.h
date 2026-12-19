@@ -1,7 +1,7 @@
 #ifndef __LISTITEM_H
 #define __LISTITEM_H
 
-#include <stddef.h> // use of undeclared identifier 'NULL'
+#include <stddef.h> 
 
 #define LIST_START(__cls_name) struct __cls_name { \
     __cls_name *pPrev; \
@@ -94,7 +94,7 @@
         nCount = 1; \
     }
 
-// Never use FAST versions if you do "Remove" or "Push" in a loop! Or maintain it by yourself!
+
 
 #define LIST_FOR(__list) for(auto item = __list, itemNext = item ? item->pNext : NULL; item != NULL; item = itemNext, itemNext = item ? item->pNext : NULL)
 #define LIST_FOR_FAST(__list) for(auto item = __list; item != NULL; item = item->pNext)
@@ -104,4 +104,4 @@
 #define LIST_FOR_REVERSE_FAST(__list) for(auto item = __list ? __list->pLast : NULL; item != NULL; item = item->pPrev)
 #define LIST_RESET(__list, __resetFunc) LIST_FOR(__list) { __resetFunc(); item->Remove(&__list); }
 
-#endif // __LISTITEM_H
+#endif 

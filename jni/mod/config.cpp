@@ -27,11 +27,11 @@ ConfigEntry* Config::pLastEntry = NULL;
 Config::Config(const char* szName)
 {
     #if !defined(__AML) && defined(_ICFG)
-        // GetInterface logic is for mods only.
+        
         m_pICFG = (ICFG*)GetInterface("AMLConfig");
     #else
-        // And this branch is for AML itself (or if you disable the usage of AMLConfig!)
-        // Just make sure to declare your own 'icfg' interface or just rewrite the file as you like.
+        
+        
         m_pICFG = icfg;
     #endif
     m_iniMyConfig = m_pICFG->InitIniPointer();
@@ -313,7 +313,7 @@ rgba_t Config::GetColor(const char* szKey, rgba_t clr, const char* szSection)
     return pRet->ParseColor();
 }
 
-// AML 1.4.0+
+
 bool Config::HasSection(const char* szSection)
 {
     return m_pICFG->HasSection(m_iniMyConfig, szSection);
@@ -428,7 +428,7 @@ rgba_t ConfigEntry::ParseColor()
             m_ColorValue = rgba_t{(unsigned char)(255*fr),(unsigned char)(255*fg),(unsigned char)(255*fb),255};
         }
     }
-    //m_ColorValue = rgba_t{255,255,255,255}
+    
     return m_ColorValue;
 }
 
@@ -439,8 +439,8 @@ void ConfigEntry::SetColor(rgba_t clr, bool asFloat)
     if(asFloat) snprintf(m_szValue, sizeof(m_szValue), "%.3f %.3f %.3f %.3f", (float)(clr.r/255.0f), (float)(clr.g/255.0f), (float)(clr.b/255.0f), (float)(clr.a/255.0f));
     else snprintf(m_szValue, sizeof(m_szValue), "%d %d %d %d", (int)clr.r, (int)clr.g, (int)clr.b, (int)clr.a);
     
-    // Kinda expensive to parse the color every time
-    // Why do you may want it to be changed automatically anyway?
+    
+    
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 

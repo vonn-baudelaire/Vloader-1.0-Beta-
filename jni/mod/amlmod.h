@@ -43,7 +43,7 @@
 #endif
 #define EXPORT JNIEXPORT
 
-// AML Mods, important stuff
+
 
 #define MYMOD(_guid, _name, _version, _author)                          \
     static ModInfo modinfoLocal(#_guid, #_name, #_version, #_author);   \
@@ -54,7 +54,7 @@
         AMLInitStub() {                                                 \
             aml = (IAML*)GetInterface("AMLInterface");                  \
         }                                                               \
-    }; AMLInitStub amlStub __attribute__((init_priority(101))); // Highest init prio
+    }; AMLInitStub amlStub __attribute__((init_priority(101))); 
 
 #define MYMODCFG(_guid, _name, _version, _author)                       \
     MYMOD(_guid, _name, _version, _author);                             \
@@ -69,7 +69,7 @@
 #define NEEDGAME(_pkg_name)                                             \
     extern "C" JNIEXPORT const char* __INeedASpecificGame() { return #_pkg_name; }
 
-// Dependencies!
+
 #define BEGIN_DEPLIST()                                                 \
     static ModInfoDependency g_listDependencies[] = {
 
@@ -83,7 +83,7 @@
     {"", ""} };                                                         \
     extern "C" JNIEXPORT ModInfoDependency* __GetDepsList() { return &g_listDependencies[0]; }
 
-// Macros to stop forgetting stuff!
+
 #define ON_MOD_PRELOAD()                                                \
     extern "C" JNIEXPORT void OnModPreLoad()
 
@@ -94,10 +94,10 @@
     extern "C" JNIEXPORT void OnAllModsLoaded()
 
 #define ON_MOD_UNLOAD()                                                 \
-    extern "C" JNIEXPORT void OnModUnload() /*Not guaranteed*/
+    extern "C" JNIEXPORT void OnModUnload()  
 
 #define ON_GAME_CRASH()                                                 \
-    extern "C" JNIEXPORT void OnGameCrash(const char* library, int sig, int code, uintptr_t libaddr, mcontext_t* mcontext) /*Not guaranteed*/
+    extern "C" JNIEXPORT void OnGameCrash(const char* library, int sig, int code, uintptr_t libaddr, mcontext_t* mcontext)  
 
 #define UPDATER_URL()                                                   \
     extern "C" JNIEXPORT const char* OnUpdaterURLRequested()
@@ -105,7 +105,7 @@
 #define ON_NEW_INTERFACE()                                              \
     extern "C" JNIEXPORT void OnInterfaceAdded(const char* name, const void* ptr)
 
-// Helpers
+
 
 #define MINIMUM_MD5_BUF_SIZE ( 32 + 1 )
 
@@ -129,7 +129,7 @@ struct ModVersion
     unsigned short build;
 };
 
-// Should be faster than strncpy?
+
 inline char *strxcpy(char* __restrict__ dst, const char* __restrict__ src, int len)
 {
     if(!len) return NULL;
@@ -199,7 +199,7 @@ inline bool randbool()
 {
     return ((rand() & 1) == 0);
 }
-inline bool randchance(float probability) // 0.00 - 1.00
+inline bool randchance(float probability) 
 {
     return (( (float)rand() / (float)RAND_MAX ) < probability);
 }
@@ -241,18 +241,18 @@ inline int wrapint(int value, int min_val, int max_val)
 }
 
 #define ONE_OVER_PI 0.31830988618379067154f
-inline float ultra_fastsin(float x) // [-PI; PI], very inaccurate !!!
+inline float ultra_fastsin(float x) 
 {
     float y = 1.27323954f * x - 0.405284735f * x * (x < 0.0f ? -x : x);
     return ( 0.225f * (y * (y < 0.0f ? -y : y) - y) + y );
 }
-inline float ultra_fastcos(float x) // [-PI; PI], very inaccurate !!!
+inline float ultra_fastcos(float x) 
 {
     float x_shifted = 1.57079632f - (x < 0.0f ? -x : x);
     float y = 1.27323954f * x_shifted - 0.405284735f * x_shifted * (x_shifted < 0.0f ? -x_shifted : x_shifted);
     return ( 0.225f * (y * (y < 0.0f ? -y : y) - y) + y );
 }
-inline void ultra_fastsincos(float x, float* out_sin, float* out_cos) // [-PI; PI], very inaccurate !!!
+inline void ultra_fastsincos(float x, float* out_sin, float* out_cos) 
 {
     float abs_x = (x < 0.0f) ? -x : x;
     float x_cos = 1.57079632f - abs_x;
@@ -263,7 +263,7 @@ inline void ultra_fastsincos(float x, float* out_sin, float* out_cos) // [-PI; P
     *out_sin = 0.225f * (y_sin * (y_sin < 0.0f ? -y_sin : y_sin) - y_sin) + y_sin;
     *out_cos = 0.225f * (y_cos * (y_cos < 0.0f ? -y_cos : y_cos) - y_cos) + y_cos;
 }
-inline float fastsin(float x) // much better than above but not guaranteed to be the best!
+inline float fastsin(float x) 
 {
     float q = roundf(x * ONE_OVER_PI);
     float x_reduced = x - q * M_PI;
@@ -310,7 +310,7 @@ template <typename T> int getsign(T val)
 {
     return (T(0) < val) - (val < T(0));
 }
-inline bool is_pow2(int x) // if its 1,2,4,8, ... , 256, 512, ...
+inline bool is_pow2(int x) 
 {
     return ( (x > 0) && ((x & (x - 1)) == 0) );
 }
@@ -382,7 +382,7 @@ class ModInfo
 public:
     ModInfo(const char* szGUID, const char* szName, const char* szVersion, const char* szAuthor)
     {
-        /* No buffer overflow! */
+         
         strxcpy(this->szGUID, szGUID, sizeof(ModInfo::szGUID)); this->szGUID[sizeof(ModInfo::szGUID) - 1] = '\0';
         strxcpy(this->szName, szName, sizeof(ModInfo::szName)); this->szName[sizeof(ModInfo::szName) - 1] = '\0';
         strxcpy(this->szVersion, szVersion, sizeof(ModInfo::szVersion)); this->szVersion[sizeof(ModInfo::szVersion) - 1] = '\0';
@@ -393,13 +393,13 @@ public:
         version.revision = 0;
         version.build = 0;
 
-        /* GUID should be lowcase */
+         
         for(int i = 0; this->szGUID[i] != '\0'; ++i)
         {
             this->szGUID[i] = (char)tolower((unsigned char)this->szGUID[i]);
         }
 
-        /* Parse version string */
+         
         if(sscanf(this->szVersion, "%hu.%hu.%hu.%hu", &version.major, &version.minor, &version.revision, &version.build) < 4)
         {
             if(sscanf(this->szVersion, "%hu.%hu.%hu", &version.major, &version.minor, &version.revision) < 3)
@@ -439,4 +439,4 @@ extern ModInfo* modinfo;
 
 #include "iaml.h"
 
-#endif // _AMLMOD
+#endif 
