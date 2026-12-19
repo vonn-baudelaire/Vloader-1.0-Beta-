@@ -12,7 +12,7 @@ int main()
     assert(!IsModelExt(".col"));
     assert(std::string(UnsupportedReason(".col")).find("collision") != std::string::npos);
     assert(std::string(UnsupportedReason(".ipl")).find("replace") != std::string::npos);
-    assert(std::string(UnsupportedReason(".rar")).find("ekstrak") != std::string::npos);
+    assert(std::string(UnsupportedReason(".rar")).find("extract") != std::string::npos);
     assert(std::string(UnsupportedReason(".ifp")).find("anim/") != std::string::npos);
     assert(std::string(UnsupportedReason(".txt")).empty());
     assert(std::string(UnsupportedReason(".ini")).empty());

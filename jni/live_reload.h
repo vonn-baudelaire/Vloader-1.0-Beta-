@@ -8,7 +8,7 @@ inline const char* RowName(int row) {
         case 0: return "Model Loader";
         case 1: return "HUD & Map";
         case 2: return "Effect";
-        case 3: return "Animasi";
+        case 3: return "Animation";
         case 4: return "Data / Timecyc";
         default: return "?";
     }

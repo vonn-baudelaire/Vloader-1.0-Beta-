@@ -317,7 +317,7 @@ static void ProbeCandidates()
             c.statErrno = errno;
         }
         g_Candidates.push_back(c);
-        VLogV("Kandidat: %s | exists=%d dir=%d read=%d write=%d vloader/=%d%s",
+        VLogV("Candidate: %s | exists=%d dir=%d read=%d write=%d vloader/=%d%s",
              c.monetloaderPath.c_str(), c.exists, c.isDir, c.readable, c.writable,
              c.hasVloaderDir,
              c.exists ? "" : (std::string(" (") + strerror(c.statErrno) + ")").c_str());
@@ -410,12 +410,12 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
              (ext == ".txd" && skins[base].txd) ||
              (ext == ".png" && skins[base].png)))
         {
-            VLog("Model %s [%s] duplikat alias di %s, dilewati (dedupe)",
+            VLog("Model %s [%s] duplicate alias in %s, skipped (dedupe)",
                  base.c_str(), category.c_str(), dirPath.c_str());
             continue;
         }
         if (skins.count(base) && skins[base].dir != rel)
-            VLog("Peringatan: skin '%s' ada di dua folder ('%s' dan '%s'), yang terakhir dipakai",
+            VLog("Warning: skin '%s' present in two folder ('%s' and '%s'), that last used",
                  base.c_str(), skins[base].dir.c_str(), rel.c_str());
         skins[base].dir = rel;
         skins[base].category = category;
@@ -459,7 +459,7 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
             if (lower == "logo.png") continue;
             if (vloader_scan::IsModelExt(ext))
                 NoteIgnoredFile(name,
-                    "di root vloader/, pindah ke folder kategori "
+                    "in root vloader/, move to folder category "
                     "(skin/vehicle/weapon/environment/toys)");
             else if (const char* why = vloader_scan::UnsupportedReason(ext);
                      why[0])
@@ -525,7 +525,7 @@ static void LogMapsMatches()
         }
         if (seen.size() >= 24) break;
     }
-    if (seen.empty()) VLogV("maps: tidak ada libGTASA/libsamp/libAML/monet yang cocok");
+    if (seen.empty()) VLogV("maps: not present libGTASA/libsamp/libAML/monet that match");
 }
 
 struct StreamingInfoLayout
@@ -540,7 +540,7 @@ struct StreamingInfoLayout
     uint8_t  m_status;
     uint8_t  m_pad[3];
 };
-static_assert(sizeof(StreamingInfoLayout) == 0x14, "CStreamingInfo harus 0x14");
+static_assert(sizeof(StreamingInfoLayout) == 0x14, "CStreamingInfo must 0x14");
 
 struct StreamingFileLayout
 {
@@ -548,7 +548,7 @@ struct StreamingFileLayout
     bool    m_bRegister;
     int32_t m_lsn;
 };
-static_assert(sizeof(StreamingFileLayout) == 0x30, "CStreamingFile harus 0x30");
+static_assert(sizeof(StreamingFileLayout) == 0x30, "CStreamingFile must 0x30");
 
 typedef void (*LoadCdDirectoryFn)();
 typedef void (*LoadCdDirectory1Fn)(const char* pDirName, int imgIndex);
@@ -581,7 +581,7 @@ struct PoolLayout {
     int32_t firstFree;
 };
 static_assert(sizeof(PoolLayout) == 2 * sizeof(void*) + 8,
-              "CPool layout harus objects+flags+size+firstFree");
+              "CPool layout must objects+flags+size+firstFree");
 
 static LoadCdDirectoryFn  g_OrigLoadCdDirectory = nullptr;
 static LoadCdDirectory1Fn g_LoadCdDirectory1 = nullptr;
@@ -732,7 +732,7 @@ static std::set<std::string> g_PendingModelRestore;
 static void ExecuteLiveReload(int row);
 
 static std::map<std::string, SkinInfo> g_LastSkins;
-static int g_LastDff = 0, g_LastTxd = 0, g_LastPng = 0;
+static int g_LastDff = 0, g_LastTxd = 0, g_LastPNG = 0;
 static LibInfo g_LastGtasa, g_LastSamp;
 static bool g_LastWritable = false, g_LastWriteTest = false;
 
@@ -745,7 +745,7 @@ static void WriteStatus(const char* phase,
 static void RefreshStatusFile(const char* phase)
 {
     WriteStatus(phase, g_LastGtasa, g_LastSamp, g_LastSkins,
-                g_LastDff, g_LastTxd, g_LastPng, g_LastWritable, g_LastWriteTest);
+                g_LastDff, g_LastTxd, g_LastPNG, g_LastWritable, g_LastWriteTest);
 }
 
 #if defined(__aarch64__)
@@ -823,7 +823,7 @@ static void LogImageList(const char* when)
     {
         if (files[i].m_name[0] == '\0')
         {
-            VLog("ms_files[%d] kosong (%s) - slot bebas pertama", i, when);
+            VLog("ms_files[%d] empty (%s) - slot free first", i, when);
             break;
         }
         VLog("ms_files[%d] = %.40s register=%d lsn=%d (%s)",
@@ -836,7 +836,7 @@ static void EnsureDefaultConfig()
     std::string path = Join(g_VloaderDir, "config.ini");
     if (IsFile(path)) return;
     static const char* kDefaultConfig =
-        "; Vloader Beta 1.0 UI - config siap salin\n"
+        "; Vloader Beta 1.0 UI - config ready copy\n"
         "[offline]\noffline_autotest=0\n"
         "allow_weapon=1\nallow_object=1\nallow_environment=1\nallow_toys=1\n"
         "allow_hud=1\nmap_lazy=1\nmap_max_size=256\nmap_max_bytes=67108864\n"
@@ -848,9 +848,9 @@ static void EnsureDefaultConfig()
         "allow_anim=1\nanim_redirect=1\nallow_anim_ped=0\nanim_direct_load=1\n"
         "anim_direct_delay_sec=5\nanim_order=\ndisabled_items=\n";
     if (WriteWholeFile(path, kDefaultConfig))
-        VLog("config.ini bawaan dibuat otomatis (Beta 1.0 UI, tanpa Lua)");
+        VLog("config.ini default created automatically (Beta 1.0 UI, without Lua)");
     else
-        VLog("config.ini bawaan gagal dibuat; memakai nilai bawaan mesin");
+        VLog("config.ini default creation failed; using engine defaults");
 }
 
 static void ParseConfig()
@@ -876,7 +876,7 @@ static void ParseConfig()
             g_ConfigRaw[key] = val;
         }
     }
-    VLog("config.ini: %zu entri toggle terbaca", g_ConfigEnabled.size());
+    VLog("config.ini: %zu toggle entries read", g_ConfigEnabled.size());
     static bool liveInit = false;
     if (!liveInit)
     {
@@ -901,7 +901,7 @@ static void ParseConfig()
                     g_DisabledItems.insert(ToLower(id));
             g_DisabledCount.store((int)g_DisabledItems.size());
         }
-        VLog("UI8 live awal: model=%d hud=%d effect=%d anim=%d data=%d item_nonaktif=%zu",
+        VLog("UI8 live early: model=%d hud=%d effect=%d anim=%d data=%d item_nonaktif=%zu",
              g_LiveModel.load(), g_LiveHudMap.load(), g_LiveEffect.load(),
              g_LiveAnim.load(), g_LiveData.load(), g_DisabledItems.size());
     }
@@ -1055,11 +1055,11 @@ static std::string SanitizeDff(const std::string& data, const std::string& fileN
     out.reserve(data.size());
     if (!SanitizeChunk(data, 0, data.size(), out, 0) || out.size() < 12)
     {
-        VLog("DFF %s struktur tidak bisa dibersihkan, pakai asli", fileName.c_str());
+        VLog("DFF %s structure not can cleaned, use original", fileName.c_str());
         return data;
     }
     if (g_DffStripped > 0)
-        VLog("DFF %s dibersihkan: %d extension plugin PC dibuang, %zu -> %zu bytes",
+        VLog("DFF %s cleaned: %d extension plugin PC dibuang, %zu -> %zu bytes",
              fileName.c_str(), g_DffStripped, data.size(), out.size());
     return out;
 }
@@ -1124,8 +1124,8 @@ static const char* EnvVariantName(int variant)
     case 2: return "compact+stripMeshExt";
     case 3: return "compact+stripBinMesh";
     case 4: return "compact+normals";
-    case 5: return "compact+SEMUA(noPrelit+normals+stripNight/MeshExt/BinMesh)";
-    case 6: return "TANPAcompact+SEMUA";
+    case 5: return "compact+All(noPrelit+normals+stripNight/MeshExt/BinMesh)";
+    case 6: return "TANPAcompact+All";
     case 7: return "compact+noPrelit+normals";
     default: return "compact-saja";
     }
@@ -1502,8 +1502,8 @@ static std::string EnvCompactDff(const std::string& data,
     if (category != "environment" && category != "toys") return data;
     if (!ConfigInt("env_compact", 1))
     {
-        VLog("DFF %s [%s] env-matrix DILEWATI: env_compact=0 di "
-             "config.ini, DFF asli tanpa transform",
+        VLog("DFF %s [%s] env-matrix Skipped: env_compact=0 in "
+             "config.ini, DFF original without transform",
              fileName.c_str(), category.c_str());
         return data;
     }
@@ -1518,9 +1518,9 @@ static std::string EnvCompactDff(const std::string& data,
     {
         g_EnvCompactVertsOld = oldBefore;
         g_EnvCompactVertsNew = newBefore;
-        VLog("DFF %s [%s] env-matrix variant=%d (%s) DILEWATI: "
-             "tidak ada geometry yang berubah/aman diubah (layout "
-             "tidak persis, Skin plugin, atau sudah sesuai variant)",
+        VLog("DFF %s [%s] env-matrix variant=%d (%s) Skipped: "
+             "not present geometry that changed/safe changed (layout "
+             "not exact, Skin plugin, or already matching variant)",
              fileName.c_str(), category.c_str(), variant,
              EnvVariantName(variant));
         return data;
@@ -1731,7 +1731,7 @@ static std::string ToysNormalizeDff(const std::string& data,
     {
         g_ToysNormalized++;
         VLog("DFF %s [toys] toys-normalize variant=%d: fmt tristrip->list "
-             "bila BinMesh list, ekor padding %zu byte dibuang, "
+             "if BinMesh list, ekor padding %zu bytes dibuang, "
              "%zu -> %zu bytes", fileName.c_str(), variant, trimmed,
              data.size(), d.size());
     }
@@ -1848,12 +1848,12 @@ static bool TryImgCache(const std::map<std::string, SkinInfo>& skins,
         g_ExpectedPosn[en.name] = en.sector;
         g_ExpectedSize[en.name] = en.sectors;
         std::string base = en.name.substr(0, en.name.rfind('.'));
-        g_SkinState[base] = "menunggu_streaming";
+        g_SkinState[base] = "waiting_streaming";
     }
     for (const auto& sk : skins)
-        if (!sk.second.dff) g_SkinState[sk.first] = "tanpa_dff";
+        if (!sk.second.dff) g_SkinState[sk.first] = "without_dff";
     g_ImgCacheHit.store(1);
-    VLog("vloader.img cache HIT: %zu entri, %lld bytes, rebuild dilewati (0.9.17)",
+    VLog("vloader.img cache HIT: %zu entries, %lld bytes, rebuild skipped (0.9.17)",
          ents.size(), imgBytes);
     return true;
 }
@@ -1883,7 +1883,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     for (const auto& kv : skins)
     {
         const std::string& name = kv.first;
-        if (!kv.second.dff) { g_SkinState[name] = "tanpa_dff"; continue; }
+        if (!kv.second.dff) { g_SkinState[name] = "without_dff"; continue; }
 
         if (!SkinEnabled(name)) { g_SkinState[name] = "nonaktif"; continue; }
 
@@ -1898,14 +1898,14 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
             std::string data = ReadSkinFile(fileName);
             if (data.size() < 12)
             {
-                VLog("File %s tidak bisa dibaca", fileName.c_str());
+                VLog("File %s not can read", fileName.c_str());
                 continue;
             }
             uint32_t chunkType = 0;
             memcpy(&chunkType, data.data(), 4);
             if (chunkType != part.chunk)
             {
-                VLog("File %s chunk tidak valid (0x%X, harap 0x%X), dilewati",
+                VLog("File %s chunk not valid (0x%X, expected 0x%X), skipped",
                      fileName.c_str(), chunkType, part.chunk);
                 continue;
             }
@@ -1917,7 +1917,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
             {
 
                 en.data = data;
-                VLog("DFF %s [toys] toys_variant=3 DFF mentah tanpa transform",
+                VLog("DFF %s [toys] toys_variant=3 DFF mentah without transform",
                      fileName.c_str());
             }
             else
@@ -1932,11 +1932,11 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
             entries.push_back(std::move(en));
             anyOk = true;
         }
-        g_SkinState[name] = anyOk ? "menunggu_streaming" : "file_tidak_valid";
+        g_SkinState[name] = anyOk ? "waiting_streaming" : "file_not_valid";
     }
     if (entries.empty())
     {
-        VLog("Tidak ada DFF/TXD aktif untuk dipack ke IMG");
+        VLog("Not present DFF/TXD active for packed to IMG");
         return 0;
     }
 
@@ -1967,7 +1967,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     FILE* f = fopen(g_ImgPath.c_str(), "wb");
     if (!f)
     {
-        VLog("Tidak bisa menulis %s (%s)", g_ImgPath.c_str(), strerror(errno));
+        VLog("Not can menulis %s (%s)", g_ImgPath.c_str(), strerror(errno));
         return 0;
     }
     fwrite("VER2", 1, 4, f);
@@ -2002,16 +2002,16 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     g_ImgFileBytes = imgEnd;
 
     if (imgEnd != static_cast<long>(sector) * 2048L)
-        VLog("PERINGATAN IMG: ukuran file %ld != %ld (akhir sektor "
-             "terakhir); padding sektor rusak, entri terakhir bisa "
-             "freeze saat load!", imgEnd,
+        VLog("Warning IMG: file size %ld != %ld (sector end "
+             "last); padding sector corrupt, entries last can "
+             "freeze during load!", imgEnd,
              static_cast<long>(sector) * 2048L);
-    VLog("vloader.img dibuat: %s, %zu entri, %lld bytes (padding sektor %lld bytes)",
+    VLog("vloader.img created: %s, %zu entries, %lld bytes (padding sector %lld bytes)",
          g_ImgPath.c_str(), entries.size(), g_ImgFileBytes, g_ImgPadBytes);
     std::vector<std::string> entryLines;
     for (const auto& en : entries)
     {
-        VLogV("  IMG entri %s sektor=%u ukuran=%u sektor", en.name.c_str(), en.sector, en.sectors);
+        VLogV("  IMG entries %s sector=%u size=%u sector", en.name.c_str(), en.sector, en.sectors);
         entryLines.push_back("entry=" + en.name + "," + std::to_string(en.sector) +
                              "," + std::to_string(en.sectors) + "," + en.category + "\n");
     }
@@ -2136,7 +2136,7 @@ static int g_HudTextures = 0;
 static std::map<std::string, SkinTexture, std::less<>> g_HudSkinTextures;
 static std::atomic<bool> g_HudLoaded{false};
 static bool g_HudEarlyHookInstalled = false;
-static std::string g_HudCallbackAt = "belum";
+static std::string g_HudCallbackAt = "not yet";
 static std::atomic<int> g_HudServed{0};
 static std::atomic<int> g_HudReadServed{0};
 static std::atomic<int> g_HudRasterSwap{0};
@@ -2490,7 +2490,7 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             bool skipLazy = skipLazyMap &&
                 (sourceIsMapDir || vloader_lazy::IsMapTextureName(name.c_str()));
             if (skipLazy)
-                VLogV("TXD %s tekstur map '%s' dilewati eager (lazy)", skinName.c_str(), name.c_str());
+                VLogV("TXD %s texture map '%s' skipped eager (lazy)", skinName.c_str(), name.c_str());
             int palBytes = palBytesHdr;
 
             bool inBounds = st + 88 + palBytes + 4 +
@@ -2501,19 +2501,19 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
                       : isDxt
                       ? DecodeDxt(dataPtr, dataSize, w, h, alphaMode, tex.rgba)
                       : DecodeRaw(dataPtr, dataSize, w, h, rasterFormat, tex.rgba));
-            VLogV("TXD %s tekstur '%s' %dx%d d3d=0x%X decode=%d",
+            VLogV("TXD %s texture '%s' %dx%d d3d=0x%X decode=%d",
                  skinName.c_str(), name.c_str(), w, h, d3d, ok ? 1 : 0);
             if (outNames) (*outNames)[ToLower(name)] = true;
             if (!skipLazy && !ok && !name.empty())
             {
                 char fmtBuf[128];
                 snprintf(fmtBuf, sizeof(fmtBuf),
-                         "%s %dx%d d3d=0x%X raster=0x%X decode gagal "
-                         "(format belum didukung/data rusak; tekstur stok "
-                         "dipakai bila ada)",
+                         "%s %dx%d d3d=0x%X raster=0x%X decode failed "
+                         "(format not yet supported/data corrupt; texture stock "
+                         "used if present)",
                          skinName.c_str(), w, h, d3d, rasterFormat);
                 if (g_TexDecodeFailed.emplace(ToLower(name), fmtBuf).second)
-                    VLog("TXD %s tekstur '%s' GAGAL decode %dx%d d3d=0x%X "
+                    VLog("TXD %s texture '%s' Failed decode %dx%d d3d=0x%X "
                          "raster=0x%X (UI9, lihat status "
                          "[texture_decode_failed])",
                          skinName.c_str(), name.c_str(), w, h, d3d,
@@ -2523,12 +2523,12 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             if (ok)
             {
 
-                CapSkinTexture(tex, skinName + " tekstur '" + name + "'");
+                CapSkinTexture(tex, skinName + " texture '" + name + "'");
                 std::string key = ToLower(name);
                 std::map<std::string, SkinTexture, std::less<>>& dst =
                     target ? *target : g_SkinTextures;
                 if (dst.count(key) && !forceOverwrite)
-                    VLog("Peringatan: nama tekstur '%s' dipakai lebih dari satu skin, versi pertama dipertahankan", name.c_str());
+                    VLog("Warning: name texture '%s' used more from one skin, version first kept", name.c_str());
                 else
                 {
                     if (forceOverwrite) g_HudTextureNames[key] = skinName;
@@ -2541,11 +2541,11 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
     }
 }
 
-static std::map<std::string, std::string> g_PngFiles;
-static std::map<std::string, std::string> g_PngTextures;
-static std::map<std::string, int> g_PngModelCounts;
+static std::map<std::string, std::string> g_PNGFiles;
+static std::map<std::string, std::string> g_PNGTextures;
+static std::map<std::string, int> g_PNGModelCounts;
 
-static void ScanPngDir(const std::string& dirPath, int depth,
+static void ScanPNGDir(const std::string& dirPath, int depth,
                        const std::string& parentName, bool countModel,
                        std::map<std::string, std::string>& out)
 {
@@ -2558,33 +2558,33 @@ static void ScanPngDir(const std::string& dirPath, int depth,
         if (name == "." || name == "..") continue;
         std::string full = Join(dirPath, name);
         if (depth > 0 && IsDir(full))
-        { ScanPngDir(full, depth - 1, name, countModel, out); continue; }
+        { ScanPNGDir(full, depth - 1, name, countModel, out); continue; }
         if (!IsFile(full)) continue;
         std::string lower = ToLower(name);
         if (lower.size() < 5 || lower.substr(lower.size() - 4) != ".png") continue;
         out[lower.substr(0, lower.size() - 4)] = full;
         if (countModel && !parentName.empty())
-            g_PngModelCounts[ToLower(parentName)]++;
+            g_PNGModelCounts[ToLower(parentName)]++;
     }
     closedir(dir);
 }
 
-static std::map<std::string, std::string> ScanPngFiles()
+static std::map<std::string, std::string> ScanPNGFiles()
 {
     std::map<std::string, std::string> out;
-    g_PngModelCounts.clear();
+    g_PNGModelCounts.clear();
     for (const char* cat : {"skin", "skins", "vehicle", "weapon", "object", "environment", "toys"})
-        ScanPngDir(Join(g_VloaderDir, cat), 3, "", true, out);
+        ScanPNGDir(Join(g_VloaderDir, cat), 3, "", true, out);
 
-    ScanPngDir(Join(g_VloaderDir, "textures"), 3, "", false, out);
+    ScanPNGDir(Join(g_VloaderDir, "textures"), 3, "", false, out);
     return out;
 }
 
-static bool DecodePng(const std::string& name, const std::string& d, SkinTexture& tex)
+static bool DecodePNG(const std::string& name, const std::string& d, SkinTexture& tex)
 {
     static const uint8_t sig[8] = {137, 80, 78, 71, 13, 10, 26, 10};
     if (d.size() < 8 || memcmp(d.data(), sig, 8) != 0)
-    { VLog("PNG '%s' gagal: signature bukan PNG", name.c_str()); return false; }
+    { VLog("PNG '%s' failed: signature not PNG", name.c_str()); return false; }
     auto be32 = [&](size_t off) -> uint32_t {
         const uint8_t* b = reinterpret_cast<const uint8_t*>(d.data()) + off;
         return (uint32_t(b[0]) << 24) | (uint32_t(b[1]) << 16) |
@@ -2616,12 +2616,12 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
     if (w <= 0 || h <= 0 || w > 8192 || h > 8192 || !channels ||
         (bitDepth != 8 && bitDepth != 16) || idat.empty())
     {
-        VLog("PNG '%s' gagal: %dx%d colorType=%d bitDepth=%d idat=%zu",
+        VLog("PNG '%s' failed: %dx%d colorType=%d bitDepth=%d idat=%zu",
              name.c_str(), w, h, colorType, bitDepth, idat.size());
         return false;
     }
     if (interlace != 0)
-    { VLog("PNG '%s' gagal: interlace Adam7 belum didukung, simpan ulang non-interlace", name.c_str()); return false; }
+    { VLog("PNG '%s' failed: interlace Adam7 not yet supported, save again non-interlace", name.c_str()); return false; }
     size_t rowBytes = (static_cast<size_t>(w) * channels * bitDepth + 7) / 8;
     std::vector<uint8_t> raw(static_cast<size_t>(h) * (1 + rowBytes));
     z_stream zs{}; zs.next_in = idat.data();
@@ -2631,7 +2631,7 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
     int zr = inflate(&zs, Z_FINISH);
     inflateEnd(&zs);
     if ((zr != Z_OK && zr != Z_STREAM_END) || zs.total_out != raw.size())
-    { VLog("PNG '%s' gagal inflate zr=%d out=%lu/%zu", name.c_str(), zr,
+    { VLog("PNG '%s' failed inflate zr=%d out=%lu/%zu", name.c_str(), zr,
            zs.total_out, raw.size()); return false; }
     int bpp = std::max(1, channels * bitDepth / 8);
     std::vector<uint8_t> img(static_cast<size_t>(h) * rowBytes);
@@ -2657,7 +2657,7 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
                 pred = (pa <= pb && pa <= pc) ? a : (pb <= pc) ? b : c;
             }
             else if (filter != 0)
-            { VLog("PNG '%s' gagal: filter %d tidak dikenal", name.c_str(), filter); return false; }
+            { VLog("PNG '%s' failed: filter %d not known", name.c_str(), filter); return false; }
             dst[i] = static_cast<uint8_t>(src[i] + pred);
         }
     }
@@ -2784,12 +2784,12 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
         if (r)
         {
             g_AnimRedirectServed.fetch_add(1);
-            VLog("ANIM redirect '%s' -> %s (%s) hasil=ok", filename,
+            VLog("ANIM redirect '%s' -> %s (%s) result=ok", filename,
                  it->second.path.c_str(), via);
             return r;
         }
         g_AnimRedirectFallback.fetch_add(1);
-        VLog("ANIM redirect '%s' gagal, fallback stok", filename);
+        VLog("ANIM redirect '%s' failed, fallback stock", filename);
         return g_OrigFileMgrOpen(filename, mode);
     }
     bool isTc = match.kind == vloader_timecyc::OpenKind::Timecyc;
@@ -2819,13 +2819,13 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
     {
         if (isTc) g_TimecycRedirectServed.fetch_add(1);
         else g_ColorcycleRedirectServed.fetch_add(1);
-        VLog("DATA redirect %s '%s' -> %s (%s) hasil=ok",
+        VLog("DATA redirect %s '%s' -> %s (%s) result=ok",
              isTc ? "timecyc" : "colorcycle", filename,
              target.c_str(), via);
         return r;
     }
     g_TimecycRedirectFallback.fetch_add(1);
-    VLog("DATA redirect %s '%s' gagal, fallback stok",
+    VLog("DATA redirect %s '%s' failed, fallback stock",
          isTc ? "timecyc" : "colorcycle", filename);
     return g_OrigFileMgrOpen(filename, mode);
 }
@@ -2838,20 +2838,18 @@ static void InstallTimecycRedirectHook()
                    !g_ColorcycleRedirectPath.empty());
     bool wantAnim = ConfigInt("anim_redirect", 1) && !g_AnimFiles.empty();
     if (!wantTc && !wantAnim)
-    { VLog("DATA/ANIM redirect OpenFile tidak dipasang (gerbang mati/tidak ada file valid)"); return; }
+    { VLog("Data/ANIM redirect OpenFile not installed (gate off/not present file valid)"); return; }
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (!handle) { VLog("DATA redirect: handle libGTASA null"); return; }
     uintptr_t addr = aml->GetSym(handle, "_ZN8CFileMgr8OpenFileEPKcS1_");
     VLog("DATA CFileMgr::OpenFile addr=0x%llX",
          static_cast<unsigned long long>(addr));
     if (!addr) return;
-    void* orig = nullptr;
     bool hooked = aml->Hook(reinterpret_cast<void*>(addr),
-                            (void*)&HookedFileMgrOpen, &orig);
-    g_OrigFileMgrOpen = reinterpret_cast<FileMgrOpenFn>(orig);
-    g_TimecycRedirectHookInstalled = hooked && orig;
-    VLog("DATA/ANIM redirect OpenFile hook terpasang=%d orig=%p timecyc=%s colorcycle=%s anim_files=%zu",
-         g_TimecycRedirectHookInstalled ? 1 : 0, orig,
+                            (void*)&HookedFileMgrOpen, reinterpret_cast<void**>(&g_OrigFileMgrOpen));
+    g_TimecycRedirectHookInstalled = hooked && g_OrigFileMgrOpen;
+    VLog("Data/ANIM redirect OpenFile hook installed=%d orig=%p timecyc=%s colorcycle=%s anim_files=%zu",
+         g_TimecycRedirectHookInstalled ? 1 : 0, reinterpret_cast<void*>(g_OrigFileMgrOpen),
          g_TimecycRedirectPath.c_str(), g_ColorcycleRedirectPath.c_str(),
          g_AnimFiles.size());
 }
@@ -2899,7 +2897,7 @@ static void AnimRestoreDst(const std::string& dst)
         std::string orig = ReadWholeFile(bak, 16u << 20);
         if (!orig.empty() && WriteWholeFile(dst, orig))
         { remove(bak.c_str()); remove(marker.c_str());
-          VLog("ANIM stok dipulihkan dari backup: %s", dst.c_str()); }
+          VLog("ANIM stock restored from backup: %s", dst.c_str()); }
     }
     else if (IsFile(marker) && IsFile(dst))
     {
@@ -2909,7 +2907,7 @@ static void AnimRestoreDst(const std::string& dst)
             (unsigned long long)vloader_effect::Fnv1a64(cur));
         if (ReadWholeFile(marker, 256).find(want) != std::string::npos)
         { remove(dst.c_str()); remove(marker.c_str());
-          VLog("ANIM salinan Vloader dihapus, stok kembali: %s", dst.c_str()); }
+          VLog("ANIM Vloader copy removed, stock back: %s", dst.c_str()); }
     }
 }
 static bool AnimApplyDst(const std::string& dst, const std::string& content)
@@ -2952,11 +2950,11 @@ static void ScanApplyAnim()
         g_AnimCalcTotalTimeCompressedFn =
             reinterpret_cast<AnimCalcTotalTimeFn>(aml->GetSym(
                 handle, "_ZN19CAnimBlendHierarchy23CalcTotalTimeCompressedEv"));
-        VLog("UI20 anim simbol block=%d getAnim=%d calcTotal=%d calcCompressed=%d",
+        VLog("UI20 anim symbol block=%d getAnim=%d calcTotal=%d calcCompressed=%d",
              g_AnimGetBlockFn ? 1 : 0, g_AnimGetAnimFn ? 1 : 0,
              g_AnimCalcTotalTimeFn ? 1 : 0,
              g_AnimCalcTotalTimeCompressedFn ? 1 : 0);
-        VLog("ANIM probe simbol: LoadAnimFiles=%d LoadAnimFile=%d",
+        VLog("ANIM probe symbol: LoadAnimFiles=%d LoadAnimFile=%d",
              g_SymAnimLoadFiles, g_SymAnimLoadFile);
     }
     bool allow = ConfigInt("allow_anim", 1) != 0;
@@ -2999,19 +2997,19 @@ static void ScanApplyAnim()
         if (ped && !allowPed)
         {
             if (ped) g_AnimPedSkipped.fetch_add(1);
-            VLog("ANIM %s dilewati (allow_anim=%d allow_anim_ped=%d%s)",
+            VLog("ANIM %s skipped (allow_anim=%d allow_anim_ped=%d%s)",
                  base.c_str(), allow ? 1 : 0, allowPed ? 1 : 0,
                  ped ? ", block inti ped" : "");
             continue;
         }
         struct stat st{};
         if (!StatPath(kv.second, st) || st.st_size > (16ll << 20))
-        { VLog("ANIM %s ditolak (ukuran >16MiB/tidak terbaca)", base.c_str()); continue; }
+        { VLog("ANIM %s rejected (size >16MiB or unreadable)", base.c_str()); continue; }
         std::string content = ReadWholeFile(kv.second, 16u << 20);
         auto r = vloader_anim::ValidateAnp3(content);
         if (!r.valid)
         {
-            VLog("ANIM %s DITOLAK validasi ANP3 (%zu byte), stok dipakai",
+            VLog("ANIM %s REJECTED validation ANP3 (%zu bytes), stock used",
                  base.c_str(), content.size());
             continue;
         }
@@ -3020,7 +3018,7 @@ static void ScanApplyAnim()
         for (size_t oi = 0; oi < orderList.size(); oi++)
             if (orderList[oi] == base) src.order = (int)oi;
         srcs.push_back(src);
-        VLog("ANIM %s valid: block=%s animasi=%d object=%d frame=%lld byte=%zu",
+        VLog("ANIM %s valid: block=%s animations=%d object=%d frame=%lld bytes=%zu",
              base.c_str(), r.block.c_str(), r.animations, r.objects,
              r.frames, content.size());
         if (r.animations < 10)
@@ -3028,9 +3026,9 @@ static void ScanApplyAnim()
             std::string names;
             for (size_t ni = 0; ni < r.names.size(); ni++)
             { if (ni) names += ","; names += r.names[ni]; }
-            VLog("ANIM %s PARTIAL: hanya %d animasi (%s); digabung "
-                 "stacking bila ada file block sama, selain itu block "
-                 "game bisa terganti utuh - tes terpisah",
+            VLog("ANIM %s PARTIAL: only %d animations (%s); merged "
+                 "stacking if present file block same, otherwise that block "
+                 "game can terganti utuh - tes separate",
                  base.c_str(), r.animations, names.c_str());
         }
     }
@@ -3054,7 +3052,7 @@ static void ScanApplyAnim()
             : contents[0];
         if (merged.empty())
         {
-            VLog("ANIM stacking block=%s GAGAL gabung, file pertama dipakai",
+            VLog("ANIM stacking block=%s Failed merge, file first used",
                  grp.first.c_str());
             merged = contents[0];
         }
@@ -3062,8 +3060,8 @@ static void ScanApplyAnim()
         if (contents.size() > 1)
         {
             mergedBlocks++; stackedFiles += (int)contents.size();
-            VLog("ANIM stacking block=%s: %zu file digabung -> %d animasi "
-                 "(belakangan menang per nama)", grp.first.c_str(),
+            VLog("ANIM stacking block=%s: %zu file merged -> %d animations "
+                 "(later wins per name)", grp.first.c_str(),
                  contents.size(), mr.animations);
         }
         std::string servePath = srcs[grp.second.back()].path;
@@ -3150,18 +3148,18 @@ static void ScanApplyAnim()
             g_AnimLoadFileFn && directFiles > 0)
         {
             g_AnimDirectWant.store(1);
-            VLog("ANIM direct load dijadwalkan: %d file non-ped via "
-                 "CAnimManager::LoadAnimFile di thread game sesudah "
-                 "streaming init + %d detik (0.9.40)",
+            VLog("ANIM direct load scheduled: %d file non-ped via "
+                 "CAnimManager::LoadAnimFile on the game thread after "
+                 "streaming init + %d seconds (0.9.40)",
                  directFiles, ConfigInt("anim_direct_delay_sec", 5));
         }
         else if (directFiles > 0)
-            VLog("ANIM direct load tidak dijadwalkan "
-                 "(allow_anim=%d anim_direct_load=%d simbol=%d)",
+            VLog("ANIM direct load not scheduled "
+                 "(allow_anim=%d anim_direct_load=%d symbol=%d)",
                  allow ? 1 : 0, ConfigInt("anim_direct_load", 1),
                  g_AnimLoadFileFn ? 1 : 0);
     }
-    VLog("ANIM scan: %d file, %d valid, %d applied, ped_dilewati=%d",
+    VLog("ANIM scan: %d file, %d valid, %d applied, ped_skipped=%d",
          g_AnimScanned.load(), g_AnimValid.load(), g_AnimApplied.load(),
          g_AnimPedSkipped.load());
     FlushLog();
@@ -3198,32 +3196,30 @@ static void* HookedRwStreamOpen(int type, int access, const void* data)
     if (r)
     {
         g_AnimStreamServed.fetch_add(1);
-        VLog("ANIM RwStreamOpen '%s' -> %s (%s%s) hasil=ok", filename,
-             servePath.c_str(), via, stockServe ? ", STOK UI18" : "");
+        VLog("ANIM RwStreamOpen '%s' -> %s (%s%s) result=ok", filename,
+             servePath.c_str(), via, stockServe ? ", Stock UI18" : "");
         return r;
     }
     g_AnimRedirectFallback.fetch_add(1);
-    VLog("ANIM RwStreamOpen '%s' gagal, fallback stok", filename);
+    VLog("ANIM RwStreamOpen '%s' failed, fallback stock", filename);
     return g_OrigRwStreamOpen(type, access, data);
 }
 static void InstallAnimStreamHook()
 {
     if (g_AnimStreamHookInstalled) return;
     if (!ConfigInt("anim_redirect", 1) || g_AnimFiles.empty())
-    { VLog("ANIM RwStreamOpen hook tidak dipasang (gerbang mati/tidak ada file valid)"); return; }
+    { VLog("ANIM RwStreamOpen hook not installed (gate off/not present file valid)"); return; }
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (!handle) { VLog("ANIM RwStreamOpen: handle libGTASA null"); return; }
     uintptr_t addr = aml->GetSym(handle,
         "_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv");
     VLog("ANIM RwStreamOpen addr=0x%llX", (unsigned long long)addr);
     if (!addr) return;
-    void* orig = nullptr;
     bool hooked = aml->Hook(reinterpret_cast<void*>(addr),
-                            (void*)&HookedRwStreamOpen, &orig);
-    g_OrigRwStreamOpen = reinterpret_cast<RwStreamOpenFn>(orig);
-    g_AnimStreamHookInstalled = hooked && orig;
-    VLog("ANIM RwStreamOpen hook terpasang=%d orig=%p anim_files=%zu",
-         g_AnimStreamHookInstalled ? 1 : 0, orig, g_AnimFiles.size());
+                            (void*)&HookedRwStreamOpen, reinterpret_cast<void**>(&g_OrigRwStreamOpen));
+    g_AnimStreamHookInstalled = hooked && g_OrigRwStreamOpen;
+    VLog("ANIM RwStreamOpen hook installed=%d orig=%p anim_files=%zu",
+         g_AnimStreamHookInstalled ? 1 : 0, reinterpret_cast<void*>(g_OrigRwStreamOpen), g_AnimFiles.size());
 }
 
 static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
@@ -3239,14 +3235,14 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         g_TimeCycleInitFn = reinterpret_cast<TimeCycleInitFn>(tcAddr);
         g_SymHandlingLoad = aml->GetSym(handle, "_ZN16cHandlingDataMgr16LoadHandlingDataEv") != 0;
         g_SymHandlingFilename = aml->GetSym(handle, "HandlingFilename") != 0;
-        VLog("DATA probe simbol: CTimeCycle::Initialise=%d "
+        VLog("DATA probe symbol: CTimeCycle::Initialise=%d "
              "cHandlingDataMgr::LoadHandlingData=%d HandlingFilename=%d",
              g_SymTimeCycleInit, g_SymHandlingLoad, g_SymHandlingFilename);
     }
     int apply = ConfigInt("data_apply", 0);
     if (apply)
-        VLog("DATA data_apply=1 tapi penerapan DIGERBANG: belum terverifikasi "
-             "aman di client ini, file hanya di-parse/dilaporkan");
+        VLog("DATA data_apply=1 but applying is GATED: not yet verified "
+             "safe in client this, file only di-parse/dilaporkan");
 
     auto applyData = [&](const char* name, const std::string& content,
                          bool valid, int rows,
@@ -3265,7 +3261,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
                 std::string orig = ReadWholeFile(bak, 4u << 20);
                 if (!orig.empty() && WriteWholeFile(dst, orig))
                 { remove(bak.c_str()); remove(marker.c_str());
-                  VLog("DATA %s stok dipulihkan dari backup", name); }
+                  VLog("DATA %s stock restored from backup", name); }
             }
             else if (IsFile(marker) && IsFile(dst))
             {
@@ -3275,10 +3271,10 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
                     (unsigned long long)vloader_effect::Fnv1a64(cur));
                 if (ReadWholeFile(marker, 256).find(wantHash) != std::string::npos)
                 { remove(dst.c_str()); remove(marker.c_str());
-                  VLog("DATA %s salinan Vloader dihapus, stok kembali", name); }
+                  VLog("DATA %s Vloader copy removed, stock back", name); }
             }
             if (!content.empty() && !valid)
-                VLog("DATA %s DITOLAK validasi (%d baris), stok dipakai",
+                VLog("DATA %s REJECTED validation (%d lines), stock used",
                      name, rows);
             return;
         }
@@ -3289,7 +3285,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             if (!cur.empty() && !IsFile(bak) && !IsFile(marker))
                 WriteWholeFile(bak, cur);
             if (!WriteWholeFile(dst, content))
-            { VLog("DATA %s GAGAL salin ke %s, stok dipakai", name, dst.c_str());
+            { VLog("DATA %s FAILED copy to %s, stock used", name, dst.c_str());
               return; }
         }
         char hash[32];
@@ -3297,7 +3293,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             (unsigned long long)vloader_effect::Fnv1a64(content));
         WriteWholeFile(marker, hash);
         if (appliedFlag) appliedFlag->store(1);
-        VLog("DATA %s diterapkan: vloader/data/%s -> %s (%zu byte, %d baris)",
+        VLog("DATA %s applied: vloader/data/%s -> %s (%zu bytes, %d lines)",
              name, name, dst.c_str(), content.size(), rows);
     };
     std::string tc = ReadWholeFile(Join(dataDir, "timecyc.dat"), 4u << 20);
@@ -3307,9 +3303,9 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         g_TimecycRows.store(r.rows);
         if (!tc.empty())
         {
-            g_DataReport["timecyc"] = std::to_string(r.rows) + " baris, " +
+            g_DataReport["timecyc"] = std::to_string(r.rows) + " lines, " +
                 std::to_string(r.minCols) + "-" + std::to_string(r.maxCols) +
-                " kolom, " + (r.valid ? "valid" : "TIDAK valid");
+                " kolom, " + (r.valid ? "valid" : "Not valid");
             VLog("DATA timecyc.dat: %s", g_DataReport["timecyc"].c_str());
         }
         applyData("timecyc.dat", tc, r.valid, r.rows, &g_TimecycApplied);
@@ -3319,7 +3315,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         g_TimecycRedirectPath =
             r.valid ? Join(dataDir, "timecyc.dat") : "";
         if (g_TimecycApplied.load())
-            g_DataReport["timecyc"] += ", diterapkan (restart total)";
+            g_DataReport["timecyc"] += ", applied (restart total)";
     }
     std::string cc = ReadWholeFile(Join(dataDir, "colorcycle.dat"), 4u << 20);
     {
@@ -3328,24 +3324,24 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         g_ColorcycleRows.store(r.rows);
         if (!cc.empty())
         {
-            g_DataReport["colorcycle"] = std::to_string(r.rows) + " baris, " +
+            g_DataReport["colorcycle"] = std::to_string(r.rows) + " lines, " +
                 std::to_string(r.minCols) + "-" + std::to_string(r.maxCols) +
-                " kolom, " + (r.valid ? "valid" : "TIDAK valid");
+                " kolom, " + (r.valid ? "valid" : "Not valid");
             VLog("DATA colorcycle.dat: %s", g_DataReport["colorcycle"].c_str());
         }
         applyData("colorcycle.dat", cc, r.valid, r.rows, &g_ColorcycleApplied);
         g_ColorcycleRedirectPath =
             r.valid ? Join(dataDir, "colorcycle.dat") : "";
         if (g_ColorcycleApplied.load())
-            g_DataReport["colorcycle"] += ", diterapkan (restart total)";
+            g_DataReport["colorcycle"] += ", applied (restart total)";
     }
     if ((g_TimecycApplied.load() || g_ColorcycleApplied.load()) &&
         ConfigInt("data_apply_timecyc", 0) && ConfigInt("timecyc_reload", 1) &&
         g_TimeCycleInitFn)
     {
         g_TimecycReloadWant.store(1);
-        VLog("DATA timecyc reload dijadwalkan: Initialise(false) sekali "
-             "di thread game sesudah streaming init (0.9.36)");
+        VLog("DATA timecyc reload scheduled: Initialise(false) once "
+             "on the game thread after streaming init (0.9.36)");
     }
     std::string hc = ReadWholeFile(Join(dataDir, "handling.cfg"), 4u << 20);
     if (!hc.empty())
@@ -3363,9 +3359,9 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             if (skins.count(low) && skins.at(low).category == "vehicle")
             { if (!matched.empty()) matched += ","; matched += low; }
         }
-        g_DataReport["handling"] = std::to_string(entries) + " entri" +
-            (matched.empty() ? "" : ", cocok model Vloader: " + matched) +
-            ", belum diterapkan";
+        g_DataReport["handling"] = std::to_string(entries) + " entries" +
+            (matched.empty() ? "" : ", match model Vloader: " + matched) +
+            ", not yet applied";
         VLog("DATA handling.cfg: %s", g_DataReport["handling"].c_str());
     }
     std::string vi = ReadWholeFile(Join(dataDir, "vehicles.ide"), 4u << 20);
@@ -3378,7 +3374,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             if (tok.size() >= 5 && IsNumericToken(tok[0])) entries++;
         }
         g_DataReport["vehicles_ide"] = std::to_string(entries) +
-            " entri, hanya laporan (ID add-on belum didukung)";
+            " entries, only report (ID add-on not yet supported)";
         VLog("DATA vehicles.ide: %s", g_DataReport["vehicles_ide"].c_str());
     }
     std::string wd = ReadWholeFile(Join(dataDir, "weapon.dat"), 4u << 20);
@@ -3391,12 +3387,12 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             if (b != std::string::npos && line[b] == '$') entries++;
         }
         g_DataReport["weapon_dat"] = std::to_string(entries) +
-            " entri, hanya laporan";
+            " entries, only report";
         VLog("DATA weapon.dat: %s", g_DataReport["weapon_dat"].c_str());
     }
     if (g_DataReport.empty())
-        VLog("DATA: folder data/ kosong (timecyc.dat/handling.cfg/"
-             "vehicles.ide/weapon.dat belum ada)");
+        VLog("DATA: folder data/ empty (timecyc.dat/handling.cfg/"
+             "vehicles.ide/weapon.dat not yet present)");
 }
 
 static void ScanHudTxdDir(const std::string& dirPath, int depth,
@@ -3435,7 +3431,7 @@ static void LoadHudTextures()
         if (g_MapLazy.load() && (srcMapDir || g_HudTxdAllMap.count(kv.second)))
         {
             g_HudTxdFiles++;
-            VLog("HUD TXD map %s ter-index lazy, tidak dibaca/di-decode eager", kv.first.c_str());
+            VLog("HUD TXD map %s indexed lazy, not read/decoded eager", kv.first.c_str());
             continue;
         }
 
@@ -3444,7 +3440,7 @@ static void LoadHudTextures()
             tst.st_size > (32ll << 20))
         {
             g_HudTxdFiles++;
-            VLog("HUD TXD %s %lld byte >32MiB: tidak dibaca eager, tile map lazy saja (pindahkan ke hud/map/ bila ini pack map)",
+            VLog("HUD TXD %s %lld bytes >32MiB: not read eager, tile map lazy only (move to hud/map/ if this pack map)",
                  kv.first.c_str(), static_cast<long long>(tst.st_size));
             continue;
         }
@@ -3455,27 +3451,27 @@ static void LoadHudTextures()
                          g_MapLazy.load(), srcMapDir);
         g_HudTxdFiles++;
         g_TxdFilesLoaded++;
-        VLog("HUD TXD %s dimuat ke cache: +%zu nama HUD (total HUD %zu, "
-             "total tekstur %zu)", kv.first.c_str(),
+        VLog("HUD TXD %s loaded to cache: +%zu name HUD (total HUD %zu, "
+             "total texture %zu)", kv.first.c_str(),
              g_HudTextureNames.size() - before, g_HudTextureNames.size(),
              g_HudSkinTextures.size());
     }
 
     std::map<std::string, std::string> pngs;
-    ScanPngDir(hudDir, 3, "", false, pngs);
-    int mapPngSkipped = 0;
+    ScanPNGDir(hudDir, 3, "", false, pngs);
+    int mapPNGSkipped = 0;
     for (const auto& kv : pngs)
     {
 
         if (g_MapLazy.load() &&
             (vloader_lazy::IsMapTextureName(kv.first.c_str()) ||
              vloader_lazy::PathUnderHudMap(kv.second)))
-        { mapPngSkipped++; continue; }
+        { mapPNGSkipped++; continue; }
         std::string data = ReadWholeFile(kv.second, 64u << 20);
         SkinTexture tex;
-        if (data.empty() || !DecodePng(kv.first, data, tex)) continue;
+        if (data.empty() || !DecodePNG(kv.first, data, tex)) continue;
         CapSkinTexture(tex, "HUD PNG '" + kv.first + "'");
-        VLog("HUD PNG '%s' %dx%d dari %s (menang atas TXD/model)",
+        VLog("HUD PNG '%s' %dx%d from %s (wins over TXD/model)",
              kv.first.c_str(), tex.w, tex.h, kv.second.c_str());
         g_HudTextureNames[kv.first] = kv.second;
         g_HudSkinTextures[kv.first] = std::move(tex);
@@ -3486,9 +3482,9 @@ static void LoadHudTextures()
         auto it = g_HudSkinTextures.find(kv.second.name);
         if (it != g_HudSkinTextures.end()) kv.second.tex = &it->second;
     }
-    VLog("HUD loader siap: %d file TXD, %zu PNG (%d PNG map lazy dilewati eager), %d nama tekstur HUD eager, map_lazy=%d map_indexed=%d map_max_size=%d "
+    VLog("HUD loader ready: %d file TXD, %zu PNG (%d PNG map lazy skipped eager), %d name texture HUD eager, map_lazy=%d map_indexed=%d map_max_size=%d "
          "(allow_hud=1, folder hud/ + crosshair/radar/font/icons/map)",
-         g_HudTxdFiles, pngs.size(), mapPngSkipped, g_HudTextures,
+         g_HudTxdFiles, pngs.size(), mapPNGSkipped, g_HudTextures,
          g_MapLazy.load() ? 1 : 0, g_MapIndexed.load(), g_MapMaxSize.load());
 
     { std::lock_guard<std::mutex> lk(g_HudReadyMutex);
@@ -3553,7 +3549,7 @@ static void ScanHudNames()
         if (fileNames > 0 && fileMapNames == fileNames)
             g_HudTxdAllMap.insert(kv.second);
     }
-    std::map<std::string, std::string> pngs; ScanPngDir(hudDir, 3, "", false, pngs);
+    std::map<std::string, std::string> pngs; ScanPNGDir(hudDir, 3, "", false, pngs);
     for (const auto& kv : pngs)
     {
         HudEntry& e = g_HudIndex[HudHash(kv.first.c_str())];
@@ -3566,7 +3562,7 @@ static void ScanHudNames()
     int indexed = 0;
     for (const auto& kv : g_HudIndex) if (kv.second.isMap) indexed++;
     g_MapIndexed.store(indexed);
-    VLog("HUD nama ter-scan sinkron: %zu (decode HUD di thread latar; map_lazy=%d map_indexed=%d map_max_size=%d, tile map decode per permintaan)",
+    VLog("HUD name ter-scan sinkron: %zu (decode HUD in thread background; map_lazy=%d map_indexed=%d map_max_size=%d, tile map decode per permintaan)",
          g_HudIndex.size(), g_MapLazy.load() ? 1 : 0, indexed,
          g_MapMaxSize.load());
 }
@@ -3599,12 +3595,12 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
     if (g_TexturesLoaded) return;
     g_TexturesLoaded = true;
 
-    g_PngFiles = ConfigInt("png_textures", 1) ? ScanPngFiles()
+    g_PNGFiles = ConfigInt("png_textures", 1) ? ScanPNGFiles()
                  : std::map<std::string, std::string>();
-    VLog("PNG loader: %zu file .png ketemu (folder per-model semua kategori: "
+    VLog("PNG loader: %zu file .png found (folder per-model all category: "
          "skin/fam1/, vehicle/benson/, weapon/<model>/, "
          "environment/<model>/, toys/<model>/)",
-         g_PngFiles.size());
+         g_PNGFiles.size());
 
     std::map<std::string, bool> allTxdNames;
     for (const auto& kv : skins)
@@ -3625,9 +3621,9 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                      kv.second.category == "environment"))
                     g_ToysEnvTexNames.insert(t.first);
         g_TxdFilesLoaded++;
-        VLog("TXD file %s [%s]%s dimuat ke cache: +%zu tekstur (total %zu)",
+        VLog("TXD file %s [%s]%s loaded to cache: +%zu texture (total %zu)",
              kv.first.c_str(), kv.second.category.c_str(),
-             kv.second.dff ? "" : " (txd_only, tanpa DFF pasangan)",
+             kv.second.dff ? "" : " (txd_only, without DFF pasangan)",
              g_SkinTextures.size() - before, g_SkinTextures.size());
     }
     for (const auto& kv : skins)
@@ -3678,7 +3674,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                                            low.rfind("remap", 0) == 0 ||
                                            low == "carplate" ||
                                            low.find("92interior") != std::string::npos;
-                            if (!nm.empty() && !generic && !txdNames.count(low) && !g_PngFiles.count(low))
+                            if (!nm.empty() && !generic && !txdNames.count(low) && !g_PNGFiles.count(low))
                                 missing[nm] = true;
                         }
                         if (ss2 == 0 && st2 != 0x02) break;
@@ -3702,10 +3698,10 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                 if (!list.empty()) list += ",";
                 list += m.first;
             }
-            g_MissingTextures[kv.first] = list + " -> taruh <nama>.png di " +
+            g_MissingTextures[kv.first] = list + " -> put <name>.png in " +
                 kv.second.category + "/" + kv.first + "/";
-            VLog("TEKSTUR HILANG %s: %zu nama di DFF tidak ada di TXD/PNG: %s "
-                 "(taruh <nama>.png di %s/%s/)",
+            VLog("Texture Missing %s: %zu name in DFF not present in TXD/PNG: %s "
+                 "(put <name>.png in %s/%s/)",
                  kv.first.c_str(), missing.size(), list.c_str(),
                  kv.second.category.c_str(), kv.first.c_str());
 
@@ -3732,7 +3728,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                     g_SkinTextures[key] = std::move(ph);
                     g_ToysEnvTexNames.insert(key);
                     g_EnvPlaceholders++;
-                    VLog("PLACEHOLDER env '%s' untuk model %s "
+                    VLog("PLACEHOLDER env '%s' for model %s "
                          "(checker 64x64, env_placeholder=1)",
                          m.first.c_str(), kv.first.c_str());
                 }
@@ -3740,16 +3736,16 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
         }
     }
 
-    for (const auto& kv : g_PngFiles)
+    for (const auto& kv : g_PNGFiles)
     {
         std::string data = ReadWholeFile(kv.second, 64u << 20);
         SkinTexture tex;
-        if (data.empty() || !DecodePng(kv.first, data, tex)) continue;
-        VLogV("PNG '%s' %dx%d dari %s%s", kv.first.c_str(), tex.w, tex.h,
+        if (data.empty() || !DecodePNG(kv.first, data, tex)) continue;
+        VLogV("PNG '%s' %dx%d from %s%s", kv.first.c_str(), tex.w, tex.h,
              kv.second.c_str(),
              g_SkinTextures.count(kv.first) ? " (menimpa TXD)" : "");
         CapSkinTexture(tex, "PNG '" + kv.first + "'");
-        g_PngTextures[kv.first] = std::to_string(tex.w) + "x" +
+        g_PNGTextures[kv.first] = std::to_string(tex.w) + "x" +
                                   std::to_string(tex.h);
         g_SkinTextures[kv.first] = std::move(tex);
         if (kv.second.find("/toys/") != std::string::npos ||
@@ -3758,8 +3754,8 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
             g_ToysEnvTexNames.insert(kv.first);
     }
     LoadHudTextures();
-    VLog("Tekstur skin siap: %zu nama (%zu dari PNG, %d HUD)",
-         g_SkinTextures.size(), g_PngTextures.size(), g_HudTextures);
+    VLog("Texture skin ready: %zu name (%zu from PNG, %d HUD)",
+         g_SkinTextures.size(), g_PNGTextures.size(), g_HudTextures);
 }
 
 static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& tex, bool hudClamp = false, bool mapTile = false)
@@ -3785,7 +3781,7 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
         {
             static std::atomic<bool> loggedStride{false};
             if (!loggedStride.exchange(true))
-                VLog("MAP raster stride=%d w=%d (baris=%d byte)", stride, tex.w, tex.w * 4);
+                VLog("Map raster stride=%d w=%d (lines=%d bytes)", stride, tex.w, tex.w * 4);
         }
         if (vloader_perf::StrideSane(stride, tex.w) && stride != tex.w * 4)
         {
@@ -3838,13 +3834,13 @@ static void ReleaseCpuTexture(SkinTexture& tex)
     std::vector<uint8_t>().swap(tex.rgba);
 }
 
-static bool DecodeOneMapPng(HudEntry* e, SkinTexture& tex, int cap)
+static bool DecodeOneMapPNG(HudEntry* e, SkinTexture& tex, int cap)
 {
     struct stat st{};
     if (!StatPath(e->srcPath, st) || st.st_size <= 0 ||
         st.st_size > (64ll << 20))
     {
-        VLog("MAP lazy '%s' PNG ditolak: ukuran file %lld byte",
+        VLog("Map lazy '%s' PNG rejected: file size %lld bytes",
              e->name.c_str(), static_cast<long long>(st.st_size));
         return false;
     }
@@ -3854,11 +3850,11 @@ static bool DecodeOneMapPng(HudEntry* e, SkinTexture& tex, int cap)
             reinterpret_cast<const uint8_t*>(data.data()), data.size(), pw, ph) ||
         pw > 4096 || ph > 4096)
     {
-        VLog("MAP lazy '%s' PNG ditolak: dimensi IHDR %dx%d", e->name.c_str(), pw, ph);
+        VLog("Map lazy '%s' PNG rejected: dimensi IHDR %dx%d", e->name.c_str(), pw, ph);
         return false;
     }
-    if (!DecodePng(e->name, data, tex)) return false;
-    CapSkinTexture(tex, "MAP lazy PNG '" + e->name + "'", cap);
+    if (!DecodePNG(e->name, data, tex)) return false;
+    CapSkinTexture(tex, "Map lazy PNG '" + e->name + "'", cap);
     return tex.w > 0 && tex.h > 0 &&
            tex.rgba.size() >= static_cast<size_t>(tex.w) * tex.h * 4;
 }
@@ -3868,7 +3864,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
     FILE* f = fopen(e->srcPath.c_str(), "rb");
     if (!f)
     {
-        VLog("MAP lazy '%s' TXD tidak bisa dibuka: %s", e->name.c_str(), e->srcPath.c_str());
+        VLog("Map lazy '%s' TXD not can opened: %s", e->name.c_str(), e->srcPath.c_str());
         return false;
     }
 
@@ -3876,7 +3872,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
     bool found = vloader_lazy::FindTxdTexture(f, e->name.c_str(), info);
     if (!found)
     {
-        VLog("MAP lazy '%s' tidak ketemu di TXD %s", e->name.c_str(), e->srcPath.c_str());
+        VLog("Map lazy '%s' not found in TXD %s", e->name.c_str(), e->srcPath.c_str());
         fclose(f);
         return false;
     }
@@ -3894,7 +3890,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         if (!seenFmt.count(key))
         {
             seenFmt.insert(key);
-            VLog("MAP TXD format '%s' %dx%d platform=%u raster=0x%X d3d=0x%X depth=%d levels=%d palette=%d dataSize=%u",
+            VLog("Map TXD format '%s' %dx%d platform=%u raster=0x%X d3d=0x%X depth=%d levels=%d palette=%d dataSize=%u",
                  e->name.c_str(), info.w, info.h, info.platformId,
                  info.rasterFormat, info.d3d, info.depth, info.numLevels,
                  info.paletteBytes, info.dataSize);
@@ -3905,7 +3901,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         vloader_lazy::TxdRawBpp(info.rasterFormat, info.depth) > 0;
     if (alphaMode < 0 && !knownRaw)
     {
-        VLog("MAP lazy '%s' TXD format tak dikenal raster=0x%X d3d=0x%X, fallback stok",
+        VLog("Map lazy '%s' TXD format not known raster=0x%X d3d=0x%X, fallback stock",
              e->name.c_str(), info.rasterFormat, info.d3d);
         fclose(f);
         return false;
@@ -3913,7 +3909,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
     uint64_t needed = vloader_lazy::TxdNeededBytes(info, info.paletteBytes > 0 ? -1 : alphaMode);
     if (!needed)
     {
-        VLog("MAP lazy '%s' TXD ditolak: %dx%d d3d=0x%X dataSize=%u",
+        VLog("Map lazy '%s' TXD rejected: %dx%d d3d=0x%X dataSize=%u",
              e->name.c_str(), info.w, info.h, info.d3d, info.dataSize);
         fclose(f);
         return false;
@@ -3924,7 +3920,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
     fclose(f);
     if (!readOk)
     {
-        VLog("MAP lazy '%s' TXD gagal baca data level-0", e->name.c_str());
+        VLog("Map lazy '%s' TXD failed read data level-0", e->name.c_str());
         return false;
     }
     tex.w = info.w; tex.h = info.h;
@@ -3938,10 +3934,10 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
     raw.clear(); raw.shrink_to_fit();
     if (!ok)
     {
-        VLog("MAP lazy '%s' TXD gagal decode %dx%d", e->name.c_str(), info.w, info.h);
+        VLog("Map lazy '%s' TXD failed decode %dx%d", e->name.c_str(), info.w, info.h);
         return false;
     }
-    CapSkinTexture(tex, "MAP lazy TXD '" + e->name + "'", cap);
+    CapSkinTexture(tex, "Map lazy TXD '" + e->name + "'", cap);
     return tex.w > 0 && tex.h > 0 &&
            tex.rgba.size() >= static_cast<size_t>(tex.w) * tex.h * 4;
 }
@@ -3971,7 +3967,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
         g_MapMaxSize.load(), 512, 512,
         g_MapBytes.load(), g_MapMaxBytes.load());
     bool ok = e->srcIsTxd ? DecodeOneMapTxd(e, tex, cap)
-                          : DecodeOneMapPng(e, tex, cap);
+                          : DecodeOneMapPNG(e, tex, cap);
     if (ok)
         for (size_t i = 3; i < tex.rgba.size(); i += 4) tex.rgba[i] = 255;
     void* rw = ok ? CreateRwTexture(e->name, tex, true, true) : nullptr;
@@ -3987,7 +3983,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
     {
         e->mapFailed.store(true, std::memory_order_relaxed);
         g_MapFailed.fetch_add(1);
-        VLog("MAP lazy '%s' GAGAL (%lld ms), fallback tekstur game, tidak di-retry sampai restart",
+        VLog("Map lazy '%s' Failed (%lld ms), fallback texture game, not retried until restart",
              e->name.c_str(), ms);
         return nullptr;
     }
@@ -3998,7 +3994,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
 
     if (g_VerboseLog || decodedNow % 32 == 0 ||
         decodedNow >= g_MapIndexed.load())
-        VLog("MAP lazy '%s' %dx%d ter-decode: %lld ms, raster %lld byte (decoded=%d/%d map_bytes=%lld deferred=%d)",
+        VLog("Map lazy '%s' %dx%d ter-decode: %lld ms, raster %lld bytes (decoded=%d/%d map_bytes=%lld deferred=%d)",
              e->name.c_str(), tw, th, ms, bytes, decodedNow,
              g_MapIndexed.load(), g_MapBytes.load(),
              g_MapDecodeDeferred.load());
@@ -4044,7 +4040,7 @@ static void* ServeToysEnvTexture(const char* name, bool viaTexDb)
     if (!texture) return nullptr;
     g_RwTextureCache[std::string(lower)] = texture;
     if (viaTexDb) g_ToysTexDbServed++; else g_ToysTexReadServed++;
-    VLog("ToysEnvTex '%s' -> tekstur Vloader via %s (sebelum texdb, Beta 1.0 UI2)",
+    VLog("ToysEnvTex '%s' -> Vloader texture via %s (before texdb, Beta 1.0 UI2)",
          name, viaTexDb ? "GetTexture" : "RwTextureRead");
     PinRwTexture(texture);
     ReleaseCpuTexture(it->second);
@@ -4077,7 +4073,7 @@ static std::string RwTextureNameField22(void* tex)
         unsigned char c = static_cast<unsigned char>(name[i]);
         got += (c >= 32 && c <= 126) ? (char)c : '?';
     }
-    return got.empty() ? "(kosong)" : got;
+    return got.empty() ? "(empty)" : got;
 }
 static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
 {
@@ -4103,8 +4099,8 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
         int32_t rw = 0, rh = 0;
         memcpy(&rw, static_cast<char*>(raster) + sizeof(void*) * 3, 4);
         memcpy(&rh, static_cast<char*>(raster) + sizeof(void*) * 3 + 4, 4);
-        VLog("UI21 HUD stok '%s' tertangkap nama-cocok "
-             "(stok=%p raster=%p %dx%d)", e->name.c_str(), stock,
+        VLog("UI21 HUD stock '%s' captured name-match "
+             "(stock=%p raster=%p %dx%d)", e->name.c_str(), stock,
              raster, rw, rh);
     }
     return true;
@@ -4213,8 +4209,8 @@ static void EnsureHudStockCaptured(HudEntry* e)
     if (!e->stockCaptured &&
         (e->name == "fist" || e->name == "sitem16" ||
          e->name == "font1" || e->name == "radardisc"))
-        VLog("UI20 HUD stok '%s' BELUM tertangkap (requested=%s) -- "
-             "swap akan gagal, ini bukti penentunya",
+        VLog("UI20 HUD stock '%s' Not yet captured (requested=%s) -- "
+             "swap will failed, this evidence deciding",
              e->name.c_str(), e->requestedName.c_str());
 }
 static void* HookedTexFind(const char* name)
@@ -4260,7 +4256,7 @@ static void* HookedTexFind(const char* name)
                 if (!loggedCache.count(lh) && loggedCache.size() < 1000)
                 {
                     loggedCache.insert(lh);
-                    VLog("TexFind '%s' -> tekstur Vloader (cache)", name);
+                    VLog("TexFind '%s' -> Vloader texture (cache)", name);
                 }
                 if (isHud) { g_HudServed++;
 
@@ -4271,12 +4267,12 @@ static void* HookedTexFind(const char* name)
                 PinRwTexture(cached->second);
                 return cached->second;
             }
-            VLog("TexFind '%s' -> tekstur Vloader", name);
+            VLog("TexFind '%s' -> Vloader texture", name);
             if (isHud) EnsureHudStockCaptured(FindHudEntry(name));
             void* texture = CreateRwTexture(lowerBuf, it->second, isHud);
             if (texture)
             {
-                if (isHud) { g_HudServed++; VLog("TexFind HUD '%s' -> tekstur Vloader (awal, sebelum sprite game)", name); }
+                if (isHud) { g_HudServed++; VLog("TexFind HUD '%s' -> Vloader texture (early, before sprite game)", name); }
                 g_RwTextureCache[std::string(lower)] = texture;
                 if (isHud)
                 {
@@ -4293,7 +4289,7 @@ static void* HookedTexFind(const char* name)
                 ReleaseCpuTexture(it->second);
                 return texture;
             }
-            VLog("TexFind '%s' gagal buat RwTexture, fallback game", name);
+            VLog("TexFind '%s' failed create RwTexture, fallback game", name);
         }
     }
 
@@ -4333,7 +4329,7 @@ static void* HookedTexFind(const char* name)
         if (name && !loggedChain.count(lh) && loggedChain.size() < 300)
         {
             loggedChain.insert(lh);
-            VLog("TexFind chain '%s' -> callback lama #%d/%zu (UI6, stok SA-MP diselamatkan)",
+            VLog("TexFind chain '%s' -> callback old #%d/%zu (UI6, stock SA-MP preserved)",
                  name, servedBy, chain.size());
         }
     }
@@ -4342,7 +4338,7 @@ static void* HookedTexFind(const char* name)
 
         int fbBy = -1;
         orig = chain.CallLower(name, &fbBy);
-        const char* fbHow = orig ? "rantai lowercase" : nullptr;
+        const char* fbHow = orig ? "chain lowercase" : nullptr;
         if (!orig && g_OrigTexDbGetTexture)
         {
             orig = g_OrigTexDbGetTexture(name);
@@ -4368,7 +4364,7 @@ static void* HookedTexFind(const char* name)
             if (!loggedFb.count(lh) && loggedFb.size() < 300)
             {
                 loggedFb.insert(lh);
-                VLog("TexFind fallback '%s' -> %s (UI7, stok diselamatkan)",
+                VLog("TexFind fallback '%s' -> %s (UI7, stock preserved)",
                      name, fbHow);
             }
         }
@@ -4382,7 +4378,7 @@ static void* HookedTexFind(const char* name)
             !loggedReq.count(lh) && loggedReq.size() < 1000)
         {
             loggedReq.insert(lh);
-            VLog("TexFind req '%s' -> %s", name, orig ? "game" : "NULL (putih)");
+            VLog("TexFind req '%s' -> %s", name, orig ? "game" : "NULL (white)");
         }
     }
     if (name && !orig)
@@ -4394,14 +4390,14 @@ static void* HookedTexFind(const char* name)
         if (!loggedMiss.count(lh) && loggedMiss.size() < 300)
         {
             loggedMiss.insert(lh);
-            VLog("TexFind miss '%s' -> game %p (tidak ada di TXD Vloader)",
+            VLog("TexFind miss '%s' -> game %p (not present in TXD Vloader)",
                  name, orig);
         }
     }
     return orig;
 }
 
-static std::map<std::string, std::string> g_EffectPngFiles;
+static std::map<std::string, std::string> g_EffectPNGFiles;
 static std::map<std::string, std::string> g_EffectTxdFiles;
 static std::vector<std::string> g_EffectFxsFiles;
 static std::vector<std::string> g_EffectFxpFiles;
@@ -4440,7 +4436,7 @@ static void ScanEffectDir(const std::string& dirPath, int depth)
         {
         case vloader_effect::FileKind::kPng: {
             std::string key = vloader_effect::TextureNameFromPath(name);
-            if (!key.empty()) { g_EffectPngFiles[key] = full; g_EffectNames.insert(key); }
+            if (!key.empty()) { g_EffectPNGFiles[key] = full; g_EffectNames.insert(key); }
             break; }
         case vloader_effect::FileKind::kTxd:
             g_EffectTxdFiles[ToLower(name)] = full; break;
@@ -4464,11 +4460,11 @@ static void ScanEffectNames()
     g_EffectFxsFiles.erase(std::unique(g_EffectFxsFiles.begin(),
                                        g_EffectFxsFiles.end()),
                            g_EffectFxsFiles.end());
-    VLog("EFFECT scan: %zu PNG, %zu TXD, %zu FXS, %zu FXP (fxp hanya dicatat, tidak diganti) di vloader/effect/",
-         g_EffectPngFiles.size(), g_EffectTxdFiles.size(),
+    VLog("EFFECT scan: %zu PNG, %zu TXD, %zu FXS, %zu FXP (fxp only recorded, not replaced) in vloader/effect/",
+         g_EffectPNGFiles.size(), g_EffectTxdFiles.size(),
          g_EffectFxsFiles.size(), g_EffectFxpFiles.size());
     for (const auto& f : g_EffectFxsFiles) VLog("EFFECT FXS terdaftar: %s", f.c_str());
-    if (g_EffectPngFiles.empty() && g_EffectTxdFiles.empty())
+    if (g_EffectPNGFiles.empty() && g_EffectTxdFiles.empty())
         g_EffectReady.store(true);
 }
 
@@ -4484,7 +4480,7 @@ static void ApplyEffectFxp()
     {
         std::string base = ToLower(f.substr(f.find_last_of('/') + 1));
         if (base == "effects.fxp") { src = f; break; }
-        VLog("EFFECT FXP diabaikan (nama harus effects.fxp): %s", f.c_str());
+        VLog("EFFECT FXP diabaikan (name must effects.fxp): %s", f.c_str());
     }
     std::string content;
     int systems = 0;
@@ -4494,13 +4490,13 @@ static void ApplyEffectFxp()
     {
         struct stat st{};
         if (StatPath(src, st) && st.st_size > (16ll << 20))
-            VLog("EFFECT FXP ditolak >16MiB: %s", src.c_str());
+            VLog("EFFECT FXP rejected >16MiB: %s", src.c_str());
         else
         {
             content = ReadWholeFile(src, 16u << 20);
             valid = vloader_effect::IsFxpProject(content, &systems);
             if (!valid)
-                VLog("EFFECT FXP ditolak (bukan FX_PROJECT_DATA utuh): %s", src.c_str());
+                VLog("EFFECT FXP rejected (not FX_PROJECT_Data utuh): %s", src.c_str());
         }
     }
     g_EffectFxpValid.store(valid ? 1 : 0);
@@ -4514,7 +4510,7 @@ static void ApplyEffectFxp()
             std::string orig = ReadWholeFile(bak, 16u << 20);
             if (!orig.empty() && WriteWholeFile(dst, orig))
             { remove(bak.c_str()); remove(marker.c_str());
-              VLog("EFFECT FXP stok dipulihkan dari backup"); }
+              VLog("EFFECT FXP stock restored from backup"); }
         }
         else if (IsFile(marker) && IsFile(dst))
         {
@@ -4524,7 +4520,7 @@ static void ApplyEffectFxp()
                 (unsigned long long)vloader_effect::Fnv1a64(cur));
             if (ReadWholeFile(marker, 256).find(want) != std::string::npos)
             { remove(dst.c_str()); remove(marker.c_str());
-              VLog("EFFECT FXP salinan Vloader dihapus, stok kembali"); }
+              VLog("EFFECT FXP Vloader copy removed, stock back"); }
         }
         g_EffectFxpApplied.store(0);
         return;
@@ -4537,7 +4533,7 @@ static void ApplyEffectFxp()
             WriteWholeFile(bak, cur);
         if (!WriteWholeFile(dst, content))
         {
-            VLog("EFFECT FXP GAGAL salin ke %s, stok dipakai", dst.c_str());
+            VLog("EFFECT FXP FAILED copy to %s, stock used", dst.c_str());
             g_EffectFxpApplied.store(0);
             return;
         }
@@ -4547,7 +4543,7 @@ static void ApplyEffectFxp()
         (unsigned long long)vloader_effect::Fnv1a64(content));
     WriteWholeFile(marker, hash);
     g_EffectFxpApplied.store(1);
-    VLog("EFFECT FXP diterapkan: %s -> %s (%zu byte, %d sistem, tanpa hook FX)",
+    VLog("EFFECT FXP applied: %s -> %s (%zu bytes, %d system, without hook FX)",
          src.c_str(), dst.c_str(), content.size(), systems);
     FlushLog();
 }
@@ -4561,16 +4557,16 @@ static void LoadEffectTextures()
     {
         struct stat st{};
         if (StatPath(kv.second, st) && st.st_size > (32ll << 20))
-        { VLog("EFFECT TXD %s >32MiB dilewati", kv.first.c_str()); continue; }
+        { VLog("EFFECT TXD %s >32MiB skipped", kv.first.c_str()); continue; }
         std::string data = ReadWholeFile(kv.second, 64u << 20);
         if (data.size() < 12) continue;
         ParseTxdTextures("effect/" + kv.first, data, nullptr, true, &decoded);
     }
-    for (const auto& kv : g_EffectPngFiles)
+    for (const auto& kv : g_EffectPNGFiles)
     {
         std::string data = ReadWholeFile(kv.second, 64u << 20);
         SkinTexture tex;
-        if (data.empty() || !DecodePng(kv.first, data, tex)) continue;
+        if (data.empty() || !DecodePNG(kv.first, data, tex)) continue;
         CapSkinTexture(tex, "EFFECT PNG '" + kv.first + "'");
         decoded[kv.first] = std::move(tex);
     }
@@ -4580,7 +4576,7 @@ static void LoadEffectTextures()
         for (const auto& kv : g_EffectTextures) g_EffectNames.insert(kv.first);
     }
     g_EffectReady.store(true, std::memory_order_release);
-    VLog("EFFECT decode latar selesai: %zu tekstur dalam %lld ms",
+    VLog("EFFECT decode background done: %zu texture in %lld ms",
          g_EffectTextures.size(),
          (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now() - t0).count());
@@ -4612,7 +4608,7 @@ static void* ServeEffectTexture(const char* name)
             if (!tex) return nullptr;
             g_EffectRwCache[std::string(key)] = tex;
             ReleaseCpuTexture(it->second);
-            VLog("EFFECT tekstur '%s' -> RwTexture Vloader", keyBuf);
+            VLog("EFFECT texture '%s' -> RwTexture Vloader", keyBuf);
         }
     }
     g_EffectServed++;
@@ -4636,7 +4632,7 @@ static void HookedLoadFxSystemBP(void* mgr, char* path, uint32_t file)
 
     if (!mgr || !path || file == 0 || file == 0xFFFFFFFFu)
     {
-        VLog("EFFECT LoadFxSystemBP DITOLAK mgr=%p path=%p file=%u (guard 0.9.31)",
+        VLog("EFFECT LoadFxSystemBP Rejected mgr=%p path=%p file=%u (guard 0.9.31)",
              mgr, (void*)path, file);
         FlushLog();
         return;
@@ -4655,14 +4651,14 @@ static void LoadEffectFxsFiles(void* mgr)
 
     if (!ConfigInt("effect_fxs", 0))
     {
-        VLog("EFFECT FXS dilewati: effect_fxs=0 (bawaan aman 0.9.31), %zu file tidak dimuat",
+        VLog("EFFECT FXS skipped: effect_fxs=0 (default safe 0.9.31), %zu file not loaded",
              g_EffectFxsFiles.size());
         FlushLog();
         return;
     }
     if (!mgr || !g_OrigLoadFxSystemBP || !g_FxOpenFile || !g_FxCloseFile)
     {
-        VLog("EFFECT FXS tidak dimuat: mgr/simbol tidak lengkap mgr=%p", mgr);
+        VLog("EFFECT FXS not loaded: mgr/symbol not complete mgr=%p", mgr);
         g_EffectFxsFailed += (int)g_EffectFxsFiles.size();
         FlushLog();
         return;
@@ -4674,7 +4670,7 @@ static void LoadEffectFxsFiles(void* mgr)
         std::string first = nl == std::string::npos ? content : content.substr(0, nl);
         if (!vloader_effect::IsFxsHeader(first))
         {
-            VLog("EFFECT FXS ditolak (baris pertama bukan FX_SYSTEM_DATA:): %s", path.c_str());
+            VLog("EFFECT FXS rejected (lines first not FX_SYSTEM_Data:): %s", path.c_str());
             g_EffectFxsFailed++;
             continue;
         }
@@ -4685,7 +4681,7 @@ static void LoadEffectFxsFiles(void* mgr)
                 missing += (missing.empty() ? "" : ",") + tex;
         if (!missing.empty())
         {
-            VLog("EFFECT FXS ditolak, tekstur rujukan tidak ada di vloader/effect/: %s (kurang: %s)",
+            VLog("EFFECT FXS rejected, texture referenced not present in vloader/effect/: %s (missing: %s)",
                  path.c_str(), missing.c_str());
             g_EffectFxsFailed++;
             continue;
@@ -4700,16 +4696,16 @@ static void LoadEffectFxsFiles(void* mgr)
             MkdirRecursive(dstDir);
             std::string dst = Join(dstDir, base);
             if (WriteWholeFile(dst, content)) openPath = rel;
-            else VLog("EFFECT FXS gagal salin ke %s, coba path asli", dst.c_str());
+            else VLog("EFFECT FXS failed copy to %s, try path original", dst.c_str());
         }
         uint32_t file = g_FxOpenFile(openPath.c_str(), "rb");
         if (!file || file == 0xFFFFFFFFu)
         {
-            VLog("EFFECT FXS OpenFile game gagal: %s (file=%u)", openPath.c_str(), file);
+            VLog("EFFECT FXS OpenFile game failed: %s (file=%u)", openPath.c_str(), file);
             g_EffectFxsFailed++;
             continue;
         }
-        VLog("EFFECT FXS dimuat: %s via %s file=%u", path.c_str(), openPath.c_str(), file);
+        VLog("EFFECT FXS loaded: %s via %s file=%u", path.c_str(), openPath.c_str(), file);
         FlushLog();
         g_OrigLoadFxSystemBP(mgr, const_cast<char*>(openPath.c_str()), file);
         g_FxCloseFile(file);
@@ -4733,13 +4729,13 @@ static int HookedLoadFxProject(void* mgr, char* path)
                std::chrono::duration_cast<std::chrono::milliseconds>(
                    std::chrono::steady_clock::now() - t0).count() < waitMs)
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        VLog("EFFECT tunggu decode: ready=%d sesudah %lld ms",
+        VLog("EFFECT tunggu decode: ready=%d after %lld ms",
              g_EffectReady.load() ? 1 : 0,
              (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
                  std::chrono::steady_clock::now() - t0).count());
     }
     int rc = g_OrigLoadFxProject ? g_OrigLoadFxProject(mgr, path) : 0;
-    VLog("EFFECT LoadFxProject asli rc=%d", rc);
+    VLog("EFFECT LoadFxProject original rc=%d", rc);
     if (rc != 0) LoadEffectFxsFiles(mgr);
     FlushLog();
     return rc;
@@ -4800,7 +4796,7 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
                 g_RwTextureCache[e->name] = tex;
                 ReleaseCpuTexture(const_cast<SkinTexture&>(*e->tex));
                 if (!e->logged.exchange(true))
-                    VLog("RwTextureRead HUD '%s' -> tekstur Vloader (sebelum texdb)", name);
+                    VLog("RwTextureRead HUD '%s' -> Vloader texture (before texdb)", name);
             }
         }
     }
@@ -4836,7 +4832,7 @@ static void* HookedTexDbGetTexture(const char* name)
             {
                 g_HudServed++; g_MapServed++; g_MapGetTexServed++;
                 if (!e->logged.exchange(true))
-                    VLog("GetTexture MAP '%s' -> tekstur Vloader (sebelum texdb, jalur CRadar)", name);
+                    VLog("GetTexture Map '%s' -> Vloader texture (before texdb, path CRadar)", name);
                 PinRwTexture(tex);
                 return tex;
             }
@@ -4898,7 +4894,7 @@ static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
     PinRwTexture(ours);
     g_HudServed++; g_MapServed++; g_MapTileServed++;
     if (!e->logged.exchange(true))
-        VLog("MAP tile '%s' -> gRadarTextures[%d] tekstur Vloader (tulis langsung)",
+        VLog("Map tile '%s' -> gRadarTextures[%d] Vloader texture (direct write)",
              e->name.c_str(), idx);
     return true;
 }
@@ -4938,11 +4934,11 @@ static int HookedRwTexSetFind(RwTextureFindFn fn)
             size_t n;
             { std::lock_guard<std::mutex> lk(g_TexFindChainMutex);
               n = g_TexFindChain.size(); }
-            VLog("RwTextureSetFindCallBack pihak lain (%p) -> rantai Vloader #%zu (UI6)",
+            VLog("RwTextureSetFindCallBack pihak other (%p) -> chain Vloader #%zu (UI6)",
                  reinterpret_cast<void*>(fn), n);
         }
         g_TexCallbackInstalled = true;
-        if (g_HudCallbackAt == "belum") g_HudCallbackAt = "SetFindCallBack-guard";
+        if (g_HudCallbackAt == "not yet") g_HudCallbackAt = "SetFindCallBack-guard";
         return g_OrigRwTexSetFind ? g_OrigRwTexSetFind(&HookedTexFind) : 1;
     }
     return g_OrigRwTexSetFind ? g_OrigRwTexSetFind(fn) : 1;
@@ -4960,7 +4956,7 @@ static void InstallTextureCallback(const char* where = "delayed",
 
         if (!StreamingInitialised())
         {
-            VLog("Callback tekstur ditunda: streaming/RW belum init");
+            VLog("Callback texture deferred: streaming/RW not yet init");
             return;
         }
     }
@@ -4979,7 +4975,7 @@ static void InstallTextureCallback(const char* where = "delayed",
         g_RwTextureAddRef = ResolveSym<RwTextureAddRefFn>(handle, "_Z15RwTextureAddRefP9RwTexture");
         VLog("RwTextureAddRef -> %p", reinterpret_cast<void*>(g_RwTextureAddRef));
     }
-    if (!g_RwTexGetFind || !g_RwTexSetFind) { VLog("Simbol RwTexture find callback tidak ketemu"); return; }
+    if (!g_RwTexGetFind || !g_RwTexSetFind) { VLog("Symbol RwTexture find callback not found"); return; }
     VLog("Memanggil RwTextureGetFindCallBack...");
     RwTextureFindFn current = g_RwTexGetFind();
     VLog("RwTextureGetFindCallBack -> %p", reinterpret_cast<void*>(current));
@@ -4989,7 +4985,7 @@ static void InstallTextureCallback(const char* where = "delayed",
     (g_OrigRwTexSetFind ? g_OrigRwTexSetFind : g_RwTexSetFind)(&HookedTexFind);
     g_TexCallbackInstalled = true;
     g_HudCallbackAt = where;
-    VLog("RwTexture find callback dipasang di %s (asli=%p, hud=%zu nama)",
+    VLog("RwTexture find callback installed in %s (original=%p, hud=%zu name)",
          where, reinterpret_cast<void*>(current), g_HudSkinTextures.size());
 }
 
@@ -5028,12 +5024,11 @@ static void InstallHudEarlyHooks()
         VLog("HUD early hook %s addr=0x%llX", e.label,
              static_cast<unsigned long long>(addr));
         if (!addr) continue;
-        void* orig = nullptr;
-        bool hooked = aml->Hook(reinterpret_cast<void*>(addr), e.hook, &orig);
-        *e.orig = reinterpret_cast<VoidFn>(orig);
-        if (hooked && orig) ok++;
-        VLog("HUD early hook %s terpasang=%d orig=%p", e.label,
-             hooked ? 1 : 0, orig);
+        bool hooked = aml->Hook(reinterpret_cast<void*>(addr), e.hook,
+                                reinterpret_cast<void**>(e.orig));
+        if (hooked && *e.orig) ok++;
+        VLog("HUD early hook %s installed=%d orig=%p", e.label,
+             hooked ? 1 : 0, reinterpret_cast<void*>(*e.orig));
     }
     g_HudEarlyHookInstalled = ok > 0;
 
@@ -5052,37 +5047,31 @@ static void InstallHudEarlyHooks()
         VLog("HUD RwTextureRead addr=0x%llX", static_cast<unsigned long long>(readAddr));
         if (readAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(readAddr),
-                                    (void*)&HookedRwTextureRead, &orig);
-            g_OrigRwTextureRead = reinterpret_cast<RwTextureReadFn>(orig);
-            g_HudReadHookInstalled = hooked && orig;
-            VLog("HUD RwTextureRead hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedRwTextureRead, reinterpret_cast<void**>(&g_OrigRwTextureRead));
+            g_HudReadHookInstalled = hooked && g_OrigRwTextureRead;
+            VLog("HUD RwTextureRead hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigRwTextureRead));
         }
         uintptr_t setAddr = aml->GetSym(handle, "_Z24RwTextureSetFindCallBackPFP9RwTexturePKcE");
         VLog("HUD RwTextureSetFindCallBack addr=0x%llX", static_cast<unsigned long long>(setAddr));
         if (setAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(setAddr),
-                                    (void*)&HookedRwTexSetFind, &orig);
-            g_OrigRwTexSetFind = reinterpret_cast<RwTextureSetFindFn>(orig);
-            VLog("HUD SetFindCallBack guard terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedRwTexSetFind, reinterpret_cast<void**>(&g_OrigRwTexSetFind));
+            VLog("HUD SetFindCallBack guard installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigRwTexSetFind));
         }
     }
 
     if (!g_MapGetTexHookInstalled)
     {
         uintptr_t gtAddr = aml->GetSym(handle, "_ZN22TextureDatabaseRuntime10GetTextureEPKc");
-        VLog("MAP GetTexture addr=0x%llX", static_cast<unsigned long long>(gtAddr));
+        VLog("Map GetTexture addr=0x%llX", static_cast<unsigned long long>(gtAddr));
         if (gtAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(gtAddr),
-                                    (void*)&HookedTexDbGetTexture, &orig);
-            g_OrigTexDbGetTexture = reinterpret_cast<TexDbGetTextureFn>(orig);
-            g_MapGetTexHookInstalled = hooked && orig;
-            VLog("MAP GetTexture hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedTexDbGetTexture, reinterpret_cast<void**>(&g_OrigTexDbGetTexture));
+            g_MapGetTexHookInstalled = hooked && g_OrigTexDbGetTexture;
+            VLog("Map GetTexture hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigTexDbGetTexture));
         }
     }
     if (!g_MapReqHookInstalled)
@@ -5091,17 +5080,15 @@ static void InstallHudEarlyHooks()
 
         g_OrigRemoveMapSection = reinterpret_cast<RadarSectionFn>(rmAddr);
         uintptr_t rqAddr = aml->GetSym(handle, "_ZN6CRadar17RequestMapSectionEii");
-        VLog("MAP RequestMapSection addr=0x%llX Remove addr=0x%llX",
+        VLog("Map RequestMapSection addr=0x%llX Remove addr=0x%llX",
              static_cast<unsigned long long>(rqAddr),
              static_cast<unsigned long long>(rmAddr));
         if (rqAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(rqAddr),
-                                    (void*)&HookedRequestMapSection, &orig);
-            g_OrigRequestMapSection = reinterpret_cast<RadarSectionFn>(orig);
-            g_MapReqHookInstalled = hooked && orig;
-            VLog("MAP RequestMapSection hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedRequestMapSection, reinterpret_cast<void**>(&g_OrigRequestMapSection));
+            g_MapReqHookInstalled = hooked && g_OrigRequestMapSection;
+            VLog("Map RequestMapSection hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigRequestMapSection));
         }
     }
 
@@ -5109,20 +5096,18 @@ static void InstallHudEarlyHooks()
     {
         uintptr_t arrAddr = aml->GetSym(handle, "gRadarTextures");
         g_RadarTextures = reinterpret_cast<void**>(arrAddr);
-        VLog("MAP gRadarTextures addr=0x%llX", static_cast<unsigned long long>(arrAddr));
+        VLog("Map gRadarTextures addr=0x%llX", static_cast<unsigned long long>(arrAddr));
     }
     if (!g_MapStreamHookInstalled)
     {
         uintptr_t stAddr = aml->GetSym(handle, "_ZN6CRadar19StreamRadarSectionsEii");
-        VLog("MAP StreamRadarSections addr=0x%llX", static_cast<unsigned long long>(stAddr));
+        VLog("Map StreamRadarSections addr=0x%llX", static_cast<unsigned long long>(stAddr));
         if (stAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(stAddr),
-                                    (void*)&HookedStreamRadarSections, &orig);
-            g_OrigStreamRadarSections = reinterpret_cast<RadarSectionFn>(orig);
-            g_MapStreamHookInstalled = hooked && orig;
-            VLog("MAP StreamRadarSections hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedStreamRadarSections, reinterpret_cast<void**>(&g_OrigStreamRadarSections));
+            g_MapStreamHookInstalled = hooked && g_OrigStreamRadarSections;
+            VLog("Map StreamRadarSections hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigStreamRadarSections));
         }
     }
 
@@ -5132,49 +5117,45 @@ static void InstallHudEarlyHooks()
         g_FxOpenFile = ResolveSym<FxOpenFileFn>(handle, "_Z8OpenFilePKcS0_");
         g_FxCloseFile = ResolveSym<FxCloseFileFn>(handle, "_Z9CloseFilej");
         g_FxReadLine = ResolveSym<FxReadLineFn>(handle, "_Z8ReadLinejPci");
-        VLog("EFFECT simbol OpenFile=%p CloseFile=%p ReadLine=%p",
+        VLog("EFFECT symbol OpenFile=%p CloseFile=%p ReadLine=%p",
              (void*)g_FxOpenFile, (void*)g_FxCloseFile, (void*)g_FxReadLine);
         uintptr_t projAddr = aml->GetSym(handle, "_ZN11FxManager_c13LoadFxProjectEPc");
         VLog("EFFECT LoadFxProject addr=0x%llX", (unsigned long long)projAddr);
         if (projAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(projAddr),
-                                    (void*)&HookedLoadFxProject, &orig);
-            g_OrigLoadFxProject = reinterpret_cast<FxLoadProjectFn>(orig);
-            g_EffectHookInstalled = hooked && orig;
-            VLog("EFFECT LoadFxProject hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedLoadFxProject, reinterpret_cast<void**>(&g_OrigLoadFxProject));
+            g_EffectHookInstalled = hooked && g_OrigLoadFxProject;
+            VLog("EFFECT LoadFxProject hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigLoadFxProject));
         }
         uintptr_t sysAddr = ConfigInt("effect_fxs", 0)
             ? aml->GetSym(handle, "_ZN11FxManager_c14LoadFxSystemBPEPcj") : 0;
         if (!ConfigInt("effect_fxs", 0))
-            VLog("EFFECT LoadFxSystemBP hook TIDAK dipasang (effect_fxs=0, 0.9.31)");
+            VLog("EFFECT LoadFxSystemBP hook Not installed (effect_fxs=0, 0.9.31)");
         VLog("EFFECT LoadFxSystemBP addr=0x%llX", (unsigned long long)sysAddr);
         if (sysAddr)
         {
-            void* orig = nullptr;
             bool hooked = aml->Hook(reinterpret_cast<void*>(sysAddr),
-                                    (void*)&HookedLoadFxSystemBP, &orig);
-            g_OrigLoadFxSystemBP = reinterpret_cast<FxLoadSystemFn>(orig);
-            g_EffectSystemHookInstalled = hooked && orig;
-            VLog("EFFECT LoadFxSystemBP hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
+                                    (void*)&HookedLoadFxSystemBP, reinterpret_cast<void**>(&g_OrigLoadFxSystemBP));
+            g_EffectSystemHookInstalled = hooked && g_OrigLoadFxSystemBP;
+            VLog("EFFECT LoadFxSystemBP hook installed=%d orig=%p", hooked ? 1 : 0, reinterpret_cast<void*>(g_OrigLoadFxSystemBP));
         }
         if (ConfigInt("effect_fxs", 0) && !g_OrigLoadFxSystemBP)
             g_OrigLoadFxSystemBP = ResolveSym<FxLoadSystemFn>(
                 handle, "_ZN11FxManager_c14LoadFxSystemBPEPcj");
     }
     else if (ConfigInt("allow_effect", 1))
-        VLog("EFFECT hook FX tidak dipasang: FXP via salinan file, .fxs tidak dimuat (config effect_hook/effect_fxs diabaikan)");
+        VLog("EFFECT hook FX not installed: FXP via copy file, .fxs not loaded (config effect_hook/effect_fxs diabaikan)");
 }
 
 static bool EnsureImageSlot()
 {
     if (g_ImageIndex >= 0) return true;
     static const char* kImgRelName = "Vloader\\vloader.img";
-    LogImageList("sebelum AddImageToList");
+    LogImageList("before AddImageToList");
     int idx = g_AddImageToList(kImgRelName, true);
     VLog("AddImageToList(%s) -> index %d", kImgRelName, idx);
-    LogImageList("sesudah AddImageToList");
+    LogImageList("after AddImageToList");
 
     StreamingFileLayout* files = g_GtasaBase
         ? *reinterpret_cast<StreamingFileLayout**>(g_GtasaBase + kAddrFiles)
@@ -5185,10 +5166,10 @@ static bool EnsureImageSlot()
         if (ToLower(slotName).find("vloader") != std::string::npos)
         {
             g_ImageIndex = idx;
-            VLog("Slot arsip %d milik Vloader, lsn=%d", idx, files[idx].m_lsn);
+            VLog("Slot archive %d milik Vloader, lsn=%d", idx, files[idx].m_lsn);
             return true;
         }
-        VLog("Slot %d nama=%.40s bukan milik kita", idx, files[idx].m_name);
+        VLog("Slot %d name=%.40s not milik kita", idx, files[idx].m_name);
     }
 
     if (files)
@@ -5201,11 +5182,11 @@ static bool EnsureImageSlot()
                 char savedName[40]; memcpy(savedName, files[i].m_name, 40);
                 int savedLsn = files[i].m_lsn;
                 bool savedReg = files[i].m_bRegister;
-                VLog("Kosongkan slot PLAYER.IMG index=%d, coba AddImageToList lagi", i);
+                VLog("Kosongkan slot PLAYER.IMG index=%d, try AddImageToList again", i);
                 memset(files[i].m_name, 0, sizeof(files[i].m_name));
                 int idx2 = g_AddImageToList(kImgRelName, true);
-                VLog("AddImageToList kedua -> index %d", idx2);
-                LogImageList("sesudah AddImageToList kedua");
+                VLog("AddImageToList second -> index %d", idx2);
+                LogImageList("after AddImageToList second");
                 if (idx2 >= 0)
                 {
                     std::string slotName(files[idx2].m_name, 40);
@@ -5220,12 +5201,12 @@ static bool EnsureImageSlot()
                 memcpy(files[i].m_name, savedName, 40);
                 files[i].m_lsn = savedLsn;
                 files[i].m_bRegister = savedReg;
-                VLog("AddImageToList kedua gagal, slot PLAYER dipulihkan");
+                VLog("AddImageToList second failed, slot PLAYER restored");
                 break;
             }
         }
     }
-    VLog("Tidak ada slot arsip yang bisa dipakai");
+    VLog("Not present slot archive that can used");
     return false;
 }
 
@@ -5235,20 +5216,20 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
 
     if (g_ExpectedPosn.empty())
     {
-        VLog("ApplyRedirect (%s): tidak ada skin di IMG, lewati", fromWhere);
+        VLog("ApplyRedirect (%s): not present skin in IMG, skip", fromWhere);
         return;
     }
     if (!ResolveGameSymbols())
     {
-        VLog("ApplyRedirect (%s): simbol CStreaming tidak ketemu", fromWhere);
+        VLog("ApplyRedirect (%s): symbol CStreaming not found", fromWhere);
         for (auto& kv : g_SkinState)
-            if (kv.second == "menunggu_streaming") kv.second = "simbol_tidak_ketemu";
+            if (kv.second == "waiting_streaming") kv.second = "symbol_not_found";
         return;
     }
     if (!EnsureImageSlot())
     {
         for (auto& kv : g_SkinState)
-            if (kv.second == "menunggu_streaming") kv.second = "img_gagal_daftar";
+            if (kv.second == "waiting_streaming") kv.second = "img_failed_daftar";
         return;
     }
 
@@ -5279,9 +5260,9 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         {
 
             unknownFiles.insert(fileName);
-            VLog("Redirect manual %s: model tidak dikenal game (id=%d); "
-                 "loader hanya replace model bernama sama yang sudah "
-                 "ada di game, add-on ID/IDE baru belum didukung",
+            VLog("Redirect manual %s: model not known game (id=%d); "
+                 "loader only replace model named same that already "
+                 "present in game, add-on ID/IDE new not yet supported",
                  fileName.c_str(), id);
             continue;
         }
@@ -5291,8 +5272,8 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
 
             deferredFiles.insert(fileName);
             if (loggedDeferred.insert(fileName).second)
-                VLog("Redirect manual %s id=%d: status=%u sudah loaded, "
-                     "DITUNDA sampai unload alami (tanpa RemoveModel)",
+                VLog("Redirect manual %s id=%d: status=%u already loaded, "
+                     "Deferred until natural unload (without RemoveModel)",
                      fileName.c_str(), id, si->m_status);
             continue;
         }
@@ -5308,12 +5289,12 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (EntryRedirected(fileName, nullptr, nullptr)) { okCount++; newlyApplied++; }
     }
     if (!retry || newlyApplied > 0 || okCount == total)
-        VLog("Redirect manual selesai (%s): %d/%d entri ok, %zu ditunda",
+        VLog("Redirect manual done (%s): %d/%d entries ok, %zu deferred",
              fromWhere, okCount, total, deferredFiles.size());
     if (retry && newlyApplied == 0 && okCount != total)
         return;
     DiagRefreshVloaderIds();
-    VLog("DIAG: sesudah redirect, %zu id Vloader dipantau", g_DiagVloaderIds.size());
+    VLog("DIAG: after redirect, %zu id Vloader dipantau", g_DiagVloaderIds.size());
     {
         int globalOk = 0, globalWant = 0;
         for (const auto& kv : g_ExpectedPosn)
@@ -5339,29 +5320,29 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (!g_LiveModel.load() || ItemDisabled("model:" + name) ||
             !SkinEnabled(name))
         {
-            g_SkinState[name] = "dinonaktifkan_live";
-            VLog("Hasil %s: kategori_dinonaktifkan", name.c_str());
+            g_SkinState[name] = "disabled_live";
+            VLog("Result %s: category_disabled", name.c_str());
             continue;
         }
-        LogModelInfo("sesudah redirect manual", name);
+        LogModelInfo("after redirect manual", name);
         bool dffOk = EntryRedirected(name + ".dff", nullptr, nullptr);
         if (!dffOk && unknownFiles.count(name + ".dff"))
         {
-            g_SkinState[name] = "model_tidak_dikenal_game";
-            VLog("Hasil %s: model_tidak_dikenal_game", name.c_str());
+            g_SkinState[name] = "model_not_known_game";
+            VLog("Result %s: model_not_known_game", name.c_str());
             continue;
         }
         if (!dffOk && deferredFiles.count(name + ".dff"))
         {
-            g_SkinState[name] = "menunggu_unload";
-            VLog("Hasil %s: menunggu_unload", name.c_str());
+            g_SkinState[name] = "waiting_unload";
+            VLog("Result %s: waiting_unload", name.c_str());
             continue;
         }
 
         bool hasTxd = kv.second.txd;
         g_SkinState[name] = dffOk ? (hasTxd ? "dff+txd_ok" : "dff_ok")
-                                  : "redirect_gagal";
-        VLog("Hasil %s: %s", name.c_str(), g_SkinState[name].c_str());
+                                  : "redirect_failed";
+        VLog("Result %s: %s", name.c_str(), g_SkinState[name].c_str());
     }
 }
 
@@ -5372,21 +5353,21 @@ static void RequestRedirect(const char* fromWhere)
 
         g_RedirectSource.store(3);
         bool wasFb = g_RedirectPending.exchange(true);
-        VLog("ApplyRedirect (%s): hook CGame::Process tidak terpasang, "
-             "fallback delayed-thread dijadwalkan%s", fromWhere,
-             wasFb ? " (sudah pending)" : "");
+        VLog("ApplyRedirect (%s): hook CGame::Process not installed, "
+             "fallback delayed-thread scheduled%s", fromWhere,
+             wasFb ? " (already pending)" : "");
         return;
     }
     g_RedirectSource.store(std::string(fromWhere).find("LoadCd") != std::string::npos ? 2 : 1);
     bool was = g_RedirectPending.exchange(true);
-    VLog("ApplyRedirect (%s): dijadwalkan ke thread game%s", fromWhere,
-         was ? " (sudah pending)" : "");
+    VLog("ApplyRedirect (%s): scheduled to game thread%s", fromWhere,
+         was ? " (already pending)" : "");
 }
 
 static void HookedLoadCdDirectory()
 {
     g_LoadCdCalls++;
-    VLog("CStreaming::LoadCdDirectory() terpanggil ke-%d", g_LoadCdCalls);
+    VLog("CStreaming::LoadCdDirectory() terpanggil to-%d", g_LoadCdCalls);
     if (g_OrigLoadCdDirectory) g_OrigLoadCdDirectory();
     RequestRedirect("hook LoadCdDirectory");
 }
@@ -5422,7 +5403,7 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
             (g_OrigRequestModel ? g_OrigRequestModel : g_RequestModel)(modelId, 0x04);
             g_LoadAllRequestedModels(false);
             si = InfoForModel(modelId);
-            VLog("CreateCarForScript preload %s selesai, status=%d",
+            VLog("CreateCarForScript preload %s done, status=%d",
                  vehicleName.c_str(), si ? si->m_status : -1);
         }
     }
@@ -5432,7 +5413,7 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
     {
         std::lock_guard<std::mutex> lk(g_TrackedCarsMutex);
         g_TrackedCars[car] = modelId;
-        VLog("CreateCarForScript %s selesai car=%p", vehicleName.c_str(), car);
+        VLog("CreateCarForScript %s done car=%p", vehicleName.c_str(), car);
     }
     return car;
 }
@@ -5460,7 +5441,7 @@ static bool DiagSpamAllow(const std::string& sig)
     static int suppressed = 0;
     if (sig == lastSig) { suppressed++; return false; }
     if (suppressed > 0)
-        VLog("DIAG (spam diredam: %d baris identik dilewati)",
+        VLog("DIAG (spam diredam: %d lines identical skipped)",
              suppressed);
     suppressed = 0;
     lastSig = sig;
@@ -5494,7 +5475,7 @@ static void HookedRequestModel(int index, int flags)
         bool changed = toysLastStatus[index] != statusAfter;
         toysLastStatus[index] = statusAfter;
         if (count == 1 || changed || count % 100 == 0)
-            VLog("DIAG RequestModel toys id=%d %s flags=0x%X status %d->%d image=%u cdPosn=%u cdSize=%u (request ke-%d)",
+            VLog("DIAG RequestModel toys id=%d %s flags=0x%X status %d->%d image=%u cdPosn=%u cdSize=%u (request to-%d)",
                  index, it->second.c_str(), flags, statusBefore, statusAfter,
                  siAfter ? siAfter->m_image : 0,
                  siAfter ? siAfter->m_cdPosn : 0,
@@ -5519,7 +5500,7 @@ static void HookedRequestModel(int index, int flags)
                            g_DiagModelInfoPtrs[index]);
     if (spamOk && catIt != g_DiagVloaderCats.end() &&
         catIt->second == "environment")
-        VLog("DIAG RequestModel sesudah id=%d %s [%s] status=%d",
+        VLog("DIAG RequestModel after id=%d %s [%s] status=%d",
              index, it->second.c_str(), catIt->second.c_str(), statusAfter);
 }
 
@@ -5548,7 +5529,7 @@ static void HookedLoadAllRequestedModels(bool bOnlyPriorityRequests)
             after += " " + g_DiagVloaderIds[kv.first] + "=" +
                      std::to_string(si ? si->m_status : -1);
         }
-        VLog("DIAG LoadAll keluar, status env/toys:%s", after.c_str());
+        VLog("DIAG LoadAll exit, status env/toys:%s", after.c_str());
     }
 }
 
@@ -5615,7 +5596,7 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
     auto ranges = ReadableRanges();
     if (!RangeReadable(ranges, geom, 256))
     {
-        VLog("ToysMat %s: geometry %p tidak readable 256B, lewati (UI4)",
+        VLog("ToysMat %s: geometry %p not readable 256B, skip (UI4)",
              model.c_str(), geom);
         return;
     }
@@ -5649,7 +5630,7 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
     }
     if (cands.empty())
     {
-        VLog("ToysMat %s geom=%p: tidak ada kandidat matList valid 0..256 (UI4)",
+        VLog("ToysMat %s geom=%p: not present candidate matList valid 0..256 (UI4)",
              model.c_str(), geom);
         return;
     }
@@ -5657,7 +5638,7 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
               [](const Cand& a, const Cand& b) { return a.score > b.score; });
     if (cands.size() > 1 && cands[0].score == cands[1].score)
     {
-        VLog("ToysMat %s: kandidat ambigu off=%zu/%zu score=%d, tidak patch (UI4)",
+        VLog("ToysMat %s: candidate ambiguous off=%zu/%zu score=%d, not patch (UI4)",
              model.c_str(), cands[0].off, cands[1].off, cands[0].score);
         return;
     }
@@ -5673,13 +5654,13 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
             std::string n1 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 20 : 40, ranges);
             std::string n2 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 16 : 32, ranges);
             std::string nm = want.count(n1) ? n1 : n2;
-            VLog("ToysMat %s mat%d tex=%p nama='%s'/'%s' (UI4)",
+            VLog("ToysMat %s mat%d tex=%p name='%s'/'%s' (UI4)",
                  model.c_str(), i, tex, n1.c_str(), n2.c_str());
             if (want.count(nm))
             {
                 if (void* ours = ServeToysEnvTexture(nm.c_str(), false))
                 {
-                    VLog("ToysMat %s mat%d ours=%p sama=%d (UI4)",
+                    VLog("ToysMat %s mat%d ours=%p same=%d (UI4)",
                          model.c_str(), i, ours, ours == tex ? 1 : 0);
                     if (ours != tex) { memcpy(mat, &ours, sizeof(ours)); patched++; }
                 }
@@ -5728,10 +5709,10 @@ static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
     if (diagLog)
     {
         StreamingInfoLayout* si = InfoForModel(modelId);
-        VLog("DIAG Convert keluar id=%d hasil=%d status=%d",
+        VLog("DIAG Convert exit id=%d result=%d status=%d",
              modelId, r, si ? si->m_status : -1);
         if (diagHooks >= 2)
-            LogModelInfoFields("ConvertKeluar", g_DiagVloaderIds[modelId],
+            LogModelInfoFields("ConvertExit", g_DiagVloaderIds[modelId],
                                modelId, g_DiagModelInfoPtrs[modelId]);
     }
     if (env) { g_DiagEnvConvertId = -1; FlushLog(); }
@@ -5749,7 +5730,7 @@ static int HookedLoadAtomicFile(void* stream, unsigned int modelId)
     int r = g_OrigLoadAtomicFile
         ? g_OrigLoadAtomicFile(stream, modelId) : 0;
     if (env)
-        VLog("DIAG LoadAtomicFile keluar id=%u hasil=%d", modelId, r);
+        VLog("DIAG LoadAtomicFile exit id=%u result=%d", modelId, r);
     return r;
 }
 
@@ -5765,7 +5746,7 @@ static void* HookedRpGeometryStreamRead(void* stream)
         auto it = g_DiagVloaderIds.find(envId);
         if (it != g_DiagVloaderIds.end())
             PatchToysEnvMaterials(r, it->second);
-        VLog("DIAG RpGeometryStreamRead keluar (convert id=%d) geom=%p",
+        VLog("DIAG RpGeometryStreamRead exit (convert id=%d) geom=%p",
              envId, r);
     }
     return r;
@@ -5778,7 +5759,7 @@ static void InstallDiagHooks()
     int diagHooksEarly = ConfigInt("diag_hooks", 1);
 
     if (diagHooksEarly <= 0)
-        VLog("DIAG: hook diagnostik MATI, Convert+Geometry tetap (UI3)");
+        VLog("DIAG: hook diagnostik Off, Convert+Geometry fixed (UI3)");
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (!handle) { VLog("DIAG: handle libGTASA null"); return; }
     DiagRefreshVloaderIds();
@@ -5791,12 +5772,10 @@ static void InstallDiagHooks()
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedRequestModel),
-                            &orig);
-        g_OrigRequestModel = reinterpret_cast<RequestModelFn>(orig);
-        VLog("DIAG: hook RequestModel terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigRequestModel));
+        VLog("DIAG: hook RequestModel installed=%d orig=%p",
              ok && g_OrigRequestModel != nullptr,
              reinterpret_cast<void*>(g_OrigRequestModel));
     }
@@ -5807,12 +5786,10 @@ static void InstallDiagHooks()
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedRemoveModel),
-                            &orig);
-        g_OrigRemoveModel = reinterpret_cast<RemoveModelFn>(orig);
-        VLog("DIAG: hook RemoveModel terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigRemoveModel));
+        VLog("DIAG: hook RemoveModel installed=%d orig=%p",
              ok && g_OrigRemoveModel != nullptr,
              reinterpret_cast<void*>(g_OrigRemoveModel));
     }
@@ -5821,34 +5798,28 @@ static void InstallDiagHooks()
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedLoadAllRequestedModels),
-                            &orig);
-        g_OrigLoadAllRequestedModels =
-            reinterpret_cast<LoadAllRequestedModelsFn>(orig);
-        VLog("DIAG: hook LoadAllRequestedModels terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigLoadAllRequestedModels));
+        VLog("DIAG: hook LoadAllRequestedModels installed=%d orig=%p",
              ok && g_OrigLoadAllRequestedModels != nullptr,
              reinterpret_cast<void*>(g_OrigLoadAllRequestedModels));
     }
     }
 
     int diagHooks = diagHooksEarly;
-    VLog("DIAG: bracket hooks AKTIF diag_hooks=%d (%s)", diagHooks,
+    VLog("DIAG: bracket hooks Active diag_hooks=%d (%s)", diagHooks,
          diagHooks >= 2 ? "Convert+LoadAtomicFile+RpGeometryStreamRead"
-                        : "Request ringkasan + Convert toys saja");
+                        : "Request ringkasan + Convert toys only");
     addr = aml->GetSym(handle, "_ZN10CStreaming21ConvertBufferToObjectEPcii");
     VLog("DIAG: hook ConvertBufferToObject addr=0x%llX",
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedConvertBufferToObject),
-                            &orig);
-        g_OrigConvertBufferToObject =
-            reinterpret_cast<ConvertBufferToObjectFn>(orig);
-        VLog("DIAG: hook ConvertBufferToObject terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigConvertBufferToObject));
+        VLog("DIAG: hook ConvertBufferToObject installed=%d orig=%p",
              ok && g_OrigConvertBufferToObject != nullptr,
              reinterpret_cast<void*>(g_OrigConvertBufferToObject));
     }
@@ -5859,12 +5830,10 @@ static void InstallDiagHooks()
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedLoadAtomicFile),
-                            &orig);
-        g_OrigLoadAtomicFile = reinterpret_cast<LoadAtomicFileFn>(orig);
-        VLog("DIAG: hook LoadAtomicFile terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigLoadAtomicFile));
+        VLog("DIAG: hook LoadAtomicFile installed=%d orig=%p",
              ok && g_OrigLoadAtomicFile != nullptr,
              reinterpret_cast<void*>(g_OrigLoadAtomicFile));
     }
@@ -5874,13 +5843,10 @@ static void InstallDiagHooks()
          static_cast<unsigned long long>(addr));
     if (addr)
     {
-        void* orig = nullptr;
         bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                             reinterpret_cast<void*>(&HookedRpGeometryStreamRead),
-                            &orig);
-        g_OrigRpGeometryStreamRead =
-            reinterpret_cast<RpGeometryStreamReadFn>(orig);
-        VLog("DIAG: hook RpGeometryStreamRead terpasang=%d orig=%p",
+                            reinterpret_cast<void**>(&g_OrigRpGeometryStreamRead));
+        VLog("DIAG: hook RpGeometryStreamRead installed=%d orig=%p",
              ok && g_OrigRpGeometryStreamRead != nullptr,
              reinterpret_cast<void*>(g_OrigRpGeometryStreamRead));
     }
@@ -5895,18 +5861,16 @@ static void InstallCarHook()
 {
     if (g_CarHookInstalled) return;
     void* handle = aml->GetLibHandle("libGTASA.so");
-    if (!handle) { VLog("Hook mobil: handle libGTASA null"); return; }
+    if (!handle) { VLog("Hook car: handle libGTASA null"); return; }
     uintptr_t addr = aml->GetSym(handle, "_ZN8CCarCtrl18CreateCarForScriptEi7CVectorh");
     VLog("Hook CreateCarForScript addr=0x%llX",
          static_cast<unsigned long long>(addr));
     if (!addr) return;
-    void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                         reinterpret_cast<void*>(&HookedCreateCarForScript),
-                        &orig);
-    g_OrigCreateCarForScript = reinterpret_cast<CreateCarForScriptFn>(orig);
+                        reinterpret_cast<void**>(&g_OrigCreateCarForScript));
     g_CarHookInstalled = ok && g_OrigCreateCarForScript != nullptr;
-    VLog("Hook CreateCarForScript terpasang=%d orig=%p",
+    VLog("Hook CreateCarForScript installed=%d orig=%p",
          g_CarHookInstalled,
          reinterpret_cast<void*>(g_OrigCreateCarForScript));
 }
@@ -5919,12 +5883,10 @@ static void InstallStreamingHook()
     uintptr_t addr = aml->GetSym(handle, "_ZN10CStreaming15LoadCdDirectoryEv");
     VLog("Hook LoadCdDirectory addr=0x%llX", static_cast<unsigned long long>(addr));
     if (!addr) return;
-    void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
-                        reinterpret_cast<void*>(&HookedLoadCdDirectory), &orig);
-    g_OrigLoadCdDirectory = reinterpret_cast<LoadCdDirectoryFn>(orig);
+                        reinterpret_cast<void*>(&HookedLoadCdDirectory), reinterpret_cast<void**>(&g_OrigLoadCdDirectory));
     g_HookInstalled = ok && g_OrigLoadCdDirectory != nullptr;
-    VLog("Hook LoadCdDirectory terpasang=%d orig=%p", g_HookInstalled,
+    VLog("Hook LoadCdDirectory installed=%d orig=%p", g_HookInstalled,
          reinterpret_cast<void*>(g_OrigLoadCdDirectory));
 }
 
@@ -5961,9 +5923,9 @@ static void OfflineBuildQueue()
         g_OfflineQueue.push_back({kv.first, id, kv.second.category});
         if (maxCount > 0 && (int)g_OfflineQueue.size() >= maxCount) break;
     }
-    VLog("OFFLINE: antrian %zu model semua kategori", g_OfflineQueue.size());
+    VLog("OFFLINE: antrian %zu model all category", g_OfflineQueue.size());
     for (auto& q : g_OfflineQueue)
-        VLog("OFFLINE: antri %s id=%d kategori=%s", q.name.c_str(), q.id,
+        VLog("OFFLINE: antri %s id=%d category=%s", q.name.c_str(), q.id,
              q.category.c_str());
 }
 
@@ -5980,7 +5942,7 @@ static void OfflineStep()
         if (state != lastState)
         {
             lastState = state;
-            VLog("DIAG autotest menunggu: lateDone=%d applied=%d streamingInit=%d",
+            VLog("DIAG autotest waiting: lateDone=%d applied=%d streamingInit=%d",
                  g_LateRedirectDone ? 1 : 0, g_AnyApplied ? 1 : 0,
                  StreamingInitialised() ? 1 : 0);
         }
@@ -5995,19 +5957,19 @@ static void OfflineStep()
         g_OfflineStartAt = now + std::chrono::seconds(delay);
         g_OfflineNext = g_OfflineStartAt;
         OfflineBuildQueue();
-        OfflineToast(true, "Vloader Beta 1.0 restore: autotest mulai " +
-                     std::to_string(delay) + " detik lagi, " +
+        OfflineToast(true, "Vloader Beta 1.0 restore: autotest start " +
+                     std::to_string(delay) + " seconds again, " +
                      std::to_string(g_OfflineQueue.size()) + " model");
-        RefreshStatusFile("offline-menunggu");
+        RefreshStatusFile("offline-waiting");
         return;
     }
     if (now < g_OfflineNext) return;
     if (g_OfflineIndex >= g_OfflineQueue.size())
     {
         g_OfflineDone = true;
-        OfflineToast(true, "Vloader offline: autotest SELESAI, semua model dicek");
-        VLog("OFFLINE: autotest selesai %zu model", g_OfflineQueue.size());
-        RefreshStatusFile("offline-selesai");
+        OfflineToast(true, "Vloader offline: autotest Done, all model dicek");
+        VLog("OFFLINE: autotest done %zu model", g_OfflineQueue.size());
+        RefreshStatusFile("offline-done");
         return;
     }
     OfflineItem item = g_OfflineQueue[g_OfflineIndex];
@@ -6020,7 +5982,7 @@ static void OfflineStep()
 
         StreamingInfoLayout* si2 = item.id >= 0 ? InfoForModel(item.id) : nullptr;
         int before = si2 ? si2->m_status : -1;
-        VLog("OFFLINE: cek %zu/%zu %s id=%d kategori=%s status=%d",
+        VLog("OFFLINE: cek %zu/%zu %s id=%d category=%s status=%d",
              g_OfflineIndex, g_OfflineQueue.size(), item.name.c_str(),
              item.id, item.category.c_str(), before);
         OfflineToast(false, "Vloader offline: cek " + item.name + " (" +
@@ -6033,7 +5995,7 @@ static void OfflineStep()
             g_LoadAllRequestedModels(false);
         }
         si2 = item.id >= 0 ? InfoForModel(item.id) : nullptr;
-        VLog("OFFLINE: hasil cek %s id=%d kategori=%s status=%d",
+        VLog("OFFLINE: result cek %s id=%d category=%s status=%d",
              item.name.c_str(), item.id, item.category.c_str(),
              si2 ? si2->m_status : -1);
         RefreshStatusFile("offline-cek-model");
@@ -6041,9 +6003,9 @@ static void OfflineStep()
     }
     if (item.id < 0 || !g_CreateCarForScript)
     {
-        VLog("OFFLINE: lewati %s id=%d createCar=%p", item.name.c_str(),
+        VLog("OFFLINE: skip %s id=%d createCar=%p", item.name.c_str(),
              item.id, (void*)g_CreateCarForScript);
-        OfflineToast(false, "Vloader offline: lewati " + item.name);
+        OfflineToast(false, "Vloader offline: skip " + item.name);
         return;
     }
     StreamingInfoLayout* si = InfoForModel(item.id);
@@ -6075,7 +6037,7 @@ static void OfflineStep()
          item.name.c_str(), item.id, pos.x, pos.y, pos.z);
     void* car = g_CreateCarForScript(item.id, pos, 0);
     si = InfoForModel(item.id);
-    VLog("OFFLINE: hasil spawn %s car=%p status=%d", item.name.c_str(),
+    VLog("OFFLINE: result spawn %s car=%p status=%d", item.name.c_str(),
          car, si ? si->m_status : -1);
     RefreshStatusFile("offline-spawn");
 }
@@ -6108,7 +6070,7 @@ static void HookedPedSetModelIndex(void* ped, unsigned int modelId)
     {
         g_PlayerPedPtr.store(ped);
         g_PlayerModelId.store((int)modelId);
-        VLog("UI10 skin pemain sekarang id=%u (CPed::SetModelIndex)",
+        VLog("UI10 skin player sekarang id=%u (CPed::SetModelIndex)",
              modelId);
     }
 }
@@ -6124,14 +6086,12 @@ static void InstallPedSkinHook()
          (unsigned long long)addr, valid ? 1 : 0,
          (void*)g_FindPlayerPed, (void*)g_PedDeleteRwObject);
     if (!valid) return;
-    void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                         reinterpret_cast<void*>(&HookedPedSetModelIndex),
-                        &orig);
-    g_OrigPedSetModelIndex = reinterpret_cast<PedSetModelIndexFn>(orig);
+                        reinterpret_cast<void**>(&g_OrigPedSetModelIndex));
     g_PedHookInstalled = ok && g_OrigPedSetModelIndex != nullptr;
-    VLog("UI10 hook CPed::SetModelIndex terpasang=%d orig=%p",
-         g_PedHookInstalled ? 1 : 0, orig);
+    VLog("UI10 hook CPed::SetModelIndex installed=%d orig=%p",
+         g_PedHookInstalled ? 1 : 0, reinterpret_cast<void*>(g_OrigPedSetModelIndex));
 }
 
 static void ForcePlayerSkinLiveLocked()
@@ -6145,8 +6105,8 @@ static void ForcePlayerSkinLiveLocked()
     if (player && player != g_PlayerPedPtr.load())
     {
 
-        VLog("UI10 force skin dilewati: pointer pemain berubah "
-             "(%p -> %p), menunggu SetModelIndex berikutnya",
+        VLog("UI10 force skin skipped: pointer player changed "
+             "(%p -> %p), waiting SetModelIndex next",
              g_PlayerPedPtr.load(), player);
         g_PlayerPedPtr.store(player);
         g_PlayerModelId.store(-1);
@@ -6170,8 +6130,8 @@ static void ForcePlayerSkinLiveLocked()
         if (act == vloader_live::PlayerSkinForce::kNoNeed) continue;
         if (act == vloader_live::PlayerSkinForce::kDefer)
         {
-            VLog("UI10 skin pemain %s id=%d belum bisa force live "
-                 "(simbol=%d status=%u), restore ditunda",
+            VLog("UI10 skin player %s id=%d not yet can force live "
+                 "(symbol=%d status=%u), restore deferred",
                  base.c_str(), id, symbolsOk ? 1 : 0, si->m_status);
             if (!wantOn) g_PendingModelRestore.insert(kv.first);
             continue;
@@ -6191,17 +6151,17 @@ static void ForcePlayerSkinLiveLocked()
             auto orig = g_OrigStream.find(kv.first);
             if (orig == g_OrigStream.end())
             {
-                VLog("UI10 skin pemain %s: entri stok asli tidak "
-                     "tercatat, force dibatalkan", base.c_str());
+                VLog("UI10 skin player %s: entries stock original not "
+                     "recorded, force cancelled", base.c_str());
                 continue;
             }
             si->m_image = orig->second.image;
             si->m_cdPosn = orig->second.cdPosn;
             si->m_cdSize = orig->second.cdSize;
         }
-        VLog("UI10 force skin pemain %s id=%d -> %s: RemoveModel + "
-             "Request + LoadAll (thread game)",
-             base.c_str(), id, wantOn ? "CUSTOM" : "STOK/ORIGINAL");
+        VLog("UI10 force skin player %s id=%d -> %s: RemoveModel + "
+             "Request + LoadAll (game thread)",
+             base.c_str(), id, wantOn ? "Custom" : "Stock/ORIGINAL");
         FlushLog();
         g_RemoveModel(id);
         g_RequestModel(id, 0x04);
@@ -6218,26 +6178,26 @@ static void ForcePlayerSkinLiveLocked()
         {
             g_PlayerSkinForceLast.store(-1);
             if (!wantOn) g_PendingModelRestore.insert(kv.first);
-            VLog("UI10 force skin %s GAGAL: model target status=%d, "
-                 "RwObject pemain tidak disentuh",
+            VLog("UI10 force skin %s Failed: model target status=%d, "
+                 "RwObject player not touched",
                  base.c_str(), si ? (int)si->m_status : -1);
             FlushLog();
             continue;
         }
-        VLog("UI10 model target %s termuat status=1, DeleteRwObject "
-             "+ CPed::SetModelIndex pemain", base.c_str());
+        VLog("UI10 model target %s loaded status=1, DeleteRwObject "
+             "+ CPed::SetModelIndex player", base.c_str());
         FlushLog();
         g_PedDeleteRwObject(player);
         g_OrigPedSetModelIndex(player, (unsigned int)id);
         g_PlayerModelId.store(id);
         g_PlayerPedPtr.store(player);
         g_PendingModelRestore.erase(kv.first);
-        g_SkinState[base] = wantOn ? "dff+txd_ok" : "dinonaktifkan_live";
+        g_SkinState[base] = wantOn ? "dff+txd_ok" : "disabled_live";
         g_PlayerSkinForceCount.fetch_add(1);
         g_PlayerSkinForceLast.store(wantOn ? 2 : 1);
-        VLog("UI10 force skin pemain %s SELESAI -> %s tanpa relog "
-             "(force ke-%d)", base.c_str(),
-             wantOn ? "CUSTOM" : "STOK/ORIGINAL",
+        VLog("UI10 force skin player %s Done -> %s without relog "
+             "(force to-%d)", base.c_str(),
+             wantOn ? "Custom" : "Stock/ORIGINAL",
              g_PlayerSkinForceCount.load());
         FlushLog();
     }
@@ -6296,13 +6256,13 @@ static void CalibrateEntityModelIdOffset()
         {
             g_HeavyModelIdOffset.store(match);
             VLog("UI17 heavy offset modelId terkalibrasi=0x%X "
-                 "(kendaraan terlacak=%zu)", match,
+                 "(vehicle tracked=%zu)", match,
                  g_TrackedCars.size());
             return;
         }
         if (!g_TrackedCars.empty())
-            VLog("UI17 heavy offset dari kendaraan terlacak belum "
-                 "pasti: kandidat cocok %d dari %zu kendaraan",
+            VLog("UI17 heavy offset from vehicle tracked not yet "
+                 "certain: candidate match %d from %zu vehicle",
                  matches, g_TrackedCars.size());
     }
     void* player = g_PlayerPedPtr.load();
@@ -6322,11 +6282,11 @@ static void CalibrateEntityModelIdOffset()
     {
         g_HeavyModelIdOffset.store(match);
         VLog("UI17 heavy offset modelId terkalibrasi=0x%X "
-             "(ped pemain id=%d)", match, playerModel);
+             "(ped player id=%d)", match, playerModel);
     }
     else
-        VLog("UI17 heavy offset modelId belum pasti: kandidat cocok "
-             "%d untuk id pemain %d, pakai default", matches,
+        VLog("UI17 heavy offset modelId not yet certain: candidate match "
+             "%d for id player %d, use default", matches,
              playerModel);
 }
 
@@ -6381,7 +6341,7 @@ static const std::vector<vloader_live::ElfSegment>& GtasaSegments()
     }
     g_HeavyElfSegments.store((int)segs.size());
     for (const auto& seg : segs)
-        VLog("UI17 heavy ELF PT_LOAD vaddr=0x%llX memsz=0x%llX "
+        VLog("UI17 heavy ELF PT_Load vaddr=0x%llX memsz=0x%llX "
              "flags=%u", (unsigned long long)seg.vaddr,
              (unsigned long long)seg.memsz, seg.flags);
     return segs;
@@ -6555,7 +6515,7 @@ static void LogMapsLineFor(uintptr_t addr, const char* what)
             return;
         }
     }
-    VLog("UI17 heavy maps %s 0x%llX: TIDAK ADA mapping", what,
+    VLog("UI17 heavy maps %s 0x%llX: Not Present mapping", what,
          (unsigned long long)addr);
 }
 static PoolLayout* PoolFromVar(void** var, int minSize, int maxSize)
@@ -6666,15 +6626,13 @@ static void InstallHeavyReloadHooks()
     if (g_EntityDeleteRwObjectAddr) mask |= 8192;
     if (addWeapon && removeWeapon && !g_HeavyHookInstalled)
     {
-        void* origAdd = nullptr;
         void* origRemove = nullptr;
         bool okAdd = aml->Hook(reinterpret_cast<void*>(addWeapon),
                                reinterpret_cast<void*>(&HookedAddWeaponModel),
-                               &origAdd);
+                               reinterpret_cast<void**>(&g_OrigAddWeaponModel));
         bool okRemove = aml->Hook(reinterpret_cast<void*>(removeWeapon),
                                   reinterpret_cast<void*>(&HookedRemoveWeaponModel),
                                   &origRemove);
-        g_OrigAddWeaponModel = reinterpret_cast<WeaponModelFn>(origAdd);
         g_OrigRemoveWeaponModel = reinterpret_cast<WeaponModelFn>(origRemove);
         g_HeavyHookInstalled = okAdd && okRemove &&
                                g_OrigAddWeaponModel &&
@@ -6737,7 +6695,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
         if (!ok)
         {
             PoolLayout* raw = var ? reinterpret_cast<PoolLayout*>(*var) : nullptr;
-            VLog("UI17 heavy pool ditolak var=%p pool=%p objects=%p "
+            VLog("UI17 heavy pool rejected var=%p pool=%p objects=%p "
                  "flags=%p size=%d firstFree=%d getter=%p",
                  (void*)var, (void*)raw,
                  raw ? raw->objects : nullptr,
@@ -6761,7 +6719,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
                     reinterpret_cast<uintptr_t>(entity))
                     ? *reinterpret_cast<uintptr_t*>(entity) : 0;
                 const EntityMapRange* vr = EntityMapFor(vptr);
-                VLog("UI17 heavy entitas tidak valid pool slot=%d "
+                VLog("UI17 heavy entity not valid pool slot=%d "
                      "entity=%p model=%d vptr=0x%llX vtable_path=%s "
                      "slot6=0x%llX slot7=0x%llX slot9=0x%llX",
                      i, entity, EntityModelId(entity),
@@ -6795,7 +6753,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
                 EntityVtableValid(kv.first))
             {
                 addEntity(kv.first);
-                VLog("UI17 heavy kendaraan terlacak model=%d car=%p",
+                VLog("UI17 heavy vehicle tracked model=%d car=%p",
                      kv.second, kv.first);
             }
     }
@@ -6931,8 +6889,8 @@ static void CollectHeavyEntities(const std::set<int>& needed,
                 {
                     scan.weaponPeds[modelId].push_back(ped);
                     scan.holderFound++;
-                    VLog("UI17 heavy pemegang senjata model=%d ped=%p "
-                         "field_off=0x%zX entitas=%p", modelId, ped,
+                    VLog("UI17 heavy pemegang weapon model=%d ped=%p "
+                         "field_off=0x%zX entity=%p", modelId, ped,
                          off, entity);
                 }
             }
@@ -7034,7 +6992,7 @@ static void ForceHeavyModelRedirectsLocked()
         if (!si || id < 0) continue;
         bool wantOn = g_LiveModel.load() &&
                       !ItemDisabled("model:" + base) && SkinEnabled(base);
-        bool pendingApply = g_SkinState[base] == "menunggu_unload";
+        bool pendingApply = g_SkinState[base] == "waiting_unload";
         auto act = vloader_live::DecideHeavyForce(
             true, id, redirected, wantOn, pendingApply, si->m_status,
             HeavySymbolsOk(cat), true);
@@ -7058,7 +7016,7 @@ static void ForceHeavyModelRedirectsLocked()
     int scanMs = (int)std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now() - scanT0).count();
     g_HeavyScanMs.store(scanMs);
-    VLog("UI17 heavy scan selesai %d ms (kategori=%zu)", scanMs, cats.size());
+    VLog("UI17 heavy scan done %d ms (category=%zu)", scanMs, cats.size());
     void* player = g_FindPlayerPed ? g_FindPlayerPed(0) : nullptr;
     int playerModel = g_PlayerModelId.load();
     for (const Target& t : targets)
@@ -7066,12 +7024,12 @@ static void ForceHeavyModelRedirectsLocked()
         StreamingInfoLayout* si = InfoForModel(t.id);
         if (!si) continue;
         bool scanComplete = HeavyScanComplete(t.cat, scan);
-        const char* deferReason = "simbol/scan pool tidak lengkap";
+        const char* deferReason = "symbol/scan pool not complete";
         if (t.cat == "skin" && t.id == playerModel)
         {
 
             scanComplete = false;
-            deferReason = "skin pemain ditangani jalur UI10";
+            deferReason = "skin player ditangani path UI10";
         }
         auto act = vloader_live::DecideHeavyForce(
             true, t.id, t.redirected, t.wantOn, t.pendingApply,
@@ -7089,8 +7047,8 @@ static void ForceHeavyModelRedirectsLocked()
                 vloader_live::WeaponClone::kDeferNoCloneProof)
             {
                 act = vloader_live::HeavyForce::kDefer;
-                deferReason = "clone senjata dipegang belum terbukti "
-                              "ditemukan (pegang senjata, reload lagi)";
+                deferReason = "clone weapon dipegang not yet terbukti "
+                              "found (hold weapon, reload again)";
             }
         }
         g_HeavyLastModel.store(t.id);
@@ -7100,10 +7058,10 @@ static void ForceHeavyModelRedirectsLocked()
             g_HeavyForceDefer.fetch_add(1);
             g_HeavyLastResult.store(-2);
             if (!t.wantOn) g_PendingModelRestore.insert(t.file);
-            else g_SkinState[t.base] = "menunggu_unload";
-            VLog("UI17 heavy %s [%s] id=%d -> %s DITUNDA: %s "
+            else g_SkinState[t.base] = "waiting_unload";
+            VLog("UI17 heavy %s [%s] id=%d -> %s Deferred: %s "
                  "(status=%u symbols_mask=%d)", t.base.c_str(),
-                 t.cat.c_str(), t.id, t.wantOn ? "CUSTOM" : "STOK",
+                 t.cat.c_str(), t.id, t.wantOn ? "Custom" : "Stock",
                  deferReason, si->m_status, g_HeavySymbolsMask.load());
             FlushLog();
             continue;
@@ -7127,8 +7085,8 @@ static void ForceHeavyModelRedirectsLocked()
                 g_HeavyForceDefer.fetch_add(1);
                 g_HeavyLastResult.store(-2);
                 g_PendingModelRestore.insert(t.file);
-                VLog("UI17 heavy %s: entri stok asli tidak tercatat, "
-                     "force dibatalkan", t.base.c_str());
+                VLog("UI17 heavy %s: entries stock original not recorded, "
+                     "force cancelled", t.base.c_str());
                 continue;
             }
             targetEntry = orig->second;
@@ -7143,9 +7101,9 @@ static void ForceHeavyModelRedirectsLocked()
         if (wit != scan.weaponPeds.end()) weaponPeds = wit->second;
         g_HeavyLastEntities.store((int)entities.size() +
                                   (int)weaponPeds.size());
-        VLog("UI17 heavy %s [%s] id=%d -> %s: rebuild %zu entitas + "
-             "%zu senjata dipegang (thread game)", t.base.c_str(),
-             t.cat.c_str(), t.id, t.wantOn ? "CUSTOM" : "STOK",
+        VLog("UI17 heavy %s [%s] id=%d -> %s: rebuild %zu entity + "
+             "%zu weapon dipegang (game thread)", t.base.c_str(),
+             t.cat.c_str(), t.id, t.wantOn ? "Custom" : "Stock",
              entities.size(), weaponPeds.size());
         FlushLog();
         for (auto it = entities.rbegin(); it != entities.rend(); ++it)
@@ -7197,24 +7155,24 @@ static void ForceHeavyModelRedirectsLocked()
         {
             g_HeavyForceFail.fetch_add(1);
             g_HeavyLastResult.store(-1);
-            VLog("UI17 heavy %s GAGAL: model target status=%d, "
-                 "rollback entri lama", t.base.c_str(), targetStatus);
+            VLog("UI17 heavy %s Failed: model target status=%d, "
+                 "rollback entries old", t.base.c_str(), targetStatus);
             FlushLog();
             int rollbackStatus = loadEntry(oldEntry);
             if (rollbackStatus == 1)
             {
                 rebuildEntities();
-                VLog("UI17 heavy %s rollback SELESAI status=1, "
-                     "entitas dibangun ulang dari model lama",
+                VLog("UI17 heavy %s rollback Done status=1, "
+                     "entity rebuilt again from model old",
                      t.base.c_str());
             }
             else
                 VLog("UI17 heavy %s rollback status=%d: RwObject "
-                     "entitas dibiarkan kosong (aman) sampai game "
-                     "memuat model lagi", t.base.c_str(),
+                     "entity left empty (safe) until game "
+                     "memuat model again", t.base.c_str(),
                      rollbackStatus);
             if (!t.wantOn) g_PendingModelRestore.insert(t.file);
-            else g_SkinState[t.base] = "menunggu_unload";
+            else g_SkinState[t.base] = "waiting_unload";
             FlushLog();
             continue;
         }
@@ -7224,15 +7182,15 @@ static void ForceHeavyModelRedirectsLocked()
         bool hasTxd = skinIt != g_LastSkins.end() && skinIt->second.txd;
         g_SkinState[t.base] = t.wantOn
             ? (hasTxd ? "dff+txd_ok" : "dff_ok")
-            : "dinonaktifkan_live";
+            : "disabled_live";
         g_HeavyForceCount.fetch_add(1);
         g_HeavyEntitiesRebuilt.fetch_add((int)entities.size());
         g_HeavyWeaponRebuilt.fetch_add((int)weaponPeds.size());
         g_HeavyLastResult.store(t.wantOn ? 2 : 1);
-        VLog("UI17 heavy %s [%s] SELESAI -> %s tanpa relog "
-             "(entitas=%zu senjata=%zu force ke-%d)",
+        VLog("UI17 heavy %s [%s] Done -> %s without relog "
+             "(entity=%zu weapon=%zu force to-%d)",
              t.base.c_str(), t.cat.c_str(),
-             t.wantOn ? "CUSTOM" : "STOK/ORIGINAL", entities.size(),
+             t.wantOn ? "Custom" : "Stock/ORIGINAL", entities.size(),
              weaponPeds.size(), g_HeavyForceCount.load());
         FlushLog();
     }
@@ -7254,13 +7212,13 @@ static void RestoreModelRedirectsLocked()
             si->m_cdPosn = orig->second.cdPosn;
             si->m_cdSize = orig->second.cdSize;
             g_PendingModelRestore.erase(kv.first);
-            g_SkinState[base] = "dinonaktifkan_live";
-            VLog("UI8 model %s redirect dicabut, stok kembali (status=0)",
+            g_SkinState[base] = "disabled_live";
+            VLog("UI8 model %s redirect removed, stock back (status=0)",
                  base.c_str());
         }
         else if (g_PendingModelRestore.insert(kv.first).second)
-            VLog("UI8 model %s sedang loaded (status=%u): restore DITUNDA "
-                 "sampai unload alami, tanpa RemoveModel",
+            VLog("UI8 model %s sedang loaded (status=%u): restore Deferred "
+                 "until natural unload, without RemoveModel",
                  base.c_str(), si->m_status);
     }
 }
@@ -7271,8 +7229,8 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
             g_AnimCalcTotalTimeFn != nullptr,
             g_AnimGetBlockFn != nullptr) || !g_AnimGetAnimFn)
     {
-        VLog("UI20 anim total-time TIDAK difix: simbol calc/block/getAnim "
-             "tidak lengkap (calc=%d block=%d get=%d)",
+        VLog("UI20 anim total-time Not fixed: symbol calc/block/getAnim "
+             "not complete (calc=%d block=%d get=%d)",
              g_AnimCalcTotalTimeFn ? 1 : 0, g_AnimGetBlockFn ? 1 : 0,
              g_AnimGetAnimFn ? 1 : 0);
         return;
@@ -7280,7 +7238,7 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
     void* block = g_AnimGetBlockFn(info.block.c_str());
     if (!block)
     {
-        VLog("UI20 anim block '%s' tidak ketemu, total-time tidak difix",
+        VLog("UI20 anim block '%s' not found, total-time not fixed",
              info.block.c_str());
         return;
     }
@@ -7324,7 +7282,7 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
         pos = comma + 1;
     }
     g_AnimTotalTimeFixed.fetch_add(fixed);
-    VLog("UI20 anim block=%s hierarchy total-time difix=%d",
+    VLog("UI20 anim block=%s hierarchy total-time fixed=%d",
          info.block.c_str(), fixed);
 }
 static int ApplyHudRasterLive(bool rowOn)
@@ -7369,9 +7327,9 @@ static int ApplyHudRasterLive(bool rowOn)
             {
                 failed++;
                 if (failed <= 5)
-                    VLog("UI20 HUD raster '%s': ours=%p stokTertangkap=%d "
-                         "customRaster=%p stockRaster=%p, dilewati "
-                         "(stok wajib tertangkap sebelum custom)",
+                    VLog("UI20 HUD raster '%s': ours=%p stockCaptured=%d "
+                         "customRaster=%p stockRaster=%p, skipped "
+                         "(stock must captured before custom)",
                          e.name.c_str(), ours, e.stockCaptured ? 1 : 0,
                          e.customRaster, e.stockRaster);
                 continue;
@@ -7391,15 +7349,15 @@ static int ApplyHudRasterLive(bool rowOn)
         swapped++;
         if (e.name == "fist" || e.name == "sitem16" ||
             e.name == "radardisc" || swapped <= 3)
-            VLog("UI20 HUD raster '%s' -> %s (swap langsung, "
-                 "stok tertangkap UI19)", e.name.c_str(),
-                 wantOn ? "CUSTOM" : "STOK/ORIGINAL");
+            VLog("UI20 HUD raster '%s' -> %s (swap direct, "
+                 "stock captured UI19)", e.name.c_str(),
+                 wantOn ? "Custom" : "Stock/ORIGINAL");
     }
     g_HudRasterSwap.fetch_add(swapped);
     g_HudRasterSwapFail.fetch_add(failed);
-    VLog("UI20 HUD raster swap %s: ter-swap=%d gagal=%d dilewati=%d "
-         "stokTertangkap=%d (fist/crosshair/ikon radar/font)",
-         rowOn ? "AKTIF" : "MATI", swapped, failed, skipped,
+    VLog("UI20 HUD raster swap %s: swapped=%d failed=%d skipped=%d "
+         "stockCaptured=%d (fist/crosshair/icon radar/font)",
+         rowOn ? "Active" : "Off", swapped, failed, skipped,
          g_HudStockCaptured.load());
     return swapped;
 }
@@ -7491,7 +7449,7 @@ static bool EnsureStockAnimExtracted(const std::string& base,
         if (v.valid && ToLower(v.block) == ToLower(info.block))
         {
             info.stockPath = cachePath;
-            VLog("UI18 anim stok %s dari cache %s (block=%s)",
+            VLog("UI18 anim stock %s from cache %s (block=%s)",
                  base.c_str(), cachePath.c_str(), v.block.c_str());
             return true;
         }
@@ -7505,7 +7463,7 @@ static bool EnsureStockAnimExtracted(const std::string& base,
         if (slash != std::string::npos)
             FindStockAnimImgs(parent.substr(0, slash), 3, imgs);
     }
-    VLog("UI18 anim stok %s: cari di %zu file IMG game (dataPath=%s)",
+    VLog("UI18 anim stock %s: search in %zu file IMG game (dataPath=%s)",
          base.c_str(), imgs.size(), g_DataPath.c_str());
     for (const std::string& img : imgs)
     {
@@ -7514,13 +7472,13 @@ static bool EnsureStockAnimExtracted(const std::string& base,
         if (!WriteWholeFile(cachePath, content)) continue;
         info.stockPath = cachePath;
         g_AnimStockExtracted.fetch_add(1);
-        VLog("UI18 anim stok %s ter-ekstrak dari %s (%zu byte, "
+        VLog("UI18 anim stock %s extracted from %s (%zu bytes, "
              "block=%s) -> %s", base.c_str(), img.c_str(),
              content.size(), info.block.c_str(), cachePath.c_str());
         return true;
     }
-    VLog("UI18 anim stok %s TIDAK ketemu di IMG game; unload "
-         "belum bisa (custom tetap sampai game muat ulang block)",
+    VLog("UI18 anim stock %s Not found in IMG game; unload "
+         "not yet can (custom fixed until game muat again block)",
          base.c_str());
     return false;
 }
@@ -7534,16 +7492,16 @@ static void ExecuteLiveReload(int row)
         return;
     }
     bool on = LiveRowEnabled(row);
-    VLog("UI8 reload live baris %s -> %s (thread game, tanpa relog)",
-         vloader_live::RowName(row), on ? "AKTIF" : "MATI");
+    VLog("UI8 reload live lines %s -> %s (game thread, without relog)",
+         vloader_live::RowName(row), on ? "Active" : "Off");
     FlushLog();
     if (row == 0)
     {
-        if (on) ApplyRedirectLocked("reload-live-model (thread game)");
+        if (on) ApplyRedirectLocked("reload-live-model (game thread)");
         RestoreModelRedirectsLocked();
         VLog("UI22 environment live-rebuild DI-SKIP (keputusan "
-             "VoN): env berubah saat unload alami/menjauh atau "
-             "restart, tanpa rebuild entitas building hidup");
+             "VoN): env changed saat natural unload/menjauh or "
+             "restart, without rebuild entity building hidup");
         ForcePlayerSkinLiveLocked();
         ForceHeavyModelRedirectsLocked();
     }
@@ -7574,20 +7532,20 @@ static void ExecuteLiveReload(int row)
         if (on && g_RadarTextures)
             for (int i = 0; i < 144; i++)
                 if (g_RadarTextures[i]) WriteMapTile(i % 12, i / 12);
-        VLog("UI8 HUD&Map %s: tile map kita dicabut=%d, sprite HUD dibuat ulang",
-             on ? "aktif" : "mati", cleared);
+        VLog("UI8 HUD&Map %s: tile map kita removed=%d, sprite HUD created again",
+             on ? "active" : "off", cleared);
         FlushLog();
 
         ApplyHudRasterLive(on);
         if (g_OrigHudReInit) g_OrigHudReInit();
-        VLog("UI8 CHud::ReInitialise selesai (gerbang HUD=%d)", on ? 1 : 0);
+        VLog("UI8 CHud::ReInitialise done (gate HUD=%d)", on ? 1 : 0);
     }
     else if (row == 2)
     {
         ApplyEffectFxp();
-        VLog("UI8 Effect %s: tekstur+file live; sistem FX yang sudah "
-             "termuat di memori tidak di-unload (tanpa hook FX, "
-             "jalur crash lama tidak dihidupkan)", on ? "aktif" : "mati");
+        VLog("UI8 Effect %s: texture+file live; system FX that already "
+             "loaded in memory not unloaded (without hook FX, "
+             "path crash old not enabled)", on ? "active" : "off");
     }
     else if (row == 3)
     {
@@ -7621,7 +7579,7 @@ static void ExecuteLiveReload(int row)
             {
                 std::string rel = "anim/" + kv.first;
 
-                VLog("UI20 anim %s aktif: direct LoadAnimFile('%s') x1 "
+                VLog("UI20 anim %s active: direct LoadAnimFile('%s') x1 "
                      "+ CalcTotalTime (anti slowmo UI19)",
                      kv.first.c_str(), rel.c_str());
                 FlushLog();
@@ -7637,8 +7595,8 @@ static void ExecuteLiveReload(int row)
 
                 std::string rel = "anim/" + kv.first;
                 int servedBefore = g_AnimStreamServed.load();
-                VLog("UI18 anim %s mati: direct LoadAnimFile STOK "
-                     "('%s' dari %s)", kv.first.c_str(), rel.c_str(),
+                VLog("UI18 anim %s off: direct LoadAnimFile Stock "
+                     "('%s' from %s)", kv.first.c_str(), rel.c_str(),
                      kv.second.stockPath.c_str());
                 FlushLog();
                 g_AnimStockServing.store(true);
@@ -7649,17 +7607,17 @@ static void ExecuteLiveReload(int row)
                 if (g_AnimStreamServed.load() > servedBefore)
                 {
                     g_AnimStockLoaded.fetch_add(1);
-                    VLog("UI18 anim %s STOK termuat ulang tanpa relog "
+                    VLog("UI18 anim %s Stock loaded again without relog "
                          "(stream_served=%d)", kv.first.c_str(),
                          g_AnimStreamServed.load());
                 }
                 else
-                    VLog("UI18 anim %s stok TIDAK terlayani hook; "
-                         "custom mungkin masih berlaku", kv.first.c_str());
+                    VLog("UI18 anim %s stock Not served hook; "
+                         "custom may still apply", kv.first.c_str());
             }
             else if (!itemOn)
-                VLog("UI17 anim %s mati: gerbang+loose dibersihkan, "
-                     "stok tidak ketemu di IMG, TANPA direct "
+                VLog("UI17 anim %s off: gate+loose cleaned, "
+                     "stock not found in IMG, Without direct "
                      "LoadAnimFile loose (anti crash stream NULL)",
                      kv.first.c_str());
         }
@@ -7669,17 +7627,17 @@ static void ExecuteLiveReload(int row)
 
         if (g_TimeCycleInitFn)
         {
-            VLog("UI8 data/timecyc %s: CTimeCycle::Initialise(false) ulang",
-                 on ? "aktif" : "mati");
+            VLog("UI8 data/timecyc %s: CTimeCycle::Initialise(false) again",
+                 on ? "active" : "off");
             FlushLog();
             g_TimeCycleInitFn(false);
             g_TimecycReloaded.store(1);
-            VLog("UI8 data/timecyc reload selesai (redirect served=%d)",
+            VLog("UI8 data/timecyc reload done (redirect served=%d)",
                  g_TimecycRedirectServed.load());
         }
         else
-            VLog("UI8 data/timecyc: simbol Initialise tidak ada, "
-                 "gerbang berlaku pada baca berikutnya");
+            VLog("UI8 data/timecyc: symbol Initialise not present, "
+                 "gate applies at read next");
     }
     g_LiveReloadCount[row].fetch_add(1);
     RefreshStatusFile("reload-live");
@@ -7708,10 +7666,10 @@ static void HookedGameProcess()
         StreamingInitialised() &&
         g_TimecycReloadWant.exchange(0))
     {
-        VLog("DATA timecyc reload: CTimeCycle::Initialise(false) mulai");
+        VLog("DATA timecyc reload: CTimeCycle::Initialise(false) start");
         g_TimeCycleInitFn(false);
         g_TimecycReloaded.store(1);
-        VLog("DATA timecyc reload selesai (0.9.36)");
+        VLog("DATA timecyc reload done (0.9.36)");
         RefreshStatusFile("timecyc-reload");
     }
 
@@ -7738,14 +7696,14 @@ static void HookedGameProcess()
                 if (!g_LiveAnim.load() || ItemDisabled("anim:" + kv.first))
                     continue;
                 std::string rel = "anim/" + kv.first;
-                VLog("ANIM direct LoadAnimFile('%s') block=%s mulai "
-                     "(stream_served sebelum=%d)",
+                VLog("ANIM direct LoadAnimFile('%s') block=%s start "
+                     "(stream_served before=%d)",
                      rel.c_str(), kv.second.block.c_str(),
                      g_AnimStreamServed.load());
                 FlushLog();
                 g_AnimDirectCalls.fetch_add(1);
                 g_AnimLoadFileFn(rel.c_str());
-                VLog("ANIM direct LoadAnimFile('%s') selesai "
+                VLog("ANIM direct LoadAnimFile('%s') done "
                      "(stream_calls=%d stream_served=%d)",
                      rel.c_str(), g_AnimStreamCalls.load(),
                      g_AnimStreamServed.load());
@@ -7766,7 +7724,7 @@ static void HookedGameProcess()
             std::unique_lock<std::recursive_mutex> lock(g_Mutex, std::try_to_lock);
             if (lock.owns_lock())
             {
-                ApplyRedirectLocked("retry-menunggu-unload (thread game)", true);
+                ApplyRedirectLocked("retry-waiting-unload (game thread)", true);
                 if (g_Applied) RefreshStatusFile("redirect-thread-game");
             }
         }
@@ -7800,9 +7758,9 @@ static void HookedGameProcess()
         {
             redirectTimerStarted = true;
             redirectStartAt = std::chrono::steady_clock::now();
-            VLog("ApplyRedirect: streaming init, fase vehicle +%d detik, "
-                 "fase weapon +%d detik, fase toys +%d detik, fase environment +%d detik, fase telat +%d detik "
-                 "(UI13 env-awal)",
+            VLog("ApplyRedirect: streaming init, phase vehicle +%d seconds, "
+                 "phase weapon +%d seconds, phase toys +%d seconds, phase environment +%d seconds, phase telat +%d seconds "
+                 "(UI13 env-early)",
                  vehicleSec, weaponSec, toysSec, envSec, lateSec);
         }
         auto now = std::chrono::steady_clock::now();
@@ -7814,10 +7772,10 @@ static void HookedGameProcess()
             if (lock.owns_lock())
             {
                 g_VehicleEarlyDone = true;
-                VLog("ApplyRedirect fase vehicle dieksekusi di thread game "
-                     "(+%d detik)", vehicleSec);
-                ApplyRedirectLocked("vehicle-awal (thread game)", false, 2);
-                RefreshStatusFile("redirect-vehicle-awal");
+                VLog("ApplyRedirect phase vehicle executed on the game thread "
+                     "(+%d seconds)", vehicleSec);
+                ApplyRedirectLocked("vehicle-early (game thread)", false, 2);
+                RefreshStatusFile("redirect-vehicle-early");
             }
         }
         if (!g_WeaponEarlyDone &&
@@ -7828,10 +7786,10 @@ static void HookedGameProcess()
             if (lock.owns_lock())
             {
                 g_WeaponEarlyDone = true;
-                VLog("ApplyRedirect fase weapon dieksekusi di thread game "
-                     "(+%d detik)", weaponSec);
-                ApplyRedirectLocked("weapon-awal (thread game)", false, 1);
-                RefreshStatusFile("redirect-weapon-awal");
+                VLog("ApplyRedirect phase weapon executed on the game thread "
+                     "(+%d seconds)", weaponSec);
+                ApplyRedirectLocked("weapon-early (game thread)", false, 1);
+                RefreshStatusFile("redirect-weapon-early");
             }
         }
         if (!g_ToysEarlyDone &&
@@ -7842,10 +7800,10 @@ static void HookedGameProcess()
             if (lock.owns_lock())
             {
                 g_ToysEarlyDone = true;
-                VLog("ApplyRedirect fase toys dieksekusi di thread game "
-                     "(+%d detik)", toysSec);
-                ApplyRedirectLocked("toys-awal (thread game)", false, 3);
-                RefreshStatusFile("redirect-toys-awal");
+                VLog("ApplyRedirect phase toys executed on the game thread "
+                     "(+%d seconds)", toysSec);
+                ApplyRedirectLocked("toys-early (game thread)", false, 3);
+                RefreshStatusFile("redirect-toys-early");
             }
         }
         if (!g_EnvEarlyDone &&
@@ -7856,10 +7814,10 @@ static void HookedGameProcess()
             if (lock.owns_lock())
             {
                 g_EnvEarlyDone = true;
-                VLog("ApplyRedirect fase environment dieksekusi di thread game "
-                     "(+%d detik)", envSec);
-                ApplyRedirectLocked("environment-awal (thread game)", false, 4);
-                RefreshStatusFile("redirect-environment-awal");
+                VLog("ApplyRedirect phase environment executed on the game thread "
+                     "(+%d seconds)", envSec);
+                ApplyRedirectLocked("environment-early (game thread)", false, 4);
+                RefreshStatusFile("redirect-environment-early");
             }
         }
         if (now < redirectStartAt + std::chrono::seconds(lateSec))
@@ -7872,9 +7830,9 @@ static void HookedGameProcess()
         if (lock.owns_lock() && g_RedirectPending.exchange(false))
         {
             const char* src = g_RedirectSource.load() == 2
-                ? "hook LoadCdDirectory (thread game)"
-                : "manual (thread game)";
-            VLog("ApplyRedirect fase telat dieksekusi di thread game (%s)",
+                ? "hook LoadCdDirectory (game thread)"
+                : "manual (game thread)";
+            VLog("ApplyRedirect phase telat executed on the game thread (%s)",
                  src);
             ApplyRedirectLocked(src);
             g_LateRedirectDone = true;
@@ -7895,13 +7853,11 @@ static void InstallOfflineHook()
     VLog("OFFLINE: hook CGame::Process addr=0x%llX",
          static_cast<unsigned long long>(addr));
     if (!addr) return;
-    void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
-                        reinterpret_cast<void*>(&HookedGameProcess), &orig);
-    g_OrigGameProcess = reinterpret_cast<GameProcessFn>(orig);
+                        reinterpret_cast<void*>(&HookedGameProcess), reinterpret_cast<void**>(&g_OrigGameProcess));
     g_OfflineHookInstalled = ok && g_OrigGameProcess != nullptr;
     g_GameHookInstalled.store(g_OfflineHookInstalled);
-    VLog("OFFLINE: hook terpasang=%d orig=%p", g_OfflineHookInstalled,
+    VLog("OFFLINE: hook installed=%d orig=%p", g_OfflineHookInstalled,
          reinterpret_cast<void*>(g_OrigGameProcess));
 }
 
@@ -7912,7 +7868,7 @@ static void WriteStatus(const char* phase,
                         bool monetWritable, bool writeTestOk)
 {
     std::string s;
-    s += "; Vloader status - ditulis mesin .so (engine-only, tanpa UI/Lua)\n";
+    s += "; Vloader status - written engine .so (engine-only, without UI/Lua)\n";
     s += "[engine]\n";
     s += std::string("version=") + kVersion + "\n";
     s += "ui_required=0\n";
@@ -7943,7 +7899,7 @@ static void WriteStatus(const char* phase,
     {
         int pendingApply = 0;
         for (const auto& kv : g_SkinState)
-            if (kv.second == "menunggu_unload") pendingApply++;
+            if (kv.second == "waiting_unload") pendingApply++;
         s += "pending_model_apply=" + std::to_string(pendingApply) + "\n";
     }
     s += "player_model_id=" + std::to_string(g_PlayerModelId.load()) + "\n";
@@ -8086,7 +8042,7 @@ static void WriteStatus(const char* phase,
     s += "perf_texture_max_size=" + std::to_string(g_TextureMaxSize.load()) + "\n";
     s += "perf_cpu_texture_bytes_freed=" + std::to_string(g_CpuTextureBytesFreed.load()) + "\n";
     s += "allow_effect=" + std::to_string(ConfigInt("allow_effect", 1)) + "\n";
-    s += "effect_png=" + std::to_string(g_EffectPngFiles.size()) + "\n";
+    s += "effect_png=" + std::to_string(g_EffectPNGFiles.size()) + "\n";
     s += "effect_txd=" + std::to_string(g_EffectTxdFiles.size()) + "\n";
     s += "effect_textures=" + std::to_string(g_EffectTextures.size()) + "\n";
     s += "effect_fxs=" + std::to_string(g_EffectFxsFiles.size()) + "\n";
@@ -8117,10 +8073,10 @@ static void WriteStatus(const char* phase,
     s += "game_hook=" + std::to_string(g_GameHookInstalled.load() ? 1 : 0) + "\n";
     s += "redirect_fallback=" + std::to_string(g_RedirectFallbackUsed.load() ? 1 : 0) + "\n";
     s += "late_redirect_done=" + std::to_string(g_LateRedirectDone ? 1 : 0) + "\n";
-    s += "png_texture_count=" + std::to_string(g_PngTextures.size()) + "\n";
+    s += "png_texture_count=" + std::to_string(g_PNGTextures.size()) + "\n";
     s += "data_apply=" + std::to_string(ConfigInt("data_apply", 0)) + "\n";
     s += "data_apply_timecyc=" + std::to_string(ConfigInt("data_apply_timecyc", 0)) + "\n";
-    { std::string cfgNow = ReadWholeFile(Join(g_VloaderDir, "config.ini"), 8192); int cfgTc = (cfgNow.find("data_apply_timecyc=1") != std::string::npos) ? 1 : 0; s += "data_apply_timecyc_config=" + std::to_string(cfgTc) + "\n"; if (cfgTc != ConfigInt("data_apply_timecyc", 0)) s += "data_apply_timecyc_note=berubah_di_UI_restart_game_total_untuk_menerapkan\n"; }
+    { std::string cfgNow = ReadWholeFile(Join(g_VloaderDir, "config.ini"), 8192); int cfgTc = (cfgNow.find("data_apply_timecyc=1") != std::string::npos) ? 1 : 0; s += "data_apply_timecyc_config=" + std::to_string(cfgTc) + "\n"; if (cfgTc != ConfigInt("data_apply_timecyc", 0)) s += "data_apply_timecyc_note=changed_in_UI_restart_game_total_to_apply\n"; }
     s += "timecyc_valid=" + std::to_string(g_TimecycValid.load()) + "\n";
     s += "timecyc_applied=" + std::to_string(g_TimecycApplied.load()) + "\n";
     s += "timecyc_rows=" + std::to_string(g_TimecycRows.load()) + "\n";
@@ -8161,9 +8117,9 @@ static void WriteStatus(const char* phase,
     s += "sym_anim_load_file=" + std::to_string(g_SymAnimLoadFile ? 1 : 0) + "\n";
     for (const auto& kv : g_AnimFiles)
         s += "anim_file_" + kv.first + "=" + kv.second.block + "," +
-             std::to_string(kv.second.animations) + " animasi," +
-             std::to_string(kv.second.bytes) + " byte,applied=" +
-             std::to_string(kv.second.applied ? 1 : 0) + ",nama=" +
+             std::to_string(kv.second.animations) + " animations," +
+             std::to_string(kv.second.bytes) + " bytes,applied=" +
+             std::to_string(kv.second.applied ? 1 : 0) + ",name=" +
              kv.second.names + "\n";
     s += "env_placeholder=" + std::to_string(ConfigInt("env_placeholder", 1)) + "\n";
     s += "txd_files_loaded=" + std::to_string(g_TxdFilesLoaded) + "\n";
@@ -8180,34 +8136,34 @@ static void WriteStatus(const char* phase,
     s += "sym_handling_load=" + std::to_string(g_SymHandlingLoad ? 1 : 0) + "\n";
     s += "sym_handling_filename=" + std::to_string(g_SymHandlingFilename ? 1 : 0) + "\n";
     s += "\n[skins]\n";
-    if (skins.empty()) s += "; kosong\n";
+    if (skins.empty()) s += "; empty\n";
     for (const auto& kv : skins)
     {
         const SkinInfo& info = kv.second;
-        bool folderPng = g_PngModelCounts.count(kv.first) > 0;
-        const char* state = (info.dff && info.txd && folderPng) ? "dff+txd+png"
+        bool folderPNG = g_PNGModelCounts.count(kv.first) > 0;
+        const char* state = (info.dff && info.txd && folderPNG) ? "dff+txd+png"
                           : (info.dff && info.txd) ? "dff+txd"
-                          : (info.dff && (info.png || folderPng)) ? "dff+png"
+                          : (info.dff && (info.png || folderPNG)) ? "dff+png"
                           : info.dff ? "dff_only"
                           : info.txd ? "txd_only" : "png_only";
         s += kv.first + "=" + state + "\n";
     }
 
     s += "\n[missing_textures]\n";
-    if (g_MissingTextures.empty()) s += "; tidak ada\n";
+    if (g_MissingTextures.empty()) s += "; not present\n";
     for (const auto& kv : g_MissingTextures) s += kv.first + "=" + kv.second + "\n";
     s += "\n[texture_decode_failed]\n";
-    if (g_TexDecodeFailed.empty()) s += "; tidak ada\n";
+    if (g_TexDecodeFailed.empty()) s += "; not present\n";
     for (const auto& kv : g_TexDecodeFailed) s += kv.first + "=" + kv.second + "\n";
     s += "\n[ignored_files]\n";
-    if (g_IgnoredFiles.empty()) s += "; tidak ada\n";
+    if (g_IgnoredFiles.empty()) s += "; not present\n";
     for (const auto& kv : g_IgnoredFiles) s += kv.first + "=" + kv.second + "\n";
     s += "\n[png_textures]\n";
-    if (g_PngTextures.empty()) s += "; tidak ada\n";
-    for (const auto& kv : g_PngTextures) s += kv.first + "=" + kv.second + "\n";
+    if (g_PNGTextures.empty()) s += "; not present\n";
+    for (const auto& kv : g_PNGTextures) s += kv.first + "=" + kv.second + "\n";
     s += "\n[hud_textures]\n";
     if (g_HudTextureNames.empty() && g_MapIndexed.load() == 0)
-        s += "; kosong (taruh PNG/TXD di hud/)\n";
+        s += "; empty (put PNG/TXD in hud/)\n";
     for (const auto& kv : g_HudTextureNames) s += kv.first + "=" + kv.second + "\n";
 
     {
@@ -8224,17 +8180,17 @@ static void WriteStatus(const char* phase,
         }
     }
     s += "\n[data]\n";
-    if (g_DataReport.empty()) s += "; folder data kosong\n";
+    if (g_DataReport.empty()) s += "; folder data empty\n";
     for (const auto& kv : g_DataReport) s += kv.first + "=" + kv.second + "\n";
     s += "\n[applied]\n";
-    if (g_SkinState.empty()) s += "; belum ada\n";
+    if (g_SkinState.empty()) s += "; not yet present\n";
     for (const auto& kv : g_SkinState) s += kv.first + "=" + kv.second + "\n";
 
-    bool okMain = WriteWholeFile(Join(g_VloaderDir, "status.ini"), s);
+    bool okMain = WriteWholeFile(Join(g_VloaderDir, "status.this"), s);
     bool okFallback = okMain ? false
                       : (g_FallbackDir.empty() ? false
-                         : WriteWholeFile(Join(g_FallbackDir, "status.ini"), s));
-    VLogV("status.ini ditulis: monetloader=%d fallback=%d", okMain, okFallback);
+                         : WriteWholeFile(Join(g_FallbackDir, "status.this"), s));
+    VLogV("status.this written: monetloader=%d fallback=%d", okMain, okFallback);
     FlushLog();
 }
 
@@ -8244,9 +8200,9 @@ static void FallbackRedirectIfNeeded(const char* phase)
     if (!g_RedirectPending.load() && g_LateRedirectDone && g_Applied) return;
     if (!g_PrepDone.load() || g_ExpectedPosn.empty() || !StreamingInitialised()) return;
     std::lock_guard<std::recursive_mutex> lock(g_Mutex);
-    VLog("ApplyRedirect FALLBACK delayed-thread (%s): hook game absen, "
-         "terapkan entri status=0 saja tanpa RemoveModel", phase);
-    ApplyRedirectLocked("fallback-delayed (tanpa hook game)");
+    VLog("ApplyRedirect Fallback delayed-thread (%s): hook game absen, "
+         "terapkan entries status=0 only without RemoveModel", phase);
+    ApplyRedirectLocked("fallback-delayed (without hook game)");
     g_VehicleEarlyDone = true;
     g_WeaponEarlyDone = true;
     g_ToysEarlyDone = true;
@@ -8265,7 +8221,7 @@ static void RunDiagnostic(const char* phase)
         (std::string(phase).find("delayed") != std::string::npos ||
          std::string(phase) == "OnAllModsLoaded"))
     {
-        VLog("--- Fase ringan %s (prep_done=%d) ---", phase,
+        VLog("--- Phase light %s (prep_done=%d) ---", phase,
              g_PrepDone.load() ? 1 : 0);
         if (g_PrepDone.load())
         {
@@ -8289,7 +8245,7 @@ static void RunDiagnostic(const char* phase)
         FlushEarlyLog();
 
         VLog("=== Vloader %s diagnostik (%s) ===", kVersion, phase);
-        VLog("Folder kategori: skin/ vehicle/ weapon/ environment/ toys/ hud/ (+skins/object lama).");
+        VLog("Folder category: skin/ vehicle/ weapon/ environment/ toys/ hud/ (+skins/object old).");
         VLog("dataPath=%s", g_DataPath.c_str());
         VLog("storageRoot=%s packageDerived=%s", g_StorageRoot.c_str(), g_PackageDerived.c_str());
         VLog("process cmdline=%s", g_ProcessCmdline.c_str());
@@ -8315,13 +8271,13 @@ static void RunDiagnostic(const char* phase)
         g_ChosenMonetloader = ChooseMonetloader();
         g_VloaderDir = Join(g_ChosenMonetloader, "vloader");
         g_SkinsDir = Join(g_VloaderDir, "skins");
-        VLog("Direktori Vloader restore: %s (tanpa Lua/UI)", g_VloaderDir.c_str());
+        VLog("Direktori Vloader restore: %s (without Lua/UI)", g_VloaderDir.c_str());
 
         bool madeVloader = MkdirRecursive(g_VloaderDir);
         bool madeSkins = MkdirRecursive(g_SkinsDir);
         for (const char* cat : {"skin", "vehicle", "weapon", "environment", "toys", "textures", "data", "hud", "hud/crosshair", "hud/radar", "hud/font", "hud/icons", "hud/map", "effect", "anim"})
             MkdirRecursive(Join(g_VloaderDir, cat));
-        VLog("Buat folder vloader=%d skins=%d (%s)", madeVloader, madeSkins,
+        VLog("Create folder vloader=%d skins=%d (%s)", madeVloader, madeSkins,
              madeSkins ? "ok" : strerror(errno));
 
         if (madeVloader)
@@ -8344,7 +8300,7 @@ static void RunDiagnostic(const char* phase)
     }
     else
     {
-        VLog("--- Diagnostik ulang (%s) ---", phase);
+        VLog("--- Diagnostik again (%s) ---", phase);
     }
 
     bool monetWritable = CanAccess(g_ChosenMonetloader, W_OK | X_OK);
@@ -8370,9 +8326,9 @@ static void RunDiagnostic(const char* phase)
 
     int dffCount, txdCount, pngCount;
     auto skins = ScanSkins(dffCount, txdCount, pngCount);
-    VLog("Scan skins selesai: %d DFF, %d TXD, %d PNG, %zu nama unik",
+    VLog("Scan skins done: %d DFF, %d TXD, %d PNG, %zu name unik",
          dffCount, txdCount, pngCount, skins.size());
-    g_LastSkins = skins; g_LastDff = dffCount; g_LastTxd = txdCount; g_LastPng = pngCount;
+    g_LastSkins = skins; g_LastDff = dffCount; g_LastTxd = txdCount; g_LastPNG = pngCount;
     g_LastWritable = monetWritable; g_LastWriteTest = writeTestOk;
 
     LibInfo gtasa = ProbeLib("libGTASA.so");
@@ -8404,7 +8360,7 @@ static void RunDiagnostic(const char* phase)
                   [] { return g_HudReady.load(); }); }
             g_HudDecodeMs.store(std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - t0).count());
-            VLog("HUD decode latar selesai: %d nama dalam %lld ms", g_HudTextures,
+            VLog("HUD decode background done: %d name in %lld ms", g_HudTextures,
                  g_HudDecodeMs.load());
             FlushLog();
         }).detach();
@@ -8418,7 +8374,7 @@ static void RunDiagnostic(const char* phase)
         InstallStreamingHook();
         InstallCarHook();
         InstallOfflineHook();
-        RequestRedirect("awal");
+        RequestRedirect("early");
         auto prepSkins = skins;
         std::thread([prepSkins]() {
             LowerThreadPriority();
@@ -8430,17 +8386,17 @@ static void RunDiagnostic(const char* phase)
                 std::chrono::steady_clock::now() - t0).count();
             g_PrepMs.store(ms);
             g_PrepDone.store(true);
-            VLog("Prep latar selesai: %d entri IMG, cache_hit=%d, %lld ms (thread latar, bukan thread utama)",
+            VLog("Prep background done: %d entries IMG, cache_hit=%d, %lld ms (thread background, not thread utama)",
                  entries, g_ImgCacheHit.load(), ms);
             std::lock_guard<std::recursive_mutex> lk(g_Mutex);
             RefreshStatusFile("prep-selesai");
             FlushLog();
         }).detach();
-        VLog("Prep berat (decode tekstur + IMG) jalan di thread latar; OnModLoad kembali sekarang (0.9.17 ANR fix)");
+        VLog("Prep heavy (decode texture + IMG) road in thread background; OnModLoad back sekarang (0.9.17 ANR fix)");
     }
     WriteStatus("preparing", gtasa, samp, skins, dffCount, txdCount, pngCount,
                 monetWritable, writeTestOk);
-    VLog("=== Diagnostik %s selesai (prep di latar) ===", phase);
+    VLog("=== Diagnostik %s done (prep in background) ===", phase);
     FlushLog();
 
 }
@@ -8454,7 +8410,7 @@ ON_MOD_PRELOAD()
 
 ON_MOD_LOAD()
 {
-    if (!aml) { logger->Error("Vloader: interface AML tidak ditemukan, berhenti."); return; }
+    if (!aml) { logger->Error("Vloader: interface AML not found, stopped."); return; }
     RunDiagnostic("OnModLoad");
     if (!g_DelayedStarted)
     {

@@ -13,22 +13,22 @@ inline bool IsModelExt(const std::string& extLower)
 inline const char* UnsupportedReason(const std::string& extLower)
 {
     if (extLower == ".col")
-        return "collision .col belum didukung (collision stok tetap dipakai)";
+        return "collision .col is not supported yet (stock collision stays in use)";
     if (extLower == ".ipl" || extLower == ".ide")
-        return "penempatan map .ipl/.ide belum didukung (hanya replace model bernama sama)";
+        return "map placement .ipl/.ide is not supported yet (same-name model replacement only)";
     if (extLower == ".img")
-        return "arsip .img belum didukung (ekstrak DFF/TXD-nya ke folder kategori)";
+        return ".img archives are not supported yet (extract the DFF/TXD files into a category folder)";
     if (extLower == ".rar" || extLower == ".zip" || extLower == ".7z")
-        return "arsip belum diekstrak mesin (ekstrak dulu, taruh DFF/TXD di folder kategori)";
+        return "archives are not extracted by the engine (extract first, put DFF/TXD in a category folder)";
     if (extLower == ".asi" || extLower == ".cleo" || extLower == ".cs" ||
         extLower == ".s")
-        return "script .asi/CLEO belum didukung";
+        return ".asi/CLEO scripts are not supported yet";
     if (extLower == ".ifp")
-        return "anim .ifp tempatnya di vloader/anim/, bukan folder model";
+        return "anim .ifp files belong in vloader/anim/, not a model folder";
     if (extLower == ".fxp" || extLower == ".fxs")
-        return "effect .fxp/.fxs tempatnya di vloader/effect/, bukan folder model";
+        return "effect .fxp/.fxs files belong in vloader/effect/, not a model folder";
     if (extLower == ".dat" || extLower == ".cfg")
-        return "file data tempatnya di vloader/data/ (yang diterapkan baru timecyc/colorcycle)";
+        return "data files belong in vloader/data/ (only timecyc/colorcycle are applied so far)";
     return "";
 }
 

@@ -32,7 +32,15 @@ written as files.
    `Android/media/<client-package>/monetloader/vloader/`.
 3. Put mods per category, for example `vloader/vehicle/benson.dff` +
    `benson.txd` (or a `vehicle/benson/` folder containing PNG files).
-4. Fully restart the game. Check `vloader/status.txt` and the log on failure.
+4. Fully restart the game. Check `vloader/status.ini` and the log on failure.
+
+## Advanced config keys
+- `effect_fxs=0`: keep `.fxs` loading disabled (safe default; not proven).
+- `redirect_delay_sec=15`: legacy fallback for `late_delay_sec` when that key is absent.
+- `offline_delay_sec=20`: delay before the offline autotest starts.
+- `offline_interval_sec=8`: interval between offline autotest spawns.
+- `offline_max=0`: maximum offline autotest models (`0` means no explicit cap).
+- `offline_only=`: optional comma-separated model-name filter for the offline autotest.
 
 ## Build
 See [BUILD.md](BUILD.md). In short: NDK r27c, `ndk-build` at the
