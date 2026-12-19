@@ -1,5 +1,3 @@
- 
-
 #ifndef __GETINTERFACE_H
 #define __GETINTERFACE_H
 
@@ -46,4 +44,4 @@ inline void RegisterInterface(const char* szInterfaceName, void* pInterface)
     _RegInterface(szInterfaceName, pInterface);
 }
 
-#endif 
+#endif

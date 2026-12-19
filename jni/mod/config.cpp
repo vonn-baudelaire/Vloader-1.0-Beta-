@@ -27,11 +27,10 @@ ConfigEntry* Config::pLastEntry = NULL;
 Config::Config(const char* szName)
 {
     #if !defined(__AML) && defined(_ICFG)
-        
+
         m_pICFG = (ICFG*)GetInterface("AMLConfig");
     #else
-        
-        
+
         m_pICFG = icfg;
     #endif
     m_iniMyConfig = m_pICFG->InitIniPointer();
@@ -55,7 +54,7 @@ void Config::Init()
 void Config::Save()
 {
     if(!m_bInitialized || !m_bValueChanged) return;
-    
+
     m_bValueChanged = false;
     m_pICFG->GenerateToOutputStream(m_iniMyConfig, m_szName);
 }
@@ -69,14 +68,14 @@ ConfigEntry* Config::Bind(const char* szKey, const char* szDefaultValue, const c
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     strxcpy(pRet->m_szDefaultValue, szDefaultValue, sizeof(pRet->m_szDefaultValue));
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
         pRet->m_bNotDefaultValue = false;
         pRet->SetString(szDefaultValue);
     }
-    else 
+    else
     {
         bool bShouldChange = !pRet->m_pBoundCfg->m_bValueChanged;
         pRet->SetString(tryToGetValue);
@@ -97,7 +96,7 @@ ConfigEntry* Config::Bind(const char* szKey, int nDefaultValue, const char* szSe
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%d", nDefaultValue);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -125,7 +124,7 @@ ConfigEntry* Config::Bind(const char* szKey, float flDefaultValue, const char* s
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%f", flDefaultValue);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -153,7 +152,7 @@ ConfigEntry* Config::Bind(const char* szKey, bool bDefaultValue, const char* szS
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     pRet->m_szDefaultValue[0] = bDefaultValue ? '1' : '0'; pRet->m_szDefaultValue[1] = 0;
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -181,7 +180,7 @@ ConfigEntry* Config::Bind(const char* szKey, rgba_t clr, const char* szSection)
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%d %d %d %d", (int)clr.r, (int)clr.g, (int)clr.b, (int)clr.a);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -203,7 +202,7 @@ ConfigEntry* Config::Bind(const char* szKey, rgba_t clr, const char* szSection)
 const char* Config::GetString(const char* szKey, const char* szDefaultValue, const char* szSection)
 {
     if(!m_bInitialized) return NULL;
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -225,7 +224,7 @@ int Config::GetInt(const char* szKey, int nDefaultValue, const char* szSection)
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%d", nDefaultValue);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -250,7 +249,7 @@ float Config::GetFloat(const char* szKey, float flDefaultValue, const char* szSe
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%f", flDefaultValue);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -275,7 +274,7 @@ bool Config::GetBool(const char* szKey, bool bDefaultValue, const char* szSectio
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     pRet->m_szDefaultValue[0] = bDefaultValue ? '1' : '0'; pRet->m_szDefaultValue[1] = 0;
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -297,7 +296,7 @@ rgba_t Config::GetColor(const char* szKey, rgba_t clr, const char* szSection)
     strxcpy(pRet->m_szMySection, szSection, sizeof(pRet->m_szMySection));
     strxcpy(pRet->m_szMyKey, szKey, sizeof(pRet->m_szMyKey));
     snprintf(pRet->m_szDefaultValue, sizeof(pRet->m_szDefaultValue), "%d %d %d %d", (int)clr.r, (int)clr.g, (int)clr.b, (int)clr.a);
-    
+
     const char* tryToGetValue = m_pICFG->GetValueFrom(m_iniMyConfig, szSection, szKey);
     if(tryToGetValue[0] == 0)
     {
@@ -312,7 +311,6 @@ rgba_t Config::GetColor(const char* szKey, rgba_t clr, const char* szSection)
     Save();
     return pRet->ParseColor();
 }
-
 
 bool Config::HasSection(const char* szSection)
 {
@@ -339,16 +337,14 @@ void Config::GetString(char* out, size_t outLen, const char* szKey, const char* 
     strxcpy(out, GetString(szKey, szDefaultValue, szSection), outLen);
 }
 
-
-
 void ConfigEntry::SetString(const char* newValue)
 {
     if(m_bLoadedData && str_equal(newValue, m_szValue)) return;
-    
+
     strxcpy(m_szValue, newValue, sizeof(m_szValue)-1); m_szValue[sizeof(m_szValue)-1] = 0;
     m_nIntegerValue = atoi(m_szValue);
     m_fFloatValue = (float)atof(m_szValue);
-    
+
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 
@@ -363,11 +359,11 @@ void ConfigEntry::GetString(char* str, size_t len)
 void ConfigEntry::SetFloat(float newValue)
 {
     if(m_bLoadedData && m_fFloatValue == newValue) return;
-    
+
     m_fFloatValue = newValue;
     m_nIntegerValue = (int)newValue;
     snprintf(m_szValue, sizeof(m_szValue), "%f", newValue);
-    
+
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 
@@ -377,11 +373,11 @@ void ConfigEntry::SetFloat(float newValue)
 void ConfigEntry::SetInt(int newValue)
 {
     if(m_bLoadedData && m_nIntegerValue == newValue) return;
-    
+
     m_fFloatValue = (float)newValue;
     m_nIntegerValue = newValue;
     snprintf(m_szValue, sizeof(m_szValue), "%d", newValue);
-    
+
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 
@@ -391,11 +387,11 @@ void ConfigEntry::SetInt(int newValue)
 void ConfigEntry::SetBool(bool newValue)
 {
     if(m_bLoadedData && m_nIntegerValue == (newValue ? 1 : 0)) return;
-    
+
     m_fFloatValue = (newValue ? 1.0f : 0.0f);
     m_nIntegerValue = (newValue ? 1 : 0);
     m_szValue[0] = (newValue ? '1' : '0'); m_szValue[1] = 0;
-    
+
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 
@@ -428,7 +424,7 @@ rgba_t ConfigEntry::ParseColor()
             m_ColorValue = rgba_t{(unsigned char)(255*fr),(unsigned char)(255*fg),(unsigned char)(255*fb),255};
         }
     }
-    
+
     return m_ColorValue;
 }
 
@@ -438,9 +434,7 @@ void ConfigEntry::SetColor(rgba_t clr, bool asFloat)
     m_fFloatValue = (float)clr.r;
     if(asFloat) snprintf(m_szValue, sizeof(m_szValue), "%.3f %.3f %.3f %.3f", (float)(clr.r/255.0f), (float)(clr.g/255.0f), (float)(clr.b/255.0f), (float)(clr.a/255.0f));
     else snprintf(m_szValue, sizeof(m_szValue), "%d %d %d %d", (int)clr.r, (int)clr.g, (int)clr.b, (int)clr.a);
-    
-    
-    
+
     m_pBoundCfg->m_bValueChanged = true;
     m_bLoadedData = true;
 

@@ -1,19 +1,13 @@
-
-
-
-
-
-
 #include <mod/amlmod.h>
 #include <mod/logger.h>
-#include "lazy_map.h" 
-#include "effect_logic.h" 
-#include "timecyc_logic.h" 
-#include "perf_logic.h" 
-#include "anim_logic.h" 
-#include "texfind_chain.h" 
-#include "live_reload.h" 
-#include "scan_logic.h" 
+#include "lazy_map.h"
+#include "effect_logic.h"
+#include "timecyc_logic.h"
+#include "perf_logic.h"
+#include "anim_logic.h"
+#include "texfind_chain.h"
+#include "live_reload.h"
+#include "scan_logic.h"
 #include <string_view>
 
 #include <algorithm>
@@ -41,7 +35,7 @@
 #include <thread>
 #include <unistd.h>
 #include <vector>
-#include <zlib.h> 
+#include <zlib.h>
 
 MYMOD(net.von.vloader, Vloader, 1.0, VoN)
 
@@ -60,11 +54,9 @@ static std::string g_ProcessCmdline;
 static std::string g_ChosenMonetloader;
 static std::string g_VloaderDir;
 static std::string g_SkinsDir;
-static std::string g_FallbackDir; 
+static std::string g_FallbackDir;
 static std::vector<std::string> g_LogPaths;
 static std::vector<std::string> g_EarlyLog;
-
-
 
 static std::string ToLower(std::string s)
 {
@@ -123,8 +115,7 @@ static bool MkdirRecursive(const std::string& path)
             cur = (cur == "/" || cur.empty()) ? cur + part : cur + "/" + part;
             if (mkdir(cur.c_str(), 0755) != 0 && errno != EEXIST)
             {
-                
-                
+
             }
         }
         if (slash == std::string::npos) break;
@@ -157,8 +148,7 @@ static std::string ReadWholeFile(const std::string& path, size_t maxBytes = 6553
 
 static std::string NowString()
 {
-    
-    
+
     thread_local std::time_t cachedT = 0;
     thread_local std::string cached;
     std::time_t t = std::time(nullptr);
@@ -187,15 +177,6 @@ static std::string ReadCmdline()
     while (!raw.empty() && raw.back() == ' ') raw.pop_back();
     return raw;
 }
-
-
-
-
-
-
-
-
-
 
 static std::string g_LogBuffer;
 static bool g_VerboseLog = false;
@@ -255,8 +236,6 @@ static void FlushEarlyLog()
     FlushLogLocked();
 }
 
-
-
 struct Candidate
 {
     std::string monetloaderPath;
@@ -287,8 +266,7 @@ static void ParseDataPath()
         g_PackageDerived = g_DataPath.substr(pkgStart,
             pkgEnd == std::string::npos ? std::string::npos : pkgEnd - pkgStart);
     }
-    
-    
+
 }
 
 static std::vector<std::string> BuildCandidatePaths()
@@ -302,16 +280,16 @@ static std::vector<std::string> BuildCandidatePaths()
 
     const std::string media = g_StorageRoot + "/Android/media/";
     if (!g_PackageDerived.empty()) add(media + g_PackageDerived + "/monetloader");
-    
+
     {
         std::string first = g_ProcessCmdline.substr(0, g_ProcessCmdline.find(' '));
         size_t colon = first.find(':');
         if (colon != std::string::npos) first = first.substr(0, colon);
         if (first.find('.') != std::string::npos) add(media + first + "/monetloader");
-    }     
-    add(media + "sampfile/monetloader");                  
-    add(media + "com.rockstargames.gtasa/monetloader");   
-    
+    }
+    add(media + "sampfile/monetloader");
+    add(media + "com.rockstargames.gtasa/monetloader");
+
     if (!g_DataPath.empty()) add(g_DataPath + "/monetloader");
     if (!g_PackageDerived.empty())
         add(g_StorageRoot + "/Android/data/" + g_PackageDerived + "/monetloader");
@@ -348,9 +326,7 @@ static void ProbeCandidates()
 
 static std::string ChooseMonetloader()
 {
-    
-    
-    
+
     if (!g_PackageDerived.empty())
         return g_StorageRoot + "/Android/media/" + g_PackageDerived + "/monetloader";
     for (const Candidate& c : g_Candidates)
@@ -361,22 +337,17 @@ static std::string ChooseMonetloader()
     return g_StorageRoot + "/Android/media/monetloader";
 }
 
-
-
 struct SkinInfo
 {
     bool dff = false;
     bool txd = false;
     bool png = false;
-    std::string dir;      
-    std::string category; 
+    std::string dir;
+    std::string category;
 };
-static std::map<std::string, std::string> g_SkinDirs; 
-
+static std::map<std::string, std::string> g_SkinDirs;
 
 static std::map<std::string, std::string> g_SkinFileDirs;
-
-
 
 static std::map<std::string, std::string> g_IgnoredFiles;
 static void NoteIgnoredFile(const std::string& relPath, const std::string& reason)
@@ -402,9 +373,7 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
         std::string full = Join(dirPath, name);
         if (depth > 0 && IsDir(full))
         {
-            
-            
-            
+
             ScanSkinDir(full, rel.empty() ? name : rel + "/" + name,
                         category, skins, dffCount, txdCount, pngCount,
                         depth - 1);
@@ -424,9 +393,7 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
                                 (rel.empty() ? name : rel + "/" + name), why);
             continue;
         }
-        
-        
-        
+
         {
             size_t slash = rel.rfind('/');
             std::string parent = slash == std::string::npos
@@ -435,10 +402,7 @@ static void ScanSkinDir(const std::string& dirPath, const std::string& rel,
                 !vloader_scan::PngIsModelEntry(base, ToLower(parent)))
                 continue;
         }
-        
-        
-        
-        
+
         if (skins.count(base) &&
             ((skins[base].category == "environment" && category == "environment") ||
              (skins[base].category == "toys" && category == "toys")) &&
@@ -472,22 +436,14 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
 {
     std::map<std::string, SkinInfo> skins;
     dffCount = txdCount = pngCount = 0;
-    
-    
-    
-    
-    
-    
+
     const struct { const char* folder; const char* category; } cats[] = {
         {"skin", "skin"}, {"skins", "skin"},
         {"vehicle", "vehicle"}, {"weapon", "weapon"},
         {"object", "environment"}, {"environment", "environment"},
         {"toys", "toys"},
     };
-    
-    
-    
-    
+
     if (DIR* root = opendir(g_VloaderDir.c_str()))
     {
         struct dirent* entry = nullptr;
@@ -500,7 +456,7 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
             size_t dot = lower.rfind('.');
             if (dot == std::string::npos) continue;
             std::string ext = lower.substr(dot);
-            if (lower == "logo.png") continue; 
+            if (lower == "logo.png") continue;
             if (vloader_scan::IsModelExt(ext))
                 NoteIgnoredFile(name,
                     "di root vloader/, pindah ke folder kategori "
@@ -517,18 +473,12 @@ static std::map<std::string, SkinInfo> ScanSkins(int& dffCount, int& txdCount, i
         if (IsDir(dir))
             ScanSkinDir(dir, "", c.category, skins, dffCount, txdCount, pngCount);
     }
-    
-    
-    
-    
-    
+
     for (const auto& kv : skins)
         if (kv.second.dff)
             MkdirRecursive(Join(Join(g_VloaderDir, kv.second.category), kv.first));
     return skins;
 }
-
-
 
 struct LibInfo
 {
@@ -549,7 +499,7 @@ static LibInfo ProbeLib(const char* name)
 
 static void LogMapsMatches()
 {
-    if (!g_VerboseLog) return; 
+    if (!g_VerboseLog) return;
     std::string maps = ReadWholeFile("/proc/self/maps", 1 << 20);
     const char* needles[] = {"libGTASA", "samp", "SAMP", "libAML", "monet", "libVloader"};
     std::vector<std::string> seen;
@@ -577,16 +527,6 @@ static void LogMapsMatches()
     }
     if (seen.empty()) VLogV("maps: tidak ada libGTASA/libsamp/libAML/monet yang cocok");
 }
-
-
-
-
-
-
-
-
-
-
 
 struct StreamingInfoLayout
 {
@@ -634,9 +574,6 @@ typedef void (*EntitySetModelIndexFn)(void* entity, unsigned int modelId);
 typedef void (*EntityDeleteRwObjectFn)(void* entity);
 typedef void (*GameProcessFn)();
 
-
-
-
 struct PoolLayout {
     void* objects;
     uint8_t* flags;
@@ -655,9 +592,9 @@ static RequestModelFn     g_RequestModel = nullptr;
 static RequestModelFn     g_OrigRequestModel = nullptr;
 static RemoveModelFn      g_OrigRemoveModel = nullptr;
 static bool g_DiagHookInstalled = false;
-static std::map<int, std::string> g_DiagVloaderIds; 
-static std::map<int, std::string> g_DiagVloaderCats; 
-static std::map<int, void*> g_DiagModelInfoPtrs; 
+static std::map<int, std::string> g_DiagVloaderIds;
+static std::map<int, std::string> g_DiagVloaderCats;
+static std::map<int, void*> g_DiagModelInfoPtrs;
 static void LogModelInfoFields(const char* when, const std::string& name,
                                int id, void* info);
 static LoadAllRequestedModelsFn g_OrigLoadAllRequestedModels = nullptr;
@@ -676,12 +613,10 @@ static PedSetModelIndexFn g_OrigPedSetModelIndex = nullptr;
 static PedDeleteRwObjectFn g_PedDeleteRwObject = nullptr;
 static bool g_PedHookInstalled = false;
 
-
-
 static std::atomic<int> g_PlayerModelId{-1};
 static std::atomic<void*> g_PlayerPedPtr{nullptr};
 static std::atomic<int> g_PlayerSkinForceCount{0};
-static std::atomic<int> g_PlayerSkinForceLast{0}; 
+static std::atomic<int> g_PlayerSkinForceLast{0};
 
 static void** g_PedPoolVar = nullptr;
 static void** g_VehiclePoolVar = nullptr;
@@ -691,7 +626,7 @@ static void** g_DummyPoolVar = nullptr;
 static PoolGetFn g_GetPed = nullptr;
 static PoolGetFn g_GetVehicle = nullptr;
 static PoolGetFn g_GetObject = nullptr;
-static PoolGetFn g_GetBuilding = nullptr; 
+static PoolGetFn g_GetBuilding = nullptr;
 static PoolGetFn g_GetDummy = nullptr;
 static WeaponModelFn g_OrigAddWeaponModel = nullptr;
 static WeaponModelFn g_OrigRemoveWeaponModel = nullptr;
@@ -710,7 +645,7 @@ static std::atomic<int> g_HeavyBuildingStride{0};
 static std::atomic<int> g_HeavyDummyStride{0};
 static std::atomic<int> g_HeavyLastModel{-1};
 static std::atomic<int> g_HeavyLastEntities{0};
-static std::atomic<int> g_HeavyLastResult{0}; 
+static std::atomic<int> g_HeavyLastResult{0};
 static std::mutex g_WeaponTrackMutex;
 static std::map<void*, int> g_WeaponModelByPed;
 static std::map<void*, int> g_TrackedCars;
@@ -733,67 +668,46 @@ static uintptr_t          g_GtasaBase = 0;
 static std::string g_ImgPath;
 static bool g_ImgBuilt = false;
 
-
-
-
-
-
 static std::atomic<bool> g_PrepStarted{false};
 static std::atomic<bool> g_PrepDone{false};
 static std::atomic<long long> g_PrepMs{0};
 static std::atomic<int> g_ImgCacheHit{0};
 static bool g_TexCallbackInstalled = false;
-static long long g_ImgFileBytes = 0; 
-static long long g_ImgPadBytes = 0;  
+static long long g_ImgFileBytes = 0;
+static long long g_ImgPadBytes = 0;
 static bool g_HookInstalled = false;
 static bool g_Applied = false;
-static bool g_AnyApplied = false; 
-
-
-
-
-
+static bool g_AnyApplied = false;
 
 static bool g_VehicleEarlyDone = false;
 static bool g_WeaponEarlyDone = false;
-static bool g_ToysEarlyDone = false; 
-static bool g_EnvEarlyDone = false; 
+static bool g_ToysEarlyDone = false;
+static bool g_EnvEarlyDone = false;
 static bool g_LateRedirectDone = false;
 
-
-
-
-
-
-
-
 static std::atomic<bool> g_RedirectPending{false};
-static std::atomic<int> g_RedirectSource{0}; 
+static std::atomic<int> g_RedirectSource{0};
 static std::atomic<bool> g_GameHookInstalled{false};
-static std::atomic<bool> g_RedirectFallbackUsed{false}; 
+static std::atomic<bool> g_RedirectFallbackUsed{false};
 static int  g_ImageIndex = -1;
 static int  g_LoadCdCalls = 0;
 static std::map<std::string, bool>        g_ConfigEnabled;
 static std::map<std::string, std::string> g_ConfigRaw;
-static std::map<std::string, std::string> g_SkinState;    
-static std::map<std::string, uint32_t>    g_ExpectedPosn; 
-static std::map<std::string, uint32_t>    g_ExpectedSize; 
-
-
-
-
+static std::map<std::string, std::string> g_SkinState;
+static std::map<std::string, uint32_t>    g_ExpectedPosn;
+static std::map<std::string, uint32_t>    g_ExpectedSize;
 
 static std::atomic<bool> g_LiveModel{true}, g_LiveHudMap{true};
 static std::atomic<bool> g_LiveEffect{true}, g_LiveAnim{true};
 static std::atomic<bool> g_LiveData{true};
-static std::atomic<int> g_LiveReloadPending{0}; 
+static std::atomic<int> g_LiveReloadPending{0};
 static std::atomic<int> g_LiveReloadCount[5];
 static std::mutex g_DisabledMutex;
 static std::set<std::string> g_DisabledItems;
 static std::atomic<int> g_DisabledCount{0};
 static bool ItemDisabled(const std::string& id)
 {
-    
+
     if (!vloader_live::DisabledIdAllowed25(id)) return false;
     if (g_DisabledCount.load(std::memory_order_relaxed) == 0) return false;
     std::lock_guard<std::mutex> lk(g_DisabledMutex);
@@ -813,10 +727,9 @@ static bool LiveRowEnabled(int row)
 
 struct OrigStreamInfo { int id = -1; uint8_t image = 0;
                         uint32_t cdPosn = 0, cdSize = 0; };
-static std::map<std::string, OrigStreamInfo> g_OrigStream; 
-static std::set<std::string> g_PendingModelRestore; 
-static void ExecuteLiveReload(int row); 
-
+static std::map<std::string, OrigStreamInfo> g_OrigStream;
+static std::set<std::string> g_PendingModelRestore;
+static void ExecuteLiveReload(int row);
 
 static std::map<std::string, SkinInfo> g_LastSkins;
 static int g_LastDff = 0, g_LastTxd = 0, g_LastPng = 0;
@@ -886,7 +799,7 @@ static bool ResolveGameSymbols()
 static StreamingInfoLayout* InfoForModel(int modelId)
 {
     if (!g_GtasaBase || modelId < 0 || modelId > 30000) return nullptr;
-    
+
     StreamingInfoLayout* array =
         *reinterpret_cast<StreamingInfoLayout**>(g_GtasaBase + kAddrInfoForModel);
     if (!array) return nullptr;
@@ -943,7 +856,7 @@ static void EnsureDefaultConfig()
 static void ParseConfig()
 {
     g_ConfigEnabled.clear();
-    g_ConfigRaw.clear(); 
+    g_ConfigRaw.clear();
     std::string cfg = ReadWholeFile(Join(g_VloaderDir, "config.ini"), 8192);
     size_t pos = 0;
     while (pos < cfg.size())
@@ -1013,25 +926,10 @@ static int ConfigInt(const char* key, int def)
     return v;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 [[maybe_unused]] static bool CategoryAllowed(const std::string& category)
 {
     if (category == "weapon") return ConfigInt("allow_weapon", 1) != 0;
-    
+
     if (category == "environment")
         return ConfigInt("allow_environment",
                          ConfigInt("allow_object", 1)) != 0;
@@ -1039,13 +937,10 @@ static int ConfigInt(const char* key, int def)
     return true;
 }
 
-
-
 static std::string ReadSkinFile(const std::string& fileNameLower)
 {
     std::string base = fileNameLower.substr(0, fileNameLower.rfind('.'));
-    
-    
+
     auto fit = g_SkinFileDirs.find(fileNameLower);
     auto dit = g_SkinDirs.find(base);
     std::string fileDir = vloader_scan::ChooseSkinDir(
@@ -1056,7 +951,7 @@ static std::string ReadSkinFile(const std::string& fileNameLower)
         std::string data = ReadWholeFile(
             Join(fileDir, fileNameLower), 64u << 20);
         if (data.size() >= 12) return data;
-        
+
         DIR* d2 = opendir(fileDir.c_str());
         if (d2)
         {
@@ -1092,19 +987,6 @@ static std::string ReadSkinFile(const std::string& fileNameLower)
     return data;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 static int g_DffStripped = 0;
 static bool SanitizeChunk(const std::string& d, size_t off, size_t end,
                           std::string& out, int depth)
@@ -1115,35 +997,30 @@ static bool SanitizeChunk(const std::string& d, size_t off, size_t end,
     memcpy(&size, d.data() + off + 4, 4);
     memcpy(&ver, d.data() + off + 8, 4);
     if (off + 12 + size > end) return false;
-    
-    
-    
-    
-    
-    
+
     static const uint32_t kStrip[] = {
-        0x253F2F6, 
-        0x253F2FC, 
-        0x00000120, 
+        0x253F2F6,
+        0x253F2FC,
+        0x00000120,
     };
     for (uint32_t t : kStrip)
     {
         if (type == t)
         {
             g_DffStripped++;
-            return true; 
+            return true;
         }
     }
     static const uint32_t kContainers[] = {
-        0x10, 
-        0x0E, 
-        0x0F, 
-        0x14, 
-        0x1A, 
-        0x08, 
-        0x07, 
-        0x06, 
-        0x03, 
+        0x10,
+        0x0E,
+        0x0F,
+        0x14,
+        0x1A,
+        0x08,
+        0x07,
+        0x06,
+        0x03,
     };
     bool container = false;
     for (uint32_t c : kContainers) if (c == type) container = true;
@@ -1187,32 +1064,6 @@ static std::string SanitizeDff(const std::string& data, const std::string& fileN
     return out;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static int g_EnvCompactModels = 0;
 static int g_EnvCompactVertsOld = 0;
 static int g_EnvCompactVertsNew = 0;
@@ -1232,25 +1083,6 @@ static void WrChunkHeader(std::string& out, uint32_t type, uint32_t size,
 {
     Wr32(out, type); Wr32(out, size); Wr32(out, ver);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 struct EnvXform
 {
@@ -1280,7 +1112,7 @@ static EnvXform EnvXformForVariant(int variant)
         x.removePrelit = x.addNormals = true;
         break;
     case 7: x.removePrelit = x.addNormals = true; break;
-    default: break; 
+    default: break;
     }
     return x;
 }
@@ -1299,8 +1131,6 @@ static const char* EnvVariantName(int variant)
     }
 }
 
-
-
 static bool CompactGeometryChunk(const std::string& d, size_t off,
                                  std::string& out, const EnvXform& xf)
 {
@@ -1308,7 +1138,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     uint32_t ver = Rd32At(d, off + 8);
     if (type != 0x0F || off + 12 + size > d.size()) return false;
     size_t end = off + 12 + size;
-    
+
     struct Kid { uint32_t type, size, ver; size_t off; };
     std::vector<Kid> kids;
     for (size_t cur = off + 12; cur < end; )
@@ -1331,15 +1161,15 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     if (st->size < 16) return false;
     uint32_t fmt = Rd32At(d, base), ntri = Rd32At(d, base + 4);
     uint32_t nvert = Rd32At(d, base + 8), nmorph = Rd32At(d, base + 12);
-    if (fmt & 0x01000000) return false; 
+    if (fmt & 0x01000000) return false;
     if (!nvert || !ntri || !nmorph || nmorph > 16) return false;
-    
+
     if (nvert > (1u << 20) || ntri > (1u << 20)) return false;
     uint32_t uvsets = (fmt >> 16) & 0xFF;
     if (!uvsets && (fmt & 0x80)) uvsets = 2;
     else if (!uvsets && (fmt & 0x04)) uvsets = 1;
     if (uvsets > 8) return false;
-    
+
     size_t expect = 16;
     size_t prelitOff = 0, uvOff = 0, triOff = 0;
     if (fmt & 0x08) { prelitOff = expect; expect += (size_t)nvert * 4; }
@@ -1356,13 +1186,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
                   (hasN ? (size_t)nvert * 12 : 0);
     }
     if (expect != st->size) return false;
-    
-    
-    
-    
-    
-    
-    
+
     int binmeshIdx = -1;
     int nightIdx = -1;
     std::vector<Kid> extKids;
@@ -1373,14 +1197,14 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             if (cur + 12 > ext->off + 12 + ext->size) return false;
             Kid k{Rd32At(d, cur), Rd32At(d, cur + 4), Rd32At(d, cur + 8), cur};
             if (cur + 12 + k.size > ext->off + 12 + ext->size) return false;
-            if (k.type == 0x116) return false; 
+            if (k.type == 0x116) return false;
             if (k.type == 0x50E) binmeshIdx = (int)extKids.size();
             if (k.type == 0x253F2F9) nightIdx = (int)extKids.size();
             extKids.push_back(k);
             cur += 12 + k.size;
         }
     }
-    
+
     std::vector<char> referenced(nvert, 0);
     struct Tri { uint16_t v2, v1, mat, v3; };
     std::vector<Tri> tris(ntri);
@@ -1458,7 +1282,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
                     xf.stripBinMesh || xf.addNormals || xf.removePrelit;
     if (newVert == nvert && !matFixNeeded && !anyXform) return false;
     if (!newVert) return false;
-    
+
     size_t nightColorOff = 0;
     bool nightMagic = false;
     if (night)
@@ -1476,9 +1300,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     std::vector<uint32_t> keep;
     for (uint32_t i = 0; i < nvert; i++)
         if (referenced[i]) { remap[i] = (uint32_t)keep.size(); keep.push_back(i); }
-    
-    
-    
+
     uint32_t newFmt = fmt;
     if (xf.removePrelit) newFmt &= ~0x08u;
     if (xf.addNormals) newFmt |= 0x10u;
@@ -1510,16 +1332,11 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
     {
         size_t mo = base + morphDataOff[m];
         uint32_t hasV = Rd32At(d, mo + 16), hasN = Rd32At(d, mo + 20);
-        newStruct.append(d, mo, 16); 
+        newStruct.append(d, mo, 16);
         Wr32(newStruct, hasV);
         Wr32(newStruct, (hasN || xf.addNormals) ? 1 : 0);
         size_t p = mo + 24;
-        
-        
-        
-        
-        
-        
+
         size_t vertsOff = 0;
         bool hasVerts = false;
         if (hasV)
@@ -1537,7 +1354,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
         }
         else if (xf.addNormals)
         {
-            
+
             std::vector<std::array<double, 3>> acc(nvert, {0, 0, 0});
             if (hasVerts)
             {
@@ -1570,7 +1387,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             }
         }
     }
-    
+
     std::string newExt;
     if (ext)
     {
@@ -1581,7 +1398,7 @@ static bool CompactGeometryChunk(const std::string& d, size_t off,
             if ((xf.stripNight && k.type == 0x253F2F9) ||
                 (xf.stripMeshExt && k.type == 0x253F2FD) ||
                 (xf.stripBinMesh && k.type == 0x50E))
-                continue; 
+                continue;
             if ((int)ki == binmeshIdx)
             {
                 std::string bm;
@@ -1717,19 +1534,6 @@ static std::string EnvCompactDff(const std::string& data,
     return out;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 static int g_ToysNormalized = 0;
 static bool ToysNormChunk(std::string& d, size_t off, size_t end,
                           int depth, bool& changed)
@@ -1739,7 +1543,7 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
     memcpy(&type, d.data() + off, 4);
     memcpy(&size, d.data() + off + 4, 4);
     if (off + 12 + size > end) return false;
-    if (type == 0x0F) 
+    if (type == 0x0F)
     {
         size_t cur = off + 12, pend = off + 12 + size;
         size_t fmtOff = 0; uint32_t fmt = 0; bool binList = false;
@@ -1754,7 +1558,7 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
                 fmtOff = cur + 12;
                 memcpy(&fmt, d.data() + fmtOff, 4);
             }
-            if (ct == 0x03) 
+            if (ct == 0x03)
             {
                 size_t ecur = cur + 12, epend = cur + 12 + cs;
                 while (ecur + 12 <= epend)
@@ -1800,16 +1604,6 @@ static bool ToysNormChunk(std::string& d, size_t off, size_t end,
     return cur == pend;
 }
 
-
-
-
-
-
-
-
-
-
-
 static bool ToysStripChunk(const std::string& d, size_t off, size_t end,
                            int depth, int variant, std::string& out,
                            bool& changed)
@@ -1848,7 +1642,7 @@ static void ToysNormalizeMaterialTexture(std::string& d, size_t off,
     if (depth > 16 || off + 12 > end) return;
     uint32_t type = Rd32At(d, off), size = Rd32At(d, off + 4);
     if (off + 12 + size > end) return;
-    if (type == 0x07) 
+    if (type == 0x07)
     {
         size_t cur = off + 12, pend = off + 12 + size;
         while (cur + 12 <= pend)
@@ -1868,7 +1662,7 @@ static void ToysNormalizeMaterialTexture(std::string& d, size_t off,
         }
         return;
     }
-    if (type == 0x06) 
+    if (type == 0x06)
     {
         size_t cur = off + 12, pend = off + 12 + size;
         while (cur + 12 <= pend)
@@ -1906,7 +1700,7 @@ static std::string ToysNormalizeDff(const std::string& data,
     if (!ConfigInt("toys_normalize", 1)) return data;
     int variant = ConfigInt("toys_variant", 3);
     if (variant < 0 || variant > 4) variant = 3;
-    if (variant == 3) return data; 
+    if (variant == 3) return data;
     std::string d = data;
     bool changed = false;
     if (variant == 1 || variant == 2 || variant == 4)
@@ -1944,14 +1738,6 @@ static std::string ToysNormalizeDff(const std::string& data,
     return d;
 }
 
-
-
-
-
-
-
-
-
 static std::string SkinFilePath(const std::string& fileNameLower)
 {
     std::string base = fileNameLower.substr(0, fileNameLower.rfind('.'));
@@ -1984,7 +1770,7 @@ static uint64_t ImgInputHash(const std::map<std::string, SkinInfo>& skins)
     for (const auto& kv : g_ConfigRaw) { mix(kv.first); mix(kv.second); }
     for (const auto& kv : skins)
     {
-        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; 
+        if (!kv.second.dff || !SkinEnabled(kv.first)) continue;
         mix(kv.first); mix(kv.second.category);
         struct stat st{};
         std::string path = SkinFilePath(kv.first + ".dff");
@@ -2031,7 +1817,7 @@ static bool TryImgCache(const std::map<std::string, SkinInfo>& skins,
     struct stat st{};
     if (!StatPath(imgPath, st) || st.st_size != imgBytes || imgBytes % 2048 != 0)
         return false;
-    
+
     std::string hdr = ReadWholeFile(imgPath, 8 + 32 * ents.size());
     if (hdr.size() < 8 + 32 * ents.size() || hdr.compare(0, 4, "VER2") != 0)
         return false;
@@ -2098,24 +1884,9 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     {
         const std::string& name = kv.first;
         if (!kv.second.dff) { g_SkinState[name] = "tanpa_dff"; continue; }
-        
-        
+
         if (!SkinEnabled(name)) { g_SkinState[name] = "nonaktif"; continue; }
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         const struct { const char* ext; uint32_t chunk; bool present; } parts[1] = {
             {".dff", 0x10, kv.second.dff},
         };
@@ -2144,8 +1915,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
             if (part.chunk == 0x10 && kv.second.category == "toys" &&
                 ConfigInt("toys_variant", 3) == 3)
             {
-                
-                
+
                 en.data = data;
                 VLog("DFF %s [toys] toys_variant=3 DFF mentah tanpa transform",
                      fileName.c_str());
@@ -2170,17 +1940,12 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
         return 0;
     }
 
-    
-    
-    
-    
-    
     auto catRank = [](const std::string& c) {
         if (c == "vehicle") return 0;
         if (c == "skin") return 1;
         if (c == "weapon") return 2;
         if (c == "toys") return 4;
-        return 3; 
+        return 3;
     };
     std::sort(entries.begin(), entries.end(),
               [&](const Entry& a, const Entry& b) {
@@ -2218,24 +1983,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
         strncpy(nameBuf, en.name.c_str(), sizeof(nameBuf) - 1);
         fwrite(nameBuf, 1, 24, f);
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     g_ImgPadBytes = 0;
     static const char kZeros[2048] = {0};
     for (const auto& en : entries)
@@ -2252,8 +2000,7 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     long imgEnd = ftell(f);
     fclose(f);
     g_ImgFileBytes = imgEnd;
-    
-    
+
     if (imgEnd != static_cast<long>(sector) * 2048L)
         VLog("PERINGATAN IMG: ukuran file %ld != %ld (akhir sektor "
              "terakhir); padding sektor rusak, entri terakhir bisa "
@@ -2271,18 +2018,6 @@ static int BuildImg(const std::map<std::string, SkinInfo>& skins)
     WriteImgManifest(g_ImgPath, inputHash, entryLines);
     return static_cast<int>(entries.size());
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 static void LogModelInfoFields(const char* when, const std::string& name,
                                int id, void* info)
@@ -2332,7 +2067,7 @@ static void LogModelInfo(const char* when, const std::string& name)
         if (si)
             VLog("  StreamingInfo[%d] image=%u cdPosn=%u cdSize=%u status=%u flags=0x%X",
                  id, si->m_image, si->m_cdPosn, si->m_cdSize, si->m_status, si->m_flags);
-        
+
         auto catIt = g_LastSkins.find(name);
         if (catIt != g_LastSkins.end() &&
             (catIt->second.category == "environment" ||
@@ -2341,7 +2076,6 @@ static void LogModelInfo(const char* when, const std::string& name)
             LogModelInfoFields(when, name, id, info);
     }
 }
-
 
 static bool EntryRedirected(const std::string& fileName, int* outId, StreamingInfoLayout** outSi)
 {
@@ -2377,153 +2111,96 @@ static int CountRedirected()
     return ok;
 }
 
-
-
-
-
-
-
 struct SkinTexture { int w = 0; int h = 0; std::vector<uint8_t> rgba; };
-static std::map<std::string, SkinTexture, std::less<>> g_SkinTextures; 
+static std::map<std::string, SkinTexture, std::less<>> g_SkinTextures;
 static std::map<std::string, void*, std::less<>>       g_RwTextureCache;
 static bool g_TexturesLoaded = false;
-static int g_TxdFilesLoaded = 0;      
-static int g_EnvPlaceholders = 0;     
-
-
-
-
-
-
-
+static int g_TxdFilesLoaded = 0;
+static int g_EnvPlaceholders = 0;
 
 static std::set<std::string, std::less<>> g_ToysEnvTexNames;
 static std::atomic<int> g_ToysTexReadServed{0};
 static std::atomic<int> g_ToysTexDbServed{0};
 
-
 static std::map<std::string, std::vector<std::string>> g_ModelTexNames;
-
-
-
-
 
 static std::map<std::string, std::set<std::string>, std::less<>> g_TexOwners;
 static std::atomic<int> g_ToysMatSeen{0};
 static std::atomic<int> g_ToysMatNull{0};
 static std::atomic<int> g_ToysMatPatched{0};
-static std::atomic<int> g_ToysMatOffset{-1}; 
-
-
-
-
-
-
+static std::atomic<int> g_ToysMatOffset{-1};
 
 static int g_HudTxdFiles = 0;
 static int g_HudTextures = 0;
-
-
-
-
-
-
-
 
 static std::map<std::string, SkinTexture, std::less<>> g_HudSkinTextures;
 static std::atomic<bool> g_HudLoaded{false};
 static bool g_HudEarlyHookInstalled = false;
 static std::string g_HudCallbackAt = "belum";
 static std::atomic<int> g_HudServed{0};
-static std::atomic<int> g_HudReadServed{0};      
-static std::atomic<int> g_HudRasterSwap{0};      
-static std::atomic<int> g_HudRasterSwapFail{0};  
-static std::atomic<int> g_AnimStockExtracted{0}; 
-static std::atomic<int> g_AnimStockLoaded{0};    
-static std::atomic<int> g_HudStockCaptured{0};   
-static std::atomic<int> g_AnimReloadLoads{0};    
-static std::atomic<int> g_AnimTotalTimeFixed{0}; 
+static std::atomic<int> g_HudReadServed{0};
+static std::atomic<int> g_HudRasterSwap{0};
+static std::atomic<int> g_HudRasterSwapFail{0};
+static std::atomic<int> g_AnimStockExtracted{0};
+static std::atomic<int> g_AnimStockLoaded{0};
+static std::atomic<int> g_HudStockCaptured{0};
+static std::atomic<int> g_AnimReloadLoads{0};
+static std::atomic<int> g_AnimTotalTimeFixed{0};
 static bool g_HudReadHookInstalled = false;
-static bool g_MapGetTexHookInstalled = false; 
-static std::atomic<int> g_MapGetTexServed{0}; 
-static std::atomic<int> g_MapGetTexCalls{0}; 
-static std::atomic<int> g_MapReqCalls{0}; 
+static bool g_MapGetTexHookInstalled = false;
+static std::atomic<int> g_MapGetTexServed{0};
+static std::atomic<int> g_MapGetTexCalls{0};
+static std::atomic<int> g_MapReqCalls{0};
 static bool g_MapReqHookInstalled = false;
-static std::atomic<int> g_MapTileServed{0}; 
-static std::atomic<int> g_MapStreamCalls{0}; 
+static std::atomic<int> g_MapTileServed{0};
+static std::atomic<int> g_MapStreamCalls{0};
 static bool g_MapStreamHookInstalled = false;
-
-
-
-
-
-
-
-
 
 static std::mutex g_MapMutex;
 static std::atomic<bool> g_MapPredecodeDone{false};
 static std::atomic<int> g_MapPredecoded{0};
-static std::atomic<bool> g_MapPredecodeEnabled{false}; 
-static std::map<std::string, std::string> g_HudTextureNames; 
-
-
-
-
+static std::atomic<bool> g_MapPredecodeEnabled{false};
+static std::map<std::string, std::string> g_HudTextureNames;
 
 struct HudEntry {
     std::string name;
-    const SkinTexture* tex = nullptr; 
+    const SkinTexture* tex = nullptr;
     std::atomic<void*> rw{nullptr};
     std::atomic<bool> logged{false};
-    
-    
+
     bool isMap = false;
-    
-    
-    
-    
-    
-    
-    
+
     void* stockRw = nullptr;
     void* customRaster = nullptr;
     void* stockRaster = nullptr;
-    bool stockCaptured = false; 
-    std::atomic<long long> lastCaptureTryMs{0}; 
-    std::string requestedName;  
+    bool stockCaptured = false;
+    std::atomic<long long> lastCaptureTryMs{0};
+    std::string requestedName;
     bool hudRasterInit = false;
     bool hudShowingCustom = true;
     bool srcIsTxd = false;
     std::string srcPath;
-    std::atomic<bool> mapFailed{false}; 
+    std::atomic<bool> mapFailed{false};
 };
-
 
 static std::atomic<bool> g_MapLazy{true};
 static std::atomic<int> g_MapMaxSize{256};
-static std::atomic<long long> g_MapMaxBytes{64ll << 20}; 
+static std::atomic<long long> g_MapMaxBytes{64ll << 20};
 static std::atomic<int> g_MapIndexed{0};
-static std::atomic<int> g_MapServed{0};       
-static std::atomic<int> g_MapDecoded{0};      
+static std::atomic<int> g_MapServed{0};
+static std::atomic<int> g_MapDecoded{0};
 static std::atomic<int> g_MapFailed{0};
-static std::atomic<long long> g_MapDecodeMs{0};     
-static std::atomic<long long> g_MapDecodeMaxMs{0};  
-static std::atomic<long long> g_MapBytes{0};        
-
-
-
-
+static std::atomic<long long> g_MapDecodeMs{0};
+static std::atomic<long long> g_MapDecodeMaxMs{0};
+static std::atomic<long long> g_MapBytes{0};
 
 static std::atomic<int> g_MapDecodePer100ms{4};
 static std::atomic<int> g_MapDecodeDeferred{0};
-static vloader_perf::WindowBudget g_MapDecodeBudget; 
+static vloader_perf::WindowBudget g_MapDecodeBudget;
 static std::atomic<int> g_HudWaitMs{250};
 static std::atomic<int> g_TextureMaxSize{1024};
-static std::atomic<bool> g_DiagTexLog{false}; 
+static std::atomic<bool> g_DiagTexLog{false};
 static std::atomic<long long> g_CpuTextureBytesFreed{0};
-
-
 
 static std::set<std::string> g_HudTxdAllMap;
 static std::unordered_map<uint64_t, HudEntry> g_HudIndex;
@@ -2554,19 +2231,15 @@ typedef void* (*RwTextureSetNameFn)(void* tex, const char* name);
 typedef void* (*RwTextureSetFilterFn)(void* tex, int mode);
 typedef void* (*RwTextureAddRefFn)(void* tex);
 typedef void* (*RwTextureReadFn)(const char* name, const char* mask);
-typedef void* (*TexDbGetTextureFn)(const char* name); 
-typedef void* (*RwTexDictGetCurrentFn)(); 
-typedef void* (*RwTexDictFindNamedFn)(void* dict, const char* name); 
-
-
-
-
+typedef void* (*TexDbGetTextureFn)(const char* name);
+typedef void* (*RwTexDictGetCurrentFn)();
+typedef void* (*RwTexDictFindNamedFn)(void* dict, const char* name);
 
 static vloader_texfind::Chain g_TexFindChain;
 static std::mutex g_TexFindChainMutex;
-static std::atomic<int> g_TexFindChainServed{0}; 
-static std::atomic<int> g_TexFindFallbackServed{0}; 
-static void* HookedTexFind(const char* name); 
+static std::atomic<int> g_TexFindChainServed{0};
+static std::atomic<int> g_TexFindFallbackServed{0};
+static void* HookedTexFind(const char* name);
 static bool AddTexFindOrig(RwTextureFindFn fn)
 {
     std::lock_guard<std::mutex> lk(g_TexFindChainMutex);
@@ -2582,18 +2255,16 @@ static RwTextureSetNameFn g_RwTextureSetName = nullptr;
 static RwTextureSetFilterFn g_RwTextureSetFilter = nullptr;
 static RwTextureAddRefFn  g_RwTextureAddRef = nullptr;
 static RwTextureReadFn    g_OrigRwTextureRead = nullptr;
-static std::atomic<bool> g_HudStockCaptureBypass{false}; 
-static RwTextureSetFindFn g_OrigRwTexSetFind = nullptr; 
-static TexDbGetTextureFn  g_OrigTexDbGetTexture = nullptr; 
-static RwTexDictGetCurrentFn g_RwTexDictGetCurrent = nullptr; 
-static RwTexDictFindNamedFn  g_RwTexDictFindNamed = nullptr; 
-static std::atomic<bool> g_RwTexDictResolved{false}; 
+static std::atomic<bool> g_HudStockCaptureBypass{false};
+static RwTextureSetFindFn g_OrigRwTexSetFind = nullptr;
+static TexDbGetTextureFn  g_OrigTexDbGetTexture = nullptr;
+static RwTexDictGetCurrentFn g_RwTexDictGetCurrent = nullptr;
+static RwTexDictFindNamedFn  g_RwTexDictFindNamed = nullptr;
+static std::atomic<bool> g_RwTexDictResolved{false};
 typedef void (*RadarSectionFn)(int x, int y);
 static RadarSectionFn g_OrigRequestMapSection = nullptr;
 static RadarSectionFn g_OrigRemoveMapSection = nullptr;
 static RadarSectionFn g_OrigStreamRadarSections = nullptr;
-
-
 
 static void** g_RadarTextures = nullptr;
 static HudEntry* g_MapTileEntries[144] = {};
@@ -2607,7 +2278,6 @@ static uint16_t Rd16(const std::string& d, size_t off)
 {
     uint16_t v = 0; if (off + 2 <= d.size()) memcpy(&v, d.data() + off, 2); return v;
 }
-
 
 static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
                       int alphaMode, std::vector<uint8_t>& out)
@@ -2628,7 +2298,7 @@ static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
         const uint8_t* blk = src + (by * blocksX + bx) * blockSize;
         uint8_t alpha[16]; memset(alpha, 255, sizeof(alpha));
         const uint8_t* colorBlk = blk;
-        if (alphaMode == 2) 
+        if (alphaMode == 2)
         {
             for (int i = 0; i < 16; i++)
             {
@@ -2686,15 +2356,11 @@ static bool DecodeDxt(const uint8_t* src, size_t srcSize, int w, int h,
     return true;
 }
 
-
-
 static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
                       uint32_t rasterFormat, std::vector<uint8_t>& out)
 {
     uint32_t fmt = rasterFormat & 0x0F00;
-    
-    
-    
+
     int bpp = (fmt == 0x0500) ? 4
             : (fmt == 0x0600) ? (srcSize >= static_cast<size_t>(w) * h * 4 ? 4 : 3)
             : (fmt == 0x0400) ? 1
@@ -2713,26 +2379,26 @@ static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
         else
         {
             uint16_t c; memcpy(&c, px, 2);
-            if (fmt == 0x0200)      
+            if (fmt == 0x0200)
             {
                 dst[0]=static_cast<uint8_t>(((c>>11)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&63)*255/63);
                 dst[2]=static_cast<uint8_t>((c&31)*255/31); dst[3]=255;
             }
-            else if (fmt == 0x0300) 
+            else if (fmt == 0x0300)
             {
                 dst[0]=static_cast<uint8_t>(((c>>8)&15)*17);
                 dst[1]=static_cast<uint8_t>(((c>>4)&15)*17);
                 dst[2]=static_cast<uint8_t>((c&15)*17);
                 dst[3]=static_cast<uint8_t>(((c>>12)&15)*17);
             }
-            else if (fmt == 0x0A00) 
+            else if (fmt == 0x0A00)
             {
                 dst[0]=static_cast<uint8_t>(((c>>10)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&31)*255/31);
                 dst[2]=static_cast<uint8_t>((c&31)*255/31); dst[3]=255;
             }
-            else                    
+            else
             {
                 dst[0]=static_cast<uint8_t>(((c>>10)&31)*255/31);
                 dst[1]=static_cast<uint8_t>(((c>>5)&31)*255/31);
@@ -2743,11 +2409,6 @@ static bool DecodeRaw(const uint8_t* src, size_t srcSize, int w, int h,
     }
     return true;
 }
-
-
-
-
-
 
 static bool DecodePalette(const uint8_t* src, size_t srcSize, int w, int h,
                           int paletteBytes, std::vector<uint8_t>& out)
@@ -2772,10 +2433,8 @@ static bool DecodePalette(const uint8_t* src, size_t srcSize, int w, int h,
     return true;
 }
 
-
-
 static void CapSkinTexture(SkinTexture& tex, const std::string& label,
-                           int maxSize = 0) 
+                           int maxSize = 0)
 {
     if (tex.w <= 0 || tex.h <= 0 ||
         tex.rgba.size() < static_cast<size_t>(tex.w) * tex.h * 4) return;
@@ -2795,10 +2454,7 @@ static void CapSkinTexture(SkinTexture& tex, const std::string& label,
     tex.w = tw; tex.h = th; tex.rgba = std::move(small);
 }
 
-static std::map<std::string, std::string> g_MissingTextures; 
-
-
-
+static std::map<std::string, std::string> g_MissingTextures;
 
 static std::map<std::string, std::string> g_TexDecodeFailed;
 static void ParseTxdTextures(const std::string& skinName, const std::string& txd,
@@ -2812,10 +2468,10 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
     while (off + 12 <= txd.size())
     {
         uint32_t type = Rd32(txd, off), size = Rd32(txd, off + 4);
-        if (type == 0x16) { off += 12; continue; } 
-        if (type == 0x15 && size >= 12 + 92)       
+        if (type == 0x16) { off += 12; continue; }
+        if (type == 0x15 && size >= 12 + 92)
         {
-            size_t st = off + 24; 
+            size_t st = off + 24;
             std::string name(txd.data() + st + 8, 32);
             name = name.c_str();
             uint32_t d3d = Rd32(txd, st + 76);
@@ -2823,24 +2479,20 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             uint32_t rasterFormat = Rd32(txd, st + 72);
             int palBytesHdr = vloader_lazy::TxdPaletteBytes(rasterFormat);
             uint32_t dataSize = Rd32(txd, st + 88 + palBytesHdr);
-            
-            
-            
+
             int alphaMode = (d3d == 0x35545844 || d3d == 0x34545844) ? 1
                           : (d3d == 0x33545844 || d3d == 0x32545844) ? 2 : 0;
             bool isDxt = (d3d == 0x31545844) || alphaMode != 0;
             SkinTexture tex; tex.w = w; tex.h = h;
             const uint8_t* dataPtr =
                 reinterpret_cast<const uint8_t*>(txd.data()) + st + 92;
-            
-            
+
             bool skipLazy = skipLazyMap &&
                 (sourceIsMapDir || vloader_lazy::IsMapTextureName(name.c_str()));
             if (skipLazy)
                 VLogV("TXD %s tekstur map '%s' dilewati eager (lazy)", skinName.c_str(), name.c_str());
             int palBytes = palBytesHdr;
-            
-            
+
             bool inBounds = st + 88 + palBytes + 4 +
                 static_cast<size_t>(dataSize) <= txd.size();
             bool ok = !skipLazy && inBounds && w > 0 && h > 0 && (palBytes > 0
@@ -2870,10 +2522,7 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
             if (ok) g_TexDecodeFailed.erase(ToLower(name));
             if (ok)
             {
-                
-                
-                
-                
+
                 CapSkinTexture(tex, skinName + " tekstur '" + name + "'");
                 std::string key = ToLower(name);
                 std::map<std::string, SkinTexture, std::less<>>& dst =
@@ -2892,27 +2541,9 @@ static void ParseTxdTextures(const std::string& skinName, const std::string& txd
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-static std::map<std::string, std::string> g_PngFiles;    
-static std::map<std::string, std::string> g_PngTextures; 
-static std::map<std::string, int> g_PngModelCounts;      
-
-
-
-
-
+static std::map<std::string, std::string> g_PngFiles;
+static std::map<std::string, std::string> g_PngTextures;
+static std::map<std::string, int> g_PngModelCounts;
 
 static void ScanPngDir(const std::string& dirPath, int depth,
                        const std::string& parentName, bool countModel,
@@ -2944,7 +2575,7 @@ static std::map<std::string, std::string> ScanPngFiles()
     g_PngModelCounts.clear();
     for (const char* cat : {"skin", "skins", "vehicle", "weapon", "object", "environment", "toys"})
         ScanPngDir(Join(g_VloaderDir, cat), 3, "", true, out);
-    
+
     ScanPngDir(Join(g_VloaderDir, "textures"), 3, "", false, out);
     return out;
 }
@@ -3044,7 +2675,7 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
         else if (colorType == 4) { dst[0] = dst[1] = dst[2] = v8(0); dst[3] = v8(1); }
         else if (colorType == 2) { dst[0] = v8(0); dst[1] = v8(1); dst[2] = v8(2); }
         else if (colorType == 6) { dst[0] = v8(0); dst[1] = v8(1); dst[2] = v8(2); dst[3] = v8(3); }
-        else 
+        else
         {
             size_t idx = px[0];
             if (idx * 3 + 2 < palette.size())
@@ -3055,75 +2686,38 @@ static bool DecodePng(const std::string& name, const std::string& d, SkinTexture
     return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-static std::map<std::string, std::string> g_DataReport; 
+static std::map<std::string, std::string> g_DataReport;
 static bool g_SymTimeCycleInit = false;
 static bool g_SymHandlingLoad = false;
 static bool g_SymHandlingFilename = false;
 static std::atomic<int> g_TimecycValid{0}, g_TimecycApplied{0}, g_TimecycRows{0};
 static std::atomic<int> g_ColorcycleValid{0}, g_ColorcycleApplied{0}, g_ColorcycleRows{0};
 
-
-
-
-
-
-
 typedef void (*TimeCycleInitFn)(bool);
 static TimeCycleInitFn g_TimeCycleInitFn = nullptr;
 static std::atomic<int> g_TimecycReloadWant{0}, g_TimecycReloaded{0};
 static std::atomic<int> g_TimecycUpperApplied{0};
 
-
-
-
-
-
-
-
-
-
 typedef uintptr_t (*FileMgrOpenFn)(const char*, const char*);
 static FileMgrOpenFn g_OrigFileMgrOpen = nullptr;
 static bool g_TimecycRedirectHookInstalled = false;
-static std::string g_TimecycRedirectPath;    
+static std::string g_TimecycRedirectPath;
 static std::string g_ColorcycleRedirectPath;
 static std::atomic<int> g_TimecycRedirectCalls{0}, g_TimecycRedirectServed{0};
 static std::atomic<int> g_ColorcycleRedirectCalls{0}, g_ColorcycleRedirectServed{0};
 static std::atomic<int> g_TimecycRedirectFallback{0};
 
-
-
-
-
-
-
-
-
-
-
-
 struct AnimFileInfo {
-    std::string path;      
+    std::string path;
     std::string block;
     int animations = 0;
-    std::string names; 
+    std::string names;
     long long bytes = 0;
     bool applied = false;
-    std::string stockPath; 
+    std::string stockPath;
     bool stockSearched = false;
 };
-static std::map<std::string, AnimFileInfo> g_AnimFiles; 
+static std::map<std::string, AnimFileInfo> g_AnimFiles;
 static std::atomic<int> g_AnimScanned{0}, g_AnimValid{0}, g_AnimApplied{0};
 static std::atomic<int> g_AnimPedSkipped{0};
 static std::atomic<int> g_AnimMergedBlocks{0}, g_AnimStackedFiles{0};
@@ -3133,23 +2727,8 @@ static std::atomic<int> g_AnimStreamCalls{0}, g_AnimStreamServed{0};
 static bool g_AnimStreamHookInstalled = false;
 static bool g_SymAnimLoadFiles = false, g_SymAnimLoadFile = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef void (*AnimLoadFileFn)(const char*);
 static AnimLoadFileFn g_AnimLoadFileFn = nullptr;
-
-
 
 typedef void* (*AnimGetBlockFn)(const char*);
 typedef void* (*AnimGetAnimFn)(const char*, const void*);
@@ -3162,11 +2741,6 @@ static std::atomic<int> g_AnimDirectWant{0}, g_AnimDirectCalls{0};
 static std::atomic<int> g_AnimDirectDone{0};
 typedef void* (*RwStreamOpenFn)(int, int, const void*);
 static RwStreamOpenFn g_OrigRwStreamOpen = nullptr;
-
-
-
-
-
 
 static std::string RedirectTraversal(const std::string& target, bool bareInDataDir)
 {
@@ -3189,7 +2763,7 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
         return g_OrigFileMgrOpen(filename, mode);
     if (match.kind == vloader_timecyc::OpenKind::None)
     {
-        
+
         std::string base = vloader_anim::ClassifyAnimPath(filename, false);
         auto it = base.empty() ? g_AnimFiles.end() : g_AnimFiles.find(base);
         if (it == g_AnimFiles.end() || !g_LiveAnim.load() ||
@@ -3221,7 +2795,7 @@ static uintptr_t HookedFileMgrOpen(const char* filename, const char* mode)
     bool isTc = match.kind == vloader_timecyc::OpenKind::Timecyc;
     const std::string& target = isTc ? g_TimecycRedirectPath
                                      : g_ColorcycleRedirectPath;
-    
+
     if (!g_LiveData.load() ||
         ItemDisabled(isTc ? "data:timecyc.dat" : "data:colorcycle.dat") ||
         target.empty())
@@ -3316,14 +2890,6 @@ static std::vector<std::string> SplitLines(const std::string& text)
     return lines;
 }
 
-
-
-
-
-
-
-
-
 static void AnimRestoreDst(const std::string& dst)
 {
     std::string bak = dst + ".vloader-bak";
@@ -3367,7 +2933,7 @@ static void ScanApplyAnim()
 {
     std::string animDir = Join(g_VloaderDir, "anim");
     MkdirRecursive(animDir);
-    
+
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (handle)
     {
@@ -3395,7 +2961,7 @@ static void ScanApplyAnim()
     }
     bool allow = ConfigInt("allow_anim", 1) != 0;
     bool allowPed = ConfigInt("allow_anim_ped", 0) != 0;
-    std::map<std::string, std::string> found; 
+    std::map<std::string, std::string> found;
     if (DIR* dir = opendir(animDir.c_str()))
     {
         struct dirent* entry = nullptr;
@@ -3411,11 +2977,7 @@ static void ScanApplyAnim()
         closedir(dir);
     }
     g_AnimScanned.store((int)found.size());
-    
-    
-    
-    
-    
+
     struct AnimSrc {
         std::string base, path, content;
         vloader_anim::Result r;
@@ -3544,7 +3106,7 @@ static void ScanApplyAnim()
     int applied = 0;
     for (const auto& kv : g_AnimFiles) if (kv.second.applied) applied++;
     g_AnimApplied.store(applied);
-    
+
     if (!g_DataPath.empty())
     {
         for (const char* sub : {"anim", "ANIM"})
@@ -3579,7 +3141,7 @@ static void ScanApplyAnim()
             AnimRestoreDst(Join(Join(g_DataPath, "anim"), kv.first));
             AnimRestoreDst(Join(Join(g_DataPath, "ANIM"), upper));
         }
-    
+
     {
         int directFiles = 0;
         for (const auto& kv : g_AnimFiles)
@@ -3604,11 +3166,6 @@ static void ScanApplyAnim()
          g_AnimPedSkipped.load());
     FlushLog();
 }
-
-
-
-
-
 
 static std::atomic<bool> g_AnimStockServing{false};
 static void* HookedRwStreamOpen(int type, int access, const void* data)
@@ -3673,7 +3230,7 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
 {
     std::string dataDir = Join(g_VloaderDir, "data");
     MkdirRecursive(dataDir);
-    
+
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (handle)
     {
@@ -3691,12 +3248,6 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
         VLog("DATA data_apply=1 tapi penerapan DIGERBANG: belum terverifikasi "
              "aman di client ini, file hanya di-parse/dilaporkan");
 
-    
-    
-    
-    
-    
-    
     auto applyData = [&](const char* name, const std::string& content,
                          bool valid, int rows,
                          std::atomic<int>* appliedFlag) {
@@ -3762,12 +3313,11 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
             VLog("DATA timecyc.dat: %s", g_DataReport["timecyc"].c_str());
         }
         applyData("timecyc.dat", tc, r.valid, r.rows, &g_TimecycApplied);
-        
+
         applyData("TIMECYC.DAT", tc, r.valid, r.rows, &g_TimecycUpperApplied);
-        
-        
+
         g_TimecycRedirectPath =
-            r.valid ? Join(dataDir, "timecyc.dat") : ""; 
+            r.valid ? Join(dataDir, "timecyc.dat") : "";
         if (g_TimecycApplied.load())
             g_DataReport["timecyc"] += ", diterapkan (restart total)";
     }
@@ -3849,9 +3399,6 @@ static void ParseDataFiles(const std::map<std::string, SkinInfo>& skins)
              "vehicles.ide/weapon.dat belum ada)");
 }
 
-
-
-
 static void ScanHudTxdDir(const std::string& dirPath, int depth,
                           std::map<std::string, std::string>& out)
 {
@@ -3869,32 +3416,29 @@ static void ScanHudTxdDir(const std::string& dirPath, int depth,
         std::string lower = ToLower(name);
         if (lower.size() < 5 || lower.substr(lower.size() - 4) != ".txd")
             continue;
-        out[lower] = full; 
+        out[lower] = full;
     }
     closedir(dir);
 }
 
 static void LoadHudTextures()
 {
-    if (g_HudLoaded.exchange(true)) return; 
-    
+    if (g_HudLoaded.exchange(true)) return;
+
     std::string hudDir = Join(g_VloaderDir, "hud");
     std::map<std::string, std::string> txds;
     ScanHudTxdDir(hudDir, 3, txds);
     for (const auto& kv : txds)
     {
         bool srcMapDir = vloader_lazy::PathUnderHudMap(kv.second);
-        
-        
+
         if (g_MapLazy.load() && (srcMapDir || g_HudTxdAllMap.count(kv.second)))
         {
             g_HudTxdFiles++;
             VLog("HUD TXD map %s ter-index lazy, tidak dibaca/di-decode eager", kv.first.c_str());
             continue;
         }
-        
-        
-        
+
         struct stat tst{};
         if (g_MapLazy.load() && StatPath(kv.second, tst) &&
             tst.st_size > (32ll << 20))
@@ -3916,15 +3460,13 @@ static void LoadHudTextures()
              g_HudTextureNames.size() - before, g_HudTextureNames.size(),
              g_HudSkinTextures.size());
     }
-    
-    
-    
+
     std::map<std::string, std::string> pngs;
     ScanPngDir(hudDir, 3, "", false, pngs);
     int mapPngSkipped = 0;
     for (const auto& kv : pngs)
     {
-        
+
         if (g_MapLazy.load() &&
             (vloader_lazy::IsMapTextureName(kv.first.c_str()) ||
              vloader_lazy::PathUnderHudMap(kv.second)))
@@ -3948,22 +3490,17 @@ static void LoadHudTextures()
          "(allow_hud=1, folder hud/ + crosshair/radar/font/icons/map)",
          g_HudTxdFiles, pngs.size(), mapPngSkipped, g_HudTextures,
          g_MapLazy.load() ? 1 : 0, g_MapIndexed.load(), g_MapMaxSize.load());
-    
-    
-    
-    
-    
+
     { std::lock_guard<std::mutex> lk(g_HudReadyMutex);
       g_HudReady.store(true, std::memory_order_release); }
     g_HudReadyCv.notify_all();
 }
 
-
 static void ScanHudNames()
 {
-    
+
     g_MapLazy.store(ConfigInt("map_lazy", 1) != 0);
-    
+
     g_MapDecodePer100ms.store(vloader_perf::ClampMapDecodePer100ms(
         ConfigInt("map_decode_per_100ms", 4)));
     g_HudWaitMs.store(vloader_perf::ClampHudWaitMs(
@@ -3971,7 +3508,7 @@ static void ScanHudNames()
     g_TextureMaxSize.store(vloader_perf::ClampTextureMaxSize(
         ConfigInt("texture_max_size", 1024)));
     g_DiagTexLog.store(g_VerboseLog || ConfigInt("diag_hooks", 0) >= 2);
-    g_MapPredecodeEnabled.store(false); 
+    g_MapPredecodeEnabled.store(false);
     g_MapMaxSize.store(vloader_lazy::ClampMapMaxSize(
         ConfigInt("map_max_size", 256)));
     {
@@ -3980,7 +3517,7 @@ static void ScanHudNames()
         if (mb > (192ll << 20)) mb = 192ll << 20;
         g_MapMaxBytes.store(mb);
     }
-    if (!g_HudIndex.empty()) return; 
+    if (!g_HudIndex.empty()) return;
     std::string hudDir = Join(g_VloaderDir, "hud");
     std::map<std::string, std::string> txds; ScanHudTxdDir(hudDir, 3, txds);
     for (const auto& kv : txds)
@@ -4000,8 +3537,7 @@ static void ScanHudNames()
                     std::string low = ToLower(nm);
                     HudEntry& e = g_HudIndex[HudHash(low.c_str())];
                     e.name = low;
-                    
-                    
+
                     e.srcPath = kv.second;
                     e.srcIsTxd = true;
                     e.isMap = vloader_lazy::IsMapTextureName(low.c_str()) ||
@@ -4022,7 +3558,7 @@ static void ScanHudNames()
     {
         HudEntry& e = g_HudIndex[HudHash(kv.first.c_str())];
         e.name = kv.first;
-        e.srcPath = kv.second; 
+        e.srcPath = kv.second;
         e.srcIsTxd = false;
         e.isMap = vloader_lazy::IsMapTextureName(kv.first.c_str()) ||
                   vloader_lazy::PathUnderHudMap(kv.second);
@@ -4041,7 +3577,7 @@ static HudEntry* FindHudEntry(const char* name)
     if (!len || len > 32) return nullptr;
     auto it = g_HudIndex.find(h);
     if (it == g_HudIndex.end()) return nullptr;
-    
+
     const std::string& n = it->second.name;
     if (n.size() != len) return nullptr;
     for (size_t i = 0; i < len; i++)
@@ -4052,7 +3588,7 @@ static HudEntry* FindHudEntry(const char* name)
 static bool WaitHudReady()
 {
     if (g_HudReady.load(std::memory_order_acquire)) return true;
-    int waitMs = g_HudWaitMs.load(); 
+    int waitMs = g_HudWaitMs.load();
     if (waitMs <= 0) return false;
     std::unique_lock<std::mutex> lk(g_HudReadyMutex);
     return g_HudReadyCv.wait_for(lk, std::chrono::milliseconds(waitMs),
@@ -4062,24 +3598,14 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
 {
     if (g_TexturesLoaded) return;
     g_TexturesLoaded = true;
-    
+
     g_PngFiles = ConfigInt("png_textures", 1) ? ScanPngFiles()
                  : std::map<std::string, std::string>();
     VLog("PNG loader: %zu file .png ketemu (folder per-model semua kategori: "
          "skin/fam1/, vehicle/benson/, weapon/<model>/, "
          "environment/<model>/, toys/<model>/)",
          g_PngFiles.size());
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     std::map<std::string, bool> allTxdNames;
     for (const auto& kv : skins)
     {
@@ -4106,16 +3632,10 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
     }
     for (const auto& kv : skins)
     {
-        if (!kv.second.dff || !SkinEnabled(kv.first)) continue; 
-        
-        
+        if (!kv.second.dff || !SkinEnabled(kv.first)) continue;
+
         const std::map<std::string, bool>& txdNames = allTxdNames;
-        
-        
-        
-        
-        
-        
+
         std::string dff = ReadSkinFile(kv.first + ".dff");
         std::map<std::string, bool> missing;
         std::function<void(size_t, size_t)> walk = [&](size_t off, size_t end) {
@@ -4188,14 +3708,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
                  "(taruh <nama>.png di %s/%s/)",
                  kv.first.c_str(), missing.size(), list.c_str(),
                  kv.second.category.c_str(), kv.first.c_str());
-            
-            
-            
-            
-            
-            
-            
-            
+
             if ((kv.second.category == "environment" ||
                  kv.second.category == "toys") &&
                 ConfigInt("env_placeholder", 1))
@@ -4226,7 +3739,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
             }
         }
     }
-    
+
     for (const auto& kv : g_PngFiles)
     {
         std::string data = ReadWholeFile(kv.second, 64u << 20);
@@ -4244,7 +3757,7 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
             kv.second.find("/object/") != std::string::npos)
             g_ToysEnvTexNames.insert(kv.first);
     }
-    LoadHudTextures(); 
+    LoadHudTextures();
     VLog("Tekstur skin siap: %zu nama (%zu dari PNG, %d HUD)",
          g_SkinTextures.size(), g_PngTextures.size(), g_HudTextures);
 }
@@ -4252,29 +3765,19 @@ static void LoadSkinTextures(const std::map<std::string, SkinInfo>& skins)
 static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& tex, bool hudClamp = false, bool mapTile = false)
 {
     if (!g_RwRasterCreate || !g_RwRasterLock || !g_RwTextureCreate) return nullptr;
-    
-    
-    
+
     if (tex.w <= 0 || tex.h <= 0 ||
         tex.rgba.size() < static_cast<size_t>(tex.w) * tex.h * 4)
         return nullptr;
-    
+
     void* raster = g_RwRasterCreate(tex.w, tex.h, 32, 4 | 0x0500);
     VLogV("RwRasterCreate %s %dx%d -> %p", lowerName.c_str(), tex.w, tex.h, raster);
     if (!raster) return nullptr;
-    uint8_t* pixels = g_RwRasterLock(raster, 0, 1); 
+    uint8_t* pixels = g_RwRasterLock(raster, 0, 1);
     VLogV("RwRasterLock %s -> %p", lowerName.c_str(), pixels);
     if (!pixels) return nullptr;
     {
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         int32_t stride = 0;
         memcpy(&stride, static_cast<char*>(raster) +
                sizeof(void*) * 3 + sizeof(int32_t) * 3, 4);
@@ -4300,8 +3803,7 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
     VLogV("RwTextureCreate %s -> %p", lowerName.c_str(), texture);
     if (texture && g_RwTextureSetName)
     {
-        
-        
+
         std::string texName = (hudClamp && !mapTile)
             ? vloader_live::HudCustomTextureName22(lowerName)
             : lowerName;
@@ -4309,11 +3811,9 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
     }
     if (texture)
     {
-        
-        
-        
+
         size_t off = sizeof(void*) * 2 + sizeof(void*) * 2 + 64;
-        uint32_t addr = hudClamp ? 3u : 1u; 
+        uint32_t addr = hudClamp ? 3u : 1u;
         uint32_t fa = 2 | (addr << 8) | (addr << 12);
         memcpy(static_cast<char*>(texture) + off, &fa, 4);
     }
@@ -4323,21 +3823,12 @@ static void* CreateRwTexture(const std::string& lowerName, const SkinTexture& te
 static void PinRwTexture(void* texture)
 {
     if (!texture) return;
-    
-    
-    
-    
-    
+
     if (g_RwTextureAddRef) { g_RwTextureAddRef(texture); return; }
-    size_t off = sizeof(void*) * 4 + 64 + 4; 
+    size_t off = sizeof(void*) * 4 + 64 + 4;
     __atomic_fetch_add(reinterpret_cast<int32_t*>(static_cast<char*>(texture) + off),
-                       1, __ATOMIC_RELAXED); 
+                       1, __ATOMIC_RELAXED);
 }
-
-
-
-
-
 
 static void ReleaseCpuTexture(SkinTexture& tex)
 {
@@ -4346,13 +3837,6 @@ static void ReleaseCpuTexture(SkinTexture& tex)
         static_cast<long long>(tex.rgba.size()));
     std::vector<uint8_t>().swap(tex.rgba);
 }
-
-
-
-
-
-
-
 
 static bool DecodeOneMapPng(HudEntry* e, SkinTexture& tex, int cap)
 {
@@ -4387,7 +3871,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         VLog("MAP lazy '%s' TXD tidak bisa dibuka: %s", e->name.c_str(), e->srcPath.c_str());
         return false;
     }
-    
+
     vloader_lazy::TxdTexInfo info;
     bool found = vloader_lazy::FindTxdTexture(f, e->name.c_str(), info);
     if (!found)
@@ -4396,14 +3880,12 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         fclose(f);
         return false;
     }
-    
+
     int alphaMode = (info.d3d == 0x35545844 || info.d3d == 0x34545844) ? 1
                   : (info.d3d == 0x33545844 || info.d3d == 0x32545844) ? 2
                   : (info.d3d == 0x31545844) ? 0 : -1;
     {
-        
-        
-        
+
         static std::mutex fmtMutex;
         static std::set<uint64_t> seenFmt;
         uint64_t key = (static_cast<uint64_t>(info.d3d) << 32) |
@@ -4418,8 +3900,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
                  info.paletteBytes, info.dataSize);
         }
     }
-    
-    
+
     bool knownRaw = info.paletteBytes > 0 ||
         vloader_lazy::TxdRawBpp(info.rasterFormat, info.depth) > 0;
     if (alphaMode < 0 && !knownRaw)
@@ -4447,7 +3928,7 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
         return false;
     }
     tex.w = info.w; tex.h = info.h;
-    
+
     bool ok = info.paletteBytes > 0
         ? DecodePalette(raw.data(), raw.size(), info.w, info.h,
                         info.paletteBytes, tex.rgba)
@@ -4465,19 +3946,14 @@ static bool DecodeOneMapTxd(HudEntry* e, SkinTexture& tex, int cap)
            tex.rgba.size() >= static_cast<size_t>(tex.w) * tex.h * 4;
 }
 
-
-
 static void* ServeLazyMapLocked(HudEntry* e)
 {
     void* cached = e->rw.load(std::memory_order_relaxed);
     if (cached) return cached;
     if (e->mapFailed.load(std::memory_order_relaxed)) return nullptr;
     if (!g_RwRasterCreate || !g_RwRasterLock || !g_RwTextureCreate)
-        return nullptr; 
-    
-    
-    
-    
+        return nullptr;
+
     {
         long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -4490,8 +3966,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
     }
     auto t0 = std::chrono::steady_clock::now();
     SkinTexture tex;
-    
-    
+
     int cap = vloader_lazy::EffectiveMapCap(
         g_MapMaxSize.load(), 512, 512,
         g_MapBytes.load(), g_MapMaxBytes.load());
@@ -4502,7 +3977,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
     void* rw = ok ? CreateRwTexture(e->name, tex, true, true) : nullptr;
     long long bytes = ok ? static_cast<long long>(tex.w) * tex.h * 4 : 0;
     int tw = tex.w, th = tex.h;
-    
+
     tex.rgba.clear(); tex.rgba.shrink_to_fit();
     long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now() - t0).count();
@@ -4517,13 +3992,10 @@ static void* ServeLazyMapLocked(HudEntry* e)
         return nullptr;
     }
     e->rw.store(rw, std::memory_order_release);
-    
-    
+
     int decodedNow = g_MapDecoded.fetch_add(1) + 1;
     g_MapBytes.fetch_add(bytes);
-    
-    
-    
+
     if (g_VerboseLog || decodedNow % 32 == 0 ||
         decodedNow >= g_MapIndexed.load())
         VLog("MAP lazy '%s' %dx%d ter-decode: %lld ms, raster %lld byte (decoded=%d/%d map_bytes=%lld deferred=%d)",
@@ -4534,10 +4006,7 @@ static void* ServeLazyMapLocked(HudEntry* e)
 }
 
 static std::mutex g_TexFindMutex;
-static void* ServeEffectTexture(const char* name); 
-
-
-
+static void* ServeEffectTexture(const char* name);
 
 static bool ModelTextureAllowed(std::string_view lower)
 {
@@ -4582,20 +4051,11 @@ static void* ServeToysEnvTexture(const char* name, bool viaTexDb)
     return texture;
 }
 
-
-
-
-
-
-
-
-
-
 static bool RwTextureNameMatches19(void* tex, const std::string& lower)
 {
     if (!tex) return false;
     const char* name = reinterpret_cast<const char*>(tex) +
-                       sizeof(void*) * 4; 
+                       sizeof(void*) * 4;
     std::string got;
     for (int i = 0; i < 32 && name[i]; i++)
     {
@@ -4623,11 +4083,8 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
 {
     if (!e || e->isMap || e->stockCaptured || !stock) return false;
     void* ours = e->rw.load(std::memory_order_acquire);
-    if (stock == ours) return false; 
-    
-    
-    
-    
+    if (stock == ours) return false;
+
     (void)trusted;
     if (!RwTextureNameMatches19(stock, e->name)) return false;
     void* raster = *reinterpret_cast<void**>(stock);
@@ -4638,7 +4095,7 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
     e->stockRw = stock;
     e->stockRaster = raster;
     e->stockCaptured = true;
-    PinRwTexture(stock); 
+    PinRwTexture(stock);
     g_HudStockCaptured.fetch_add(1);
     if (e->name == "fist" || e->name == "sitem16" ||
         e->name == "radardisc")
@@ -4653,38 +4110,24 @@ static bool CaptureHudStock(HudEntry* e, void* stock, bool trusted = false)
     return true;
 }
 
-
 static void EnsureHudStockCaptured(HudEntry* e)
 {
     if (!e || e->isMap || e->stockCaptured) return;
-    
-    
+
     if (!vloader_live::HudItemToggleable25(e->name)) return;
-    if (g_HudStockCaptureBypass.load()) return; 
-    
-    
+    if (g_HudStockCaptureBypass.load()) return;
+
     long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
     long long last = e->lastCaptureTryMs.load();
     if (last && nowMs - last < 2000) return;
     e->lastCaptureTryMs.store(nowMs);
-    
-    
-    
-    
-    
+
     std::vector<std::string> cand;
     if (!e->requestedName.empty()) cand.push_back(e->requestedName);
     if (cand.empty() || cand[0] != e->name) cand.push_back(e->name);
     g_HudStockCaptureBypass.store(true);
-    
-    
-    
-    
-    
-    
-    
-    
+
     if (!g_RwTexDictResolved.exchange(true))
     {
         void* handle = aml->GetLibHandle("libGTASA.so");
@@ -4707,12 +4150,7 @@ static void EnsureHudStockCaptured(HudEntry* e)
     }
     if (g_RwTexDictFindNamed)
     {
-        
-        
-        
-        
-        
-        
+
         std::vector<void*> dicts;
         if (g_RwTexDictGetCurrent)
         {
@@ -4759,9 +4197,7 @@ static void EnsureHudStockCaptured(HudEntry* e)
                  RwTextureNameField22(fromTexDb).c_str(),
                  e->rw.load(std::memory_order_acquire));
         if (CaptureHudStock(e, fromTexDb, true)) break;
-        
-        
-        
+
         void* fromRead = g_OrigRwTextureRead
                              ? g_OrigRwTextureRead(nm.c_str(), nullptr)
                              : nullptr;
@@ -4783,13 +4219,9 @@ static void EnsureHudStockCaptured(HudEntry* e)
 }
 static void* HookedTexFind(const char* name)
 {
-    
-    
-    
-    
+
     std::unique_lock<std::mutex> texLock(g_TexFindMutex);
-    
-    
+
     static int diagTexFindCount = 0;
     if (name && diagTexFindCount < 50)
     {
@@ -4801,13 +4233,9 @@ static void* HookedTexFind(const char* name)
                               name, lowerBuf, sizeof(lowerBuf)) : -1;
     if (lowerLen > 0)
     {
-        
-        
-        
+
         std::string_view lower(lowerBuf, static_cast<size_t>(lowerLen));
-        
-        
-        
+
         auto hudIt = (g_LiveHudMap.load() &&
                       !g_HudStockCaptureBypass.load() &&
                       !ItemDisabled("hud:" + std::string(lower)) &&
@@ -4826,8 +4254,7 @@ static void* HookedTexFind(const char* name)
             auto cached = g_RwTextureCache.find(lower);
             if (cached != g_RwTextureCache.end())
             {
-                
-                
+
                 static std::unordered_set<uint64_t> loggedCache;
                 uint64_t lh = HudHash(lowerBuf);
                 if (!loggedCache.count(lh) && loggedCache.size() < 1000)
@@ -4836,8 +4263,7 @@ static void* HookedTexFind(const char* name)
                     VLog("TexFind '%s' -> tekstur Vloader (cache)", name);
                 }
                 if (isHud) { g_HudServed++;
-                    
-                    
+
                     texLock.unlock();
                     EnsureHudStockCaptured(FindHudEntry(name));
                     texLock.lock();
@@ -4854,8 +4280,7 @@ static void* HookedTexFind(const char* name)
                 g_RwTextureCache[std::string(lower)] = texture;
                 if (isHud)
                 {
-                    
-                    
+
                     if (HudEntry* e = FindHudEntry(name))
                         if (!e->isMap)
                         {
@@ -4871,9 +4296,7 @@ static void* HookedTexFind(const char* name)
             VLog("TexFind '%s' gagal buat RwTexture, fallback game", name);
         }
     }
-    
-    
-    
+
     if (name && g_MapLazy.load() && g_LiveHudMap.load())
     {
         HudEntry* e = FindHudEntry(name);
@@ -4888,10 +4311,9 @@ static void* HookedTexFind(const char* name)
             }
         }
     }
-    texLock.unlock(); 
-    if (void* fx = ServeEffectTexture(name)) return fx; 
-    
-    
+    texLock.unlock();
+    if (void* fx = ServeEffectTexture(name)) return fx;
+
     vloader_texfind::Chain chain;
     {
         std::lock_guard<std::mutex> lk(g_TexFindChainMutex);
@@ -4902,8 +4324,7 @@ static void* HookedTexFind(const char* name)
     if (orig && servedBy >= 0 &&
         servedBy < static_cast<int>(chain.size()) - 1)
     {
-        
-        
+
         g_TexFindChainServed++;
         static std::unordered_set<uint64_t> loggedChain;
         static std::mutex loggedChainMutex;
@@ -4918,13 +4339,7 @@ static void* HookedTexFind(const char* name)
     }
     if (name && !orig)
     {
-        
-        
-        
-        
-        
-        
-        
+
         int fbBy = -1;
         orig = chain.CallLower(name, &fbBy);
         const char* fbHow = orig ? "rantai lowercase" : nullptr;
@@ -4960,8 +4375,7 @@ static void* HookedTexFind(const char* name)
     }
     if (name)
     {
-        
-        
+
         static std::unordered_set<uint64_t> loggedReq;
         uint64_t lh = HudHash(name);
         if (g_DiagTexLog.load() &&
@@ -4973,14 +4387,10 @@ static void* HookedTexFind(const char* name)
     }
     if (name && !orig)
     {
-        
-        
-        
-        
+
         static std::unordered_set<uint64_t> loggedMiss;
         uint64_t lh = HudHash(name);
-        
-        
+
         if (!loggedMiss.count(lh) && loggedMiss.size() < 300)
         {
             loggedMiss.insert(lh);
@@ -4991,32 +4401,11 @@ static void* HookedTexFind(const char* name)
     return orig;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static std::map<std::string, std::string> g_EffectPngFiles; 
-static std::map<std::string, std::string> g_EffectTxdFiles; 
+static std::map<std::string, std::string> g_EffectPngFiles;
+static std::map<std::string, std::string> g_EffectTxdFiles;
 static std::vector<std::string> g_EffectFxsFiles;
 static std::vector<std::string> g_EffectFxpFiles;
-static std::unordered_set<std::string> g_EffectNames; 
+static std::unordered_set<std::string> g_EffectNames;
 static std::map<std::string, SkinTexture, std::less<>> g_EffectTextures;
 static std::map<std::string, void*, std::less<>> g_EffectRwCache;
 static std::mutex g_EffectMutex;
@@ -5065,12 +4454,10 @@ static void ScanEffectDir(const std::string& dirPath, int depth)
     closedir(dir);
 }
 
-
-
 static void ScanEffectNames()
 {
     if (g_EffectScanDone.exchange(true)) return;
-    
+
     ScanEffectDir(Join(g_VloaderDir, "effect"), 3);
     ScanEffectDir(Join(g_VloaderDir, "effects"), 3);
     std::sort(g_EffectFxsFiles.begin(), g_EffectFxsFiles.end());
@@ -5084,18 +4471,6 @@ static void ScanEffectNames()
     if (g_EffectPngFiles.empty() && g_EffectTxdFiles.empty())
         g_EffectReady.store(true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 static void ApplyEffectFxp()
 {
@@ -5133,8 +4508,7 @@ static void ApplyEffectFxp()
     g_EffectFxpBytes.store(valid ? (long long)content.size() : 0);
     if (!valid)
     {
-        
-        
+
         if (IsFile(bak))
         {
             std::string orig = ReadWholeFile(bak, 16u << 20);
@@ -5178,10 +4552,9 @@ static void ApplyEffectFxp()
     FlushLog();
 }
 
-
 static void LoadEffectTextures()
 {
-    
+
     auto t0 = std::chrono::steady_clock::now();
     std::map<std::string, SkinTexture, std::less<>> decoded;
     for (const auto& kv : g_EffectTxdFiles)
@@ -5214,15 +4587,9 @@ static void LoadEffectTextures()
     FlushLog();
 }
 
-
-
 static void* ServeEffectTexture(const char* name)
 {
-    
-    
-    
-    
-    
+
     if (!name || !g_LiveEffect.load() ||
         !g_EffectReady.load(std::memory_order_acquire))
         return nullptr;
@@ -5266,8 +4633,7 @@ static FxReadLineFn g_FxReadLine = nullptr;
 
 static void HookedLoadFxSystemBP(void* mgr, char* path, uint32_t file)
 {
-    
-    
+
     if (!mgr || !path || file == 0 || file == 0xFFFFFFFFu)
     {
         VLog("EFFECT LoadFxSystemBP DITOLAK mgr=%p path=%p file=%u (guard 0.9.31)",
@@ -5282,20 +4648,11 @@ static void HookedLoadFxSystemBP(void* mgr, char* path, uint32_t file)
     if (g_OrigLoadFxSystemBP) g_OrigLoadFxSystemBP(mgr, path, file);
 }
 
-
-
-
-
-
 static void LoadEffectFxsFiles(void* mgr)
 {
     if (g_EffectFxsDone.exchange(true)) return;
     if (g_EffectFxsFiles.empty()) return;
-    
-    
-    
-    
-    
+
     if (!ConfigInt("effect_fxs", 0))
     {
         VLog("EFFECT FXS dilewati: effect_fxs=0 (bawaan aman 0.9.31), %zu file tidak dimuat",
@@ -5321,7 +4678,7 @@ static void LoadEffectFxsFiles(void* mgr)
             g_EffectFxsFailed++;
             continue;
         }
-        
+
         std::string missing;
         for (const std::string& tex : vloader_effect::ExtractFxsTextures(content))
             if (!g_EffectNames.count(tex))
@@ -5333,9 +4690,7 @@ static void LoadEffectFxsFiles(void* mgr)
             g_EffectFxsFailed++;
             continue;
         }
-        
-        
-        
+
         std::string base = path.substr(path.find_last_of('/') + 1);
         std::string rel = "models\\effects\\" + base;
         std::string openPath = path;
@@ -5355,7 +4710,7 @@ static void LoadEffectFxsFiles(void* mgr)
             continue;
         }
         VLog("EFFECT FXS dimuat: %s via %s file=%u", path.c_str(), openPath.c_str(), file);
-        FlushLog(); 
+        FlushLog();
         g_OrigLoadFxSystemBP(mgr, const_cast<char*>(openPath.c_str()), file);
         g_FxCloseFile(file);
         g_EffectFxsLoaded++;
@@ -5367,12 +4722,10 @@ static int HookedLoadFxProject(void* mgr, char* path)
 {
     int n = ++g_EffectProjectCalls;
     VLog("EFFECT LoadFxProject #%d '%s'", n, path ? path : "(null)");
-    
-    
-    
+
     if (!g_EffectNames.empty() && !g_EffectReady.load())
     {
-        int waitMs = ConfigInt("effect_wait_ms", 0); 
+        int waitMs = ConfigInt("effect_wait_ms", 0);
         if (waitMs < 0) waitMs = 0;
         if (waitMs > 10000) waitMs = 10000;
         auto t0 = std::chrono::steady_clock::now();
@@ -5392,27 +4745,9 @@ static int HookedLoadFxProject(void* mgr, char* path)
     return rc;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static void* HookedRwTextureRead(const char* name, const char* mask)
 {
-    
-    
-    
+
     HudEntry* e = FindHudEntry(name);
     if (e && e->requestedName.empty() && name) e->requestedName = name;
     if (e && (!g_LiveHudMap.load() ||
@@ -5420,19 +4755,18 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
     {
         void* stock = g_OrigRwTextureRead
                           ? g_OrigRwTextureRead(name, mask) : nullptr;
-        
+
         if (!e->isMap && CaptureHudStock(e, stock))
             e->hudShowingCustom = false;
         return stock;
     }
     if (!e)
     {
-        if (void* fx = ServeEffectTexture(name)) return fx; 
-        if (void* tx = ServeToysEnvTexture(name, false)) return tx; 
+        if (void* fx = ServeEffectTexture(name)) return fx;
+        if (void* tx = ServeToysEnvTexture(name, false)) return tx;
         return g_OrigRwTextureRead ? g_OrigRwTextureRead(name, mask) : nullptr;
     }
-    
-    
+
     if (e->isMap && g_MapLazy.load())
     {
         void* tex = e->rw.load(std::memory_order_acquire);
@@ -5452,7 +4786,7 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
     void* tex = e->rw.load(std::memory_order_acquire);
     if (!tex)
     {
-        EnsureHudStockCaptured(e); 
+        EnsureHudStockCaptured(e);
         std::lock_guard<std::mutex> texLock(g_TexFindMutex);
         tex = e->rw.load(std::memory_order_relaxed);
         if (!tex)
@@ -5471,30 +4805,16 @@ static void* HookedRwTextureRead(const char* name, const char* mask)
         }
     }
     if (!tex) return g_OrigRwTextureRead ? g_OrigRwTextureRead(name, mask) : nullptr;
-    if (!e->stockCaptured) EnsureHudStockCaptured(e); 
+    if (!e->stockCaptured) EnsureHudStockCaptured(e);
     g_HudServed++; g_HudReadServed++;
     if (e->name == "fist") g_HudFistServed++;
     PinRwTexture(tex);
     return tex;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static void* HookedTexDbGetTexture(const char* name)
 {
-    
+
     if (g_HudStockCaptureBypass.load())
         return g_OrigTexDbGetTexture ? g_OrigTexDbGetTexture(name) : nullptr;
     int callNo = ++g_MapGetTexCalls;
@@ -5522,29 +4842,10 @@ static void* HookedTexDbGetTexture(const char* name)
             }
         }
     }
-    if (void* fx = ServeEffectTexture(name)) return fx; 
-    if (void* tx = ServeToysEnvTexture(name, true)) return tx; 
+    if (void* fx = ServeEffectTexture(name)) return fx;
+    if (void* tx = ServeToysEnvTexture(name, true)) return tx;
     return g_OrigTexDbGetTexture ? g_OrigTexDbGetTexture(name) : nullptr;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static HudEntry* MapTileEntry(int idx)
 {
@@ -5565,8 +4866,6 @@ static HudEntry* MapTileEntry(int idx)
     return g_MapTileEntries[idx];
 }
 
-
-
 static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
 {
     int idx = vloader_lazy::TileIndex(x, y);
@@ -5579,15 +4878,7 @@ static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
         g_RadarTextures[idx], ours, e != nullptr);
     if (action == vloader_lazy::TileAction::kOriginal) return false;
     if (action == vloader_lazy::TileAction::kAlreadyOurs) return true;
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     if (!ours)
     {
         if (decodeBudget)
@@ -5597,14 +4888,14 @@ static bool WriteMapTile(int x, int y, int* decodeBudget = nullptr)
         }
         std::lock_guard<std::mutex> mapLock(g_MapMutex);
         ours = ServeLazyMapLocked(e);
-        if (!ours) return false; 
+        if (!ours) return false;
     }
     if (g_RadarTextures[idx] && g_RadarTextures[idx] != ours &&
         g_OrigRemoveMapSection)
-        g_OrigRemoveMapSection(x, y); 
+        g_OrigRemoveMapSection(x, y);
     if (g_RadarTextures[idx] == ours) return true;
     g_RadarTextures[idx] = ours;
-    PinRwTexture(ours); 
+    PinRwTexture(ours);
     g_HudServed++; g_MapServed++; g_MapTileServed++;
     if (!e->logged.exchange(true))
         VLog("MAP tile '%s' -> gRadarTextures[%d] tekstur Vloader (tulis langsung)",
@@ -5620,21 +4911,12 @@ static void HookedRequestMapSection(int x, int y)
     if (g_OrigRequestMapSection) g_OrigRequestMapSection(x, y);
 }
 
-
-
-
-
-
-
 static void HookedStreamRadarSections(int x, int y)
 {
     ++g_MapStreamCalls;
     if (g_OrigStreamRadarSections) g_OrigStreamRadarSections(x, y);
     if (!g_RadarTextures || !g_MapLazy.load()) return;
-    
-    
-    
-    
+
     static std::atomic<long long> lastSweepMs{0};
     long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -5646,16 +4928,11 @@ static void HookedStreamRadarSections(int x, int y)
         if (g_RadarTextures[i]) WriteMapTile(i % 12, i / 12, &decodeBudget);
 }
 
-
-
-
-
 static int HookedRwTexSetFind(RwTextureFindFn fn)
 {
     if (fn && fn != &HookedTexFind)
     {
-        
-        
+
         if (AddTexFindOrig(fn))
         {
             size_t n;
@@ -5675,17 +4952,12 @@ static void InstallTextureCallback(const char* where = "delayed",
                                    bool earlyHud = false)
 {
     if (g_TexCallbackInstalled) return;
-    
-    
-    
-    
+
     if (!earlyHud)
     {
         if (!g_PrepDone.load()) return;
         if (g_SkinTextures.empty() && g_HudSkinTextures.empty()) return;
-        
-        
-        
+
         if (!StreamingInitialised())
         {
             VLog("Callback tekstur ditunda: streaming/RW belum init");
@@ -5712,22 +4984,14 @@ static void InstallTextureCallback(const char* where = "delayed",
     RwTextureFindFn current = g_RwTexGetFind();
     VLog("RwTextureGetFindCallBack -> %p", reinterpret_cast<void*>(current));
     if (current == &HookedTexFind) { g_TexCallbackInstalled = true; return; }
-    AddTexFindOrig(current); 
-    
-    
+    AddTexFindOrig(current);
+
     (g_OrigRwTexSetFind ? g_OrigRwTexSetFind : g_RwTexSetFind)(&HookedTexFind);
     g_TexCallbackInstalled = true;
     g_HudCallbackAt = where;
     VLog("RwTexture find callback dipasang di %s (asli=%p, hud=%zu nama)",
          where, reinterpret_cast<void*>(current), g_HudSkinTextures.size());
 }
-
-
-
-
-
-
-
 
 typedef void (*VoidFn)();
 static VoidFn g_OrigHudInit = nullptr;
@@ -5772,10 +5036,7 @@ static void InstallHudEarlyHooks()
              hooked ? 1 : 0, orig);
     }
     g_HudEarlyHookInstalled = ok > 0;
-    
-    
-    
-    
+
     if (!g_RwRasterCreate)
     {
         g_RwRasterCreate = ResolveSym<RwRasterCreateFn>(handle, "_Z14RwRasterCreateiiii");
@@ -5809,8 +5070,7 @@ static void InstallHudEarlyHooks()
             VLog("HUD SetFindCallBack guard terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    
-    
+
     if (!g_MapGetTexHookInstalled)
     {
         uintptr_t gtAddr = aml->GetSym(handle, "_ZN22TextureDatabaseRuntime10GetTextureEPKc");
@@ -5828,7 +5088,7 @@ static void InstallHudEarlyHooks()
     if (!g_MapReqHookInstalled)
     {
         uintptr_t rmAddr = aml->GetSym(handle, "_ZN6CRadar16RemoveMapSectionEii");
-        
+
         g_OrigRemoveMapSection = reinterpret_cast<RadarSectionFn>(rmAddr);
         uintptr_t rqAddr = aml->GetSym(handle, "_ZN6CRadar17RequestMapSectionEii");
         VLog("MAP RequestMapSection addr=0x%llX Remove addr=0x%llX",
@@ -5844,7 +5104,7 @@ static void InstallHudEarlyHooks()
             VLog("MAP RequestMapSection hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    
+
     if (!g_RadarTextures)
     {
         uintptr_t arrAddr = aml->GetSym(handle, "gRadarTextures");
@@ -5865,25 +5125,7 @@ static void InstallHudEarlyHooks()
             VLog("MAP StreamRadarSections hook terpasang=%d orig=%p", hooked ? 1 : 0, orig);
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     bool effectWork = false;
     if (!g_EffectHookInstalled && effectWork)
     {
@@ -5925,13 +5167,6 @@ static void InstallHudEarlyHooks()
         VLog("EFFECT hook FX tidak dipasang: FXP via salinan file, .fxs tidak dimuat (config effect_hook/effect_fxs diabaikan)");
 }
 
-
-
-
-
-
-
-
 static bool EnsureImageSlot()
 {
     if (g_ImageIndex >= 0) return true;
@@ -5956,12 +5191,6 @@ static bool EnsureImageSlot()
         VLog("Slot %d nama=%.40s bukan milik kita", idx, files[idx].m_name);
     }
 
-    
-    
-    
-    
-    
-    
     if (files)
     {
         for (int i = 0; i < 16; i++)
@@ -6000,22 +5229,10 @@ static bool EnsureImageSlot()
     return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
                                 int scope = 0)
 {
-    
+
     if (g_ExpectedPosn.empty())
     {
         VLog("ApplyRedirect (%s): tidak ada skin di IMG, lewati", fromWhere);
@@ -6038,7 +5255,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
     int okCount = 0;
     int newlyApplied = 0;
     std::set<std::string> deferredFiles;
-    std::set<std::string> unknownFiles; 
+    std::set<std::string> unknownFiles;
     static std::set<std::string> loggedDeferred;
     int total = 0;
     for (const auto& kv : g_ExpectedPosn)
@@ -6054,14 +5271,13 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (scope == 4 && cat0 != "environment") continue;
         if (!g_LiveModel.load() || ItemDisabled("model:" + baseName0) ||
             !SkinEnabled(baseName0))
-            continue; 
+            continue;
         total++;
         int id = -1; StreamingInfoLayout* si = nullptr;
         bool already = EntryRedirected(fileName, &id, &si);
         if (!si)
         {
-            
-            
+
             unknownFiles.insert(fileName);
             VLog("Redirect manual %s: model tidak dikenal game (id=%d); "
                  "loader hanya replace model bernama sama yang sudah "
@@ -6072,16 +5288,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         if (already) { okCount++; continue; }
         if (si->m_status != 0)
         {
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
+
             deferredFiles.insert(fileName);
             if (loggedDeferred.insert(fileName).second)
                 VLog("Redirect manual %s id=%d: status=%u sudah loaded, "
@@ -6104,7 +5311,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
         VLog("Redirect manual selesai (%s): %d/%d entri ok, %zu ditunda",
              fromWhere, okCount, total, deferredFiles.size());
     if (retry && newlyApplied == 0 && okCount != total)
-        return; 
+        return;
     DiagRefreshVloaderIds();
     VLog("DIAG: sesudah redirect, %zu id Vloader dipantau", g_DiagVloaderIds.size());
     {
@@ -6150,8 +5357,7 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
             VLog("Hasil %s: menunggu_unload", name.c_str());
             continue;
         }
-        
-        
+
         bool hasTxd = kv.second.txd;
         g_SkinState[name] = dffOk ? (hasTxd ? "dff+txd_ok" : "dff_ok")
                                   : "redirect_gagal";
@@ -6159,23 +5365,11 @@ static void ApplyRedirectLocked(const char* fromWhere, bool retry = false,
     }
 }
 
-
-
-
-
 static void RequestRedirect(const char* fromWhere)
 {
     if (!g_GameHookInstalled.load())
     {
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         g_RedirectSource.store(3);
         bool wasFb = g_RedirectPending.exchange(true);
         VLog("ApplyRedirect (%s): hook CGame::Process tidak terpasang, "
@@ -6196,13 +5390,6 @@ static void HookedLoadCdDirectory()
     if (g_OrigLoadCdDirectory) g_OrigLoadCdDirectory();
     RequestRedirect("hook LoadCdDirectory");
 }
-
-
-
-
-
-
-
 
 static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
                                       unsigned char mission)
@@ -6231,8 +5418,7 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
              modelId, vehicleName.c_str(), status);
         if (status != 1 && (g_OrigRequestModel || g_RequestModel) && g_LoadAllRequestedModels)
         {
-            
-            
+
             (g_OrigRequestModel ? g_OrigRequestModel : g_RequestModel)(modelId, 0x04);
             g_LoadAllRequestedModels(false);
             si = InfoForModel(modelId);
@@ -6251,17 +5437,6 @@ static void* HookedCreateCarForScript(int modelId, CVectorLayout pos,
     return car;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 static void DiagRefreshVloaderIds()
 {
     if (!g_GetModelInfo) return;
@@ -6278,11 +5453,6 @@ static void DiagRefreshVloaderIds()
         }
     }
 }
-
-
-
-
-
 
 static bool DiagSpamAllow(const std::string& sig)
 {
@@ -6305,9 +5475,7 @@ static void HookedRequestModel(int index, int flags)
     auto catIt = g_DiagVloaderCats.find(index);
     bool isToys = catIt != g_DiagVloaderCats.end() && catIt->second == "toys";
     int diagHooks = ConfigInt("diag_hooks", 1);
-    
-    
-    
+
     if (diagHooks == 1 && !isToys)
     {
         if (g_OrigRequestModel) g_OrigRequestModel(index, flags);
@@ -6355,10 +5523,6 @@ static void HookedRequestModel(int index, int flags)
              index, it->second.c_str(), catIt->second.c_str(), statusAfter);
 }
 
-
-
-
-
 static void HookedLoadAllRequestedModels(bool bOnlyPriorityRequests)
 {
     std::string pending;
@@ -6401,20 +5565,6 @@ static void HookedRemoveModel(int index)
     }
     if (g_OrigRemoveModel) g_OrigRemoveModel(index);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 struct ReadableRange { uintptr_t lo, hi; };
 static std::vector<ReadableRange> ReadableRanges()
@@ -6488,7 +5638,7 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
             void* tex = nullptr; memcpy(&tex, mat, sizeof(tex));
             if (!tex) { score += 1; continue; }
             if (!RangeReadable(ranges, tex, 96)) { ok = false; break; }
-            
+
             std::string n1 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 20 : 40, ranges);
             std::string n2 = RwTextureNameAt(tex, sizeof(void*) == 4 ? 16 : 32, ranges);
             if (want.count(n1) || want.count(n2)) score += 4;
@@ -6554,9 +5704,6 @@ static void PatchToysEnvMaterials(void* geom, const std::string& model)
          model.c_str(), geom, c.off, c.num, nullCount, patched, c.score);
 }
 
-
-
-
 static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
 {
     auto cat = g_DiagVloaderCats.find(modelId);
@@ -6564,7 +5711,7 @@ static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
     bool env = cat != g_DiagVloaderCats.end() &&
                (cat->second == "toys" || cat->second == "environment");
     bool diagLog = env && (cat->second == "toys" || diagHooks >= 2);
-    if (env) g_DiagEnvConvertId = modelId; 
+    if (env) g_DiagEnvConvertId = modelId;
     if (diagLog)
     {
         uint32_t chunk = 0;
@@ -6587,7 +5734,7 @@ static int HookedConvertBufferToObject(char* buffer, int modelId, int a3)
             LogModelInfoFields("ConvertKeluar", g_DiagVloaderIds[modelId],
                                modelId, g_DiagModelInfoPtrs[modelId]);
     }
-    if (env) { g_DiagEnvConvertId = -1; FlushLog(); } 
+    if (env) { g_DiagEnvConvertId = -1; FlushLog(); }
     return r;
 }
 
@@ -6617,7 +5764,7 @@ static void* HookedRpGeometryStreamRead(void* stream)
     {
         auto it = g_DiagVloaderIds.find(envId);
         if (it != g_DiagVloaderIds.end())
-            PatchToysEnvMaterials(r, it->second); 
+            PatchToysEnvMaterials(r, it->second);
         VLog("DIAG RpGeometryStreamRead keluar (convert id=%d) geom=%p",
              envId, r);
     }
@@ -6627,14 +5774,9 @@ static void* HookedRpGeometryStreamRead(void* stream)
 static void InstallDiagHooks()
 {
     if (g_DiagHookInstalled) return;
-    
-    
-    
-    
+
     int diagHooksEarly = ConfigInt("diag_hooks", 1);
-    
-    
-    
+
     if (diagHooksEarly <= 0)
         VLog("DIAG: hook diagnostik MATI, Convert+Geometry tetap (UI3)");
     void* handle = aml->GetLibHandle("libGTASA.so");
@@ -6690,11 +5832,7 @@ static void InstallDiagHooks()
              reinterpret_cast<void*>(g_OrigLoadAllRequestedModels));
     }
     }
-    
-    
-    
-    
-    
+
     int diagHooks = diagHooksEarly;
     VLog("DIAG: bracket hooks AKTIF diag_hooks=%d (%s)", diagHooks,
          diagHooks >= 2 ? "Convert+LoadAtomicFile+RpGeometryStreamRead"
@@ -6790,15 +5928,6 @@ static void InstallStreamingHook()
          reinterpret_cast<void*>(g_OrigLoadCdDirectory));
 }
 
-
-
-
-
-
-
-
-
-
 static bool g_OfflineDone = false;
 static bool g_OfflineStarted = false;
 static size_t g_OfflineIndex = 0;
@@ -6818,17 +5947,14 @@ static void OfflineBuildQueue()
     g_OfflineQueue.clear();
     std::string only = ToLower(ConfigStr("offline_only", ""));
     int maxCount = ConfigInt("offline_max", 0);
-    
-    
-    
-    
+
     const char* order[] = {"vehicle", "skin", "weapon", "environment", "toys"};
     for (const char* cat : order)
     for (const auto& kv : g_LastSkins)
     {
         if (kv.second.category != cat || !kv.second.dff) continue;
         if (!SkinEnabled(kv.first)) continue;
-        if (!EntryRedirected(kv.first + ".dff", nullptr, nullptr)) continue; 
+        if (!EntryRedirected(kv.first + ".dff", nullptr, nullptr)) continue;
         if (!only.empty() && kv.first != only) continue;
         int id = -1;
         if (g_GetModelInfo) g_GetModelInfo(kv.first.c_str(), &id);
@@ -6843,7 +5969,7 @@ static void OfflineBuildQueue()
 
 static void OfflineStep()
 {
-    if (!g_PrepDone.load()) return; 
+    if (!g_PrepDone.load()) return;
     if (g_OfflineDone) return;
     if (ConfigInt("offline_autotest", 0) == 0) { g_OfflineDone = true; return; }
     if (!g_LateRedirectDone || !g_AnyApplied || !StreamingInitialised())
@@ -6891,8 +6017,7 @@ static void OfflineStep()
     g_OfflineIndex++;
     if (item.category != "vehicle")
     {
-        
-        
+
         StreamingInfoLayout* si2 = item.id >= 0 ? InfoForModel(item.id) : nullptr;
         int before = si2 ? si2->m_status : -1;
         VLog("OFFLINE: cek %zu/%zu %s id=%d kategori=%s status=%d",
@@ -6937,7 +6062,7 @@ static void OfflineStep()
         VLog("OFFLINE: preload %s status=%d", item.name.c_str(),
              si ? si->m_status : -1);
     }
-    CVectorLayout pos{2488.0f, -1666.0f, 13.5f}; 
+    CVectorLayout pos{2488.0f, -1666.0f, 13.5f};
     if (g_FindPlayerCoors)
     {
         CVectorLayout p = g_FindPlayerCoors(0);
@@ -6954,32 +6079,6 @@ static void OfflineStep()
          car, si ? si->m_status : -1);
     RefreshStatusFile("offline-spawn");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static bool AddrExecutableInLib(uintptr_t addr)
 {
@@ -7024,7 +6123,7 @@ static void InstallPedSkinHook()
          "FindPlayerPed=%p DeleteRwObject=%p",
          (unsigned long long)addr, valid ? 1 : 0,
          (void*)g_FindPlayerPed, (void*)g_PedDeleteRwObject);
-    if (!valid) return; 
+    if (!valid) return;
     void* orig = nullptr;
     bool ok = aml->Hook(reinterpret_cast<void*>(addr),
                         reinterpret_cast<void*>(&HookedPedSetModelIndex),
@@ -7034,17 +6133,6 @@ static void InstallPedSkinHook()
     VLog("UI10 hook CPed::SetModelIndex terpasang=%d orig=%p",
          g_PedHookInstalled ? 1 : 0, orig);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 static void ForcePlayerSkinLiveLocked()
 {
@@ -7056,8 +6144,7 @@ static void ForcePlayerSkinLiveLocked()
     int playerModel = g_PlayerModelId.load();
     if (player && player != g_PlayerPedPtr.load())
     {
-        
-        
+
         VLog("UI10 force skin dilewati: pointer pemain berubah "
              "(%p -> %p), menunggu SetModelIndex berikutnya",
              g_PlayerPedPtr.load(), player);
@@ -7089,7 +6176,7 @@ static void ForcePlayerSkinLiveLocked()
             if (!wantOn) g_PendingModelRestore.insert(kv.first);
             continue;
         }
-        
+
         if (wantOn)
         {
             if (!g_OrigStream.count(kv.first))
@@ -7122,8 +6209,7 @@ static void ForcePlayerSkinLiveLocked()
         si = InfoForModel(id);
         if (!si || si->m_status != 1)
         {
-            
-            
+
             g_RequestModel(id, 0x04);
             g_LoadAllRequestedModels(false);
             si = InfoForModel(id);
@@ -7157,21 +6243,6 @@ static void ForcePlayerSkinLiveLocked()
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static bool AddrInLibFast(uintptr_t addr)
 {
     static uintptr_t base = 0, len = 0;
@@ -7201,9 +6272,6 @@ static int EntityModelId(void* entity)
     return EntityModelIdAt(entity, offset);
 }
 
-
-
-
 static void CalibrateEntityModelIdOffset()
 {
     if (g_HeavyModelIdOffset.load() > 0) return;
@@ -7212,9 +6280,7 @@ static void CalibrateEntityModelIdOffset()
 #else
     const int carCandidates[] = {0x26, 0x22, 0x2A, 0x1E};
 #endif
-    
-    
-    
+
     {
         std::lock_guard<std::mutex> lk(g_TrackedCarsMutex);
         int match = 0, matches = 0;
@@ -7263,9 +6329,6 @@ static void CalibrateEntityModelIdOffset()
              "%d untuk id pemain %d, pakai default", matches,
              playerModel);
 }
-
-
-
 
 static const std::vector<vloader_live::ElfSegment>& GtasaSegments()
 {
@@ -7333,19 +6396,12 @@ static uintptr_t GtasaBaseCached()
 static bool AddrInGtasaSegment(uintptr_t addr, bool writable,
                                bool executable)
 {
-    
-    
+
     uintptr_t base = GtasaBaseCached();
     uintptr_t a = executable ? (addr & ~(uintptr_t)1) : addr;
     return vloader_live::AddrInElfLoadSegment(
         a, base, GtasaSegments(), writable, executable);
 }
-
-
-
-
-
-
 
 struct EntityMapRange {
     uintptr_t lo = 0, hi = 0;
@@ -7422,7 +6478,7 @@ static bool EntityVtableValid(void* entity)
     if (!vtableRange || !setFn || !noCreateFn || !deleteFn)
         return false;
     auto slotOk = [&](uintptr_t fn) {
-        uintptr_t a = fn & ~(uintptr_t)1; 
+        uintptr_t a = fn & ~(uintptr_t)1;
         const EntityMapRange* range = EntityMapFor(a);
         if (!range) return false;
         bool gtasa = range->path.find("libGTASA") != std::string::npos;
@@ -7451,12 +6507,9 @@ static bool EntityVtableValid(void* entity)
     return ok;
 }
 
-
-
 static bool AddrInLibData(uintptr_t addr)
 {
-    
-    
+
     if (!GtasaSegments().empty())
         return AddrInGtasaSegment(addr, true, false);
     uintptr_t base = aml->GetLib("libGTASA.so");
@@ -7483,7 +6536,6 @@ static bool AddrInLibData(uintptr_t addr)
     return false;
 }
 
-
 static void LogMapsLineFor(uintptr_t addr, const char* what)
 {
     std::string maps = ReadWholeFile("/proc/self/maps", 4 << 20);
@@ -7508,9 +6560,7 @@ static void LogMapsLineFor(uintptr_t addr, const char* what)
 }
 static PoolLayout* PoolFromVar(void** var, int minSize, int maxSize)
 {
-    
-    
-    
+
     if (!var || (reinterpret_cast<uintptr_t>(var) &
                  (sizeof(void*) - 1)))
         return nullptr;
@@ -7553,9 +6603,7 @@ static void HookedRemoveWeaponModel(void* ped, int modelId)
 }
 static void InstallHeavyReloadHooks()
 {
-    
-    
-    
+
     if (g_HeavyHookInstalled && g_PedPoolVar && g_VehiclePoolVar &&
         g_ObjectPoolVar && g_BuildingPoolVar && g_DummyPoolVar)
         return;
@@ -7679,7 +6727,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
         if (seen[modelId].insert(entity).second)
             scan.entities[modelId].push_back(entity);
     };
-    RefreshEntityMaps(); 
+    RefreshEntityMaps();
     CalibrateEntityModelIdOffset();
     auto scanGetterPool = [&](void** var, PoolGetFn getter, int lo,
                               int hi, bool& ok, int& occupied,
@@ -7701,7 +6749,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
         for (int i = 0; i < pool->size; i++)
         {
             uint8_t flag = pool->flags[i];
-            if (flag & 0x80) continue; 
+            if (flag & 0x80) continue;
             occupied++;
             int handle = (i << 8) | flag;
             void* entity = getter(handle);
@@ -7727,10 +6775,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
             addEntity(entity);
         }
     };
-    
-    
-    
-    
+
     bool needPed = cats.count("skin") || cats.count("weapon");
     bool needVehicle = cats.count("vehicle");
     bool needObject = cats.count("weapon") || cats.count("toys") ||
@@ -7771,10 +6816,10 @@ static void CollectHeavyEntities(const std::set<int>& needed,
 #if defined(__aarch64__)
             const int candidates[] = {vloader_live::HeavyEnvStride(true)};
 #else
-            
+
             const int candidates[] = {vloader_live::HeavyEnvStride(false)};
 #endif
-            
+
             std::vector<int> sample;
             int step = std::max(1, pool->size / 96);
             for (int i = 0; i < pool->size && (int)sample.size() < 96; i += step)
@@ -7822,10 +6867,7 @@ static void CollectHeavyEntities(const std::set<int>& needed,
     };
     if (cats.count("environment"))
     {
-        
-        
-        
-        
+
         if (g_GetBuilding)
             scanGetterPool(g_BuildingPoolVar, g_GetBuilding, 100,
                            100000, scan.buildingOk,
@@ -7851,18 +6893,10 @@ static void CollectHeavyEntities(const std::set<int>& needed,
              scan.buildingOccupied, scan.dummyOccupied,
              scan.buildingValid, scan.dummyValid);
     }
-    
-    
-    
-    
-    
-    
+
     if (!weaponNeeded.empty() && scan.pedOk && !scan.pedPtrs.empty())
     {
-        
-        
-        
-        
+
         std::vector<uintptr_t> pedAddrs;
         for (void* ped : scan.pedPtrs)
             pedAddrs.push_back(reinterpret_cast<uintptr_t>(ped));
@@ -7955,7 +6989,7 @@ static bool HeavyScanComplete(const std::string& cat,
     if (cat == "skin") return ped;
     if (cat == "weapon") return ped && obj && g_HeavyHookInstalled;
     if (cat == "vehicle") return veh;
-    if (cat == "environment") return vloader_live::HeavyEnvScanComplete21(bld, obj); 
+    if (cat == "environment") return vloader_live::HeavyEnvScanComplete21(bld, obj);
     (void)dum;
     if (cat == "toys") return obj;
     return false;
@@ -7975,7 +7009,7 @@ static bool HeavySymbolsOk(const std::string& cat)
                                  g_OrigRemoveWeaponModel;
     if (cat == "vehicle") return g_VehiclePoolVar && g_GetVehicle;
     if (cat == "environment") return g_BuildingPoolVar &&
-                                      g_ObjectPoolVar && g_GetObject; 
+                                      g_ObjectPoolVar && g_GetObject;
     if (cat == "toys") return g_ObjectPoolVar && g_GetObject;
     return false;
 }
@@ -8010,7 +7044,7 @@ static void ForceHeavyModelRedirectsLocked()
         needed.insert(id);
     }
     if (targets.empty()) return;
-    
+
     if (!g_PedPoolVar || !g_VehiclePoolVar || !g_ObjectPoolVar)
         InstallHeavyReloadHooks();
     std::set<int> weaponNeeded;
@@ -8035,8 +7069,7 @@ static void ForceHeavyModelRedirectsLocked()
         const char* deferReason = "simbol/scan pool tidak lengkap";
         if (t.cat == "skin" && t.id == playerModel)
         {
-            
-            
+
             scanComplete = false;
             deferReason = "skin pemain ditangani jalur UI10";
         }
@@ -8232,19 +7265,6 @@ static void RestoreModelRedirectsLocked()
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 static void FixAnimTotalTime(const AnimFileInfo& info)
 {
     if (!vloader_live::AnimFixTotalTimeAfterLoad(
@@ -8264,7 +7284,7 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
              info.block.c_str());
         return;
     }
-    
+
     int fixed = 0;
     size_t pos = 0;
     while (pos <= info.names.size())
@@ -8278,8 +7298,7 @@ static void FixAnimTotalTime(const AnimFileInfo& info)
             void* hier = g_AnimGetAnimFn(nm.c_str(), block);
             if (hier)
             {
-                
-                
+
 #if defined(__aarch64__)
                 const size_t compOff = 18, totalOff = 24;
 #else
@@ -8315,19 +7334,14 @@ static int ApplyHudRasterLive(bool rowOn)
     for (auto& kv : g_HudIndex)
     {
         HudEntry& e = kv.second;
-        if (e.isMap || e.name.empty()) continue; 
-        
-        
+        if (e.isMap || e.name.empty()) continue;
+
         if (!vloader_live::HudItemToggleable25(e.name))
         { skipped++; continue; }
         bool wantOn = rowOn && !ItemDisabled("hud:" + e.name);
         void* ours = e.rw.load(std::memory_order_acquire);
-        
-        
-        
-        
-        
-        if (!e.stockCaptured) EnsureHudStockCaptured(&e); 
+
+        if (!e.stockCaptured) EnsureHudStockCaptured(&e);
         if (!ours && wantOn && e.tex && WaitHudReady())
         {
             std::lock_guard<std::mutex> texLock(g_TexFindMutex);
@@ -8349,7 +7363,7 @@ static int ApplyHudRasterLive(bool rowOn)
         if (!e.hudRasterInit)
         {
             if (!ours && !wantOn)
-            { skipped++; continue; } 
+            { skipped++; continue; }
             if (!ours || !e.stockCaptured || !e.customRaster ||
                 !e.stockRaster || e.customRaster == e.stockRaster)
             {
@@ -8362,20 +7376,16 @@ static int ApplyHudRasterLive(bool rowOn)
                          e.customRaster, e.stockRaster);
                 continue;
             }
-            PinRwTexture(ours); 
+            PinRwTexture(ours);
             e.hudRasterInit = true;
-            
-            
-            
+
         }
         if (e.hudShowingCustom == wantOn && ours &&
             *reinterpret_cast<void**>(ours) ==
                 (wantOn ? e.customRaster : e.stockRaster))
         { skipped++; continue; }
         void* desired = wantOn ? e.customRaster : e.stockRaster;
-        
-        
-        
+
         if (ours) *reinterpret_cast<void**>(ours) = desired;
         e.hudShowingCustom = wantOn;
         swapped++;
@@ -8393,14 +7403,6 @@ static int ApplyHudRasterLive(bool rowOn)
          g_HudStockCaptured.load());
     return swapped;
 }
-
-
-
-
-
-
-
-
 
 static bool ExtractIfpFromImg(const std::string& imgPath,
                               const std::string& base,
@@ -8433,7 +7435,7 @@ static bool ExtractIfpFromImg(const std::string& imgPath,
         std::string content(static_cast<size_t>(bytes), '\0');
         if (fread(&content[0], 1, content.size(), f) != content.size())
             break;
-        
+
         if (content.compare(0, 4, "ANP3") != 0) break;
         uint32_t declared = 0;
         memcpy(&declared, content.data() + 4, 4);
@@ -8528,7 +7530,7 @@ static void ExecuteLiveReload(int row)
     std::unique_lock<std::recursive_mutex> lock(g_Mutex, std::try_to_lock);
     if (!lock.owns_lock())
     {
-        g_LiveReloadPending.fetch_or(1 << row); 
+        g_LiveReloadPending.fetch_or(1 << row);
         return;
     }
     bool on = LiveRowEnabled(row);
@@ -8542,15 +7544,13 @@ static void ExecuteLiveReload(int row)
         VLog("UI22 environment live-rebuild DI-SKIP (keputusan "
              "VoN): env berubah saat unload alami/menjauh atau "
              "restart, tanpa rebuild entitas building hidup");
-        ForcePlayerSkinLiveLocked(); 
-        ForceHeavyModelRedirectsLocked(); 
+        ForcePlayerSkinLiveLocked();
+        ForceHeavyModelRedirectsLocked();
     }
     else if (row == 1)
     {
         int cleared = 0;
-        
-        
-        
+
         if (g_RadarTextures && g_OrigRemoveMapSection)
         {
             for (int i = 0; i < 144; i++)
@@ -8577,17 +7577,14 @@ static void ExecuteLiveReload(int row)
         VLog("UI8 HUD&Map %s: tile map kita dicabut=%d, sprite HUD dibuat ulang",
              on ? "aktif" : "mati", cleared);
         FlushLog();
-        
-        
-        
-        
+
         ApplyHudRasterLive(on);
         if (g_OrigHudReInit) g_OrigHudReInit();
         VLog("UI8 CHud::ReInitialise selesai (gerbang HUD=%d)", on ? 1 : 0);
     }
     else if (row == 2)
     {
-        ApplyEffectFxp(); 
+        ApplyEffectFxp();
         VLog("UI8 Effect %s: tekstur+file live; sistem FX yang sudah "
              "termuat di memori tidak di-unload (tanpa hook FX, "
              "jalur crash lama tidak dihidupkan)", on ? "aktif" : "mati");
@@ -8618,24 +7615,12 @@ static void ExecuteLiveReload(int row)
                     AnimRestoreDst(Join(Join(g_DataPath, "ANIM"), upper));
                 }
             }
-            
-            
-            
-            
-            
-            
-            
+
             if (vloader_live::DecideAnimDirectLoad(
                     itemOn, g_AnimLoadFileFn != nullptr))
             {
                 std::string rel = "anim/" + kv.first;
-                
-                
-                
-                
-                
-                
-                
+
                 VLog("UI20 anim %s aktif: direct LoadAnimFile('%s') x1 "
                      "+ CalcTotalTime (anti slowmo UI19)",
                      kv.first.c_str(), rel.c_str());
@@ -8649,9 +7634,7 @@ static void ExecuteLiveReload(int row)
                          kv.first,
                          const_cast<AnimFileInfo&>(kv.second)))
             {
-                
-                
-                
+
                 std::string rel = "anim/" + kv.first;
                 int servedBefore = g_AnimStreamServed.load();
                 VLog("UI18 anim %s mati: direct LoadAnimFile STOK "
@@ -8683,8 +7666,7 @@ static void ExecuteLiveReload(int row)
     }
     else if (row == 4)
     {
-        
-        
+
         if (g_TimeCycleInitFn)
         {
             VLog("UI8 data/timecyc %s: CTimeCycle::Initialise(false) ulang",
@@ -8706,7 +7688,7 @@ static void ExecuteLiveReload(int row)
 
 static void HookedGameProcess()
 {
-    
+
     {
         int pending = g_LiveReloadPending.exchange(0);
         for (int r = 0; r < 5; r++)
@@ -8721,9 +7703,7 @@ static void HookedGameProcess()
             if (lk.owns_lock()) RestoreModelRedirectsLocked();
         }
     }
-    
-    
-    
+
     if (g_TimecycReloadWant.load() && g_TimeCycleInitFn &&
         StreamingInitialised() &&
         g_TimecycReloadWant.exchange(0))
@@ -8734,10 +7714,7 @@ static void HookedGameProcess()
         VLog("DATA timecyc reload selesai (0.9.36)");
         RefreshStatusFile("timecyc-reload");
     }
-    
-    
-    
-    
+
     if (g_AnimDirectWant.load() && g_AnimLoadFileFn &&
         StreamingInitialised())
     {
@@ -8759,7 +7736,7 @@ static void HookedGameProcess()
             {
                 if (vloader_anim::IsPedIfp(kv.first)) continue;
                 if (!g_LiveAnim.load() || ItemDisabled("anim:" + kv.first))
-                    continue; 
+                    continue;
                 std::string rel = "anim/" + kv.first;
                 VLog("ANIM direct LoadAnimFile('%s') block=%s mulai "
                      "(stream_served sebelum=%d)",
@@ -8777,8 +7754,7 @@ static void HookedGameProcess()
             RefreshStatusFile("anim-direct");
         }
     }
-    
-    
+
     static std::chrono::steady_clock::time_point lastRetry{};
     if (!g_Applied && g_LateRedirectDone && g_ImgBuilt && g_PrepDone.load() &&
         StreamingInitialised() && !g_RedirectPending.load())
@@ -8802,39 +7778,22 @@ static void HookedGameProcess()
     }
     if (g_RedirectPending.load() && g_PrepDone.load() && StreamingInitialised())
     {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         static std::chrono::steady_clock::time_point redirectStartAt{};
         static bool redirectTimerStarted = false;
         int lateSec = ConfigInt("late_delay_sec",
                                 ConfigInt("redirect_delay_sec", 15));
         if (lateSec < 0) lateSec = 0;
-        int weaponSec = ConfigInt("weapon_delay_sec", 3); 
+        int weaponSec = ConfigInt("weapon_delay_sec", 3);
         if (weaponSec < 0) weaponSec = 0;
         if (weaponSec > lateSec) weaponSec = lateSec;
-        int vehicleSec = ConfigInt("vehicle_delay_sec", 3); 
+        int vehicleSec = ConfigInt("vehicle_delay_sec", 3);
         if (vehicleSec < 0) vehicleSec = 0;
         if (vehicleSec > lateSec) vehicleSec = lateSec;
-        int toysSec = ConfigInt("toys_delay_sec", 3); 
+        int toysSec = ConfigInt("toys_delay_sec", 3);
         if (toysSec < 0) toysSec = 0;
         if (toysSec > lateSec) toysSec = lateSec;
-        int envSec = ConfigInt("env_delay_sec", 3); 
+        int envSec = ConfigInt("env_delay_sec", 3);
         if (envSec < 0) envSec = 0;
         if (envSec > lateSec) envSec = lateSec;
         if (!redirectTimerStarted)
@@ -8929,8 +7888,7 @@ static void HookedGameProcess()
 static void InstallOfflineHook()
 {
     if (g_OfflineHookInstalled) return;
-    
-    
+
     void* handle = aml->GetLibHandle("libGTASA.so");
     if (!handle) { VLog("OFFLINE: handle libGTASA null"); return; }
     uintptr_t addr = aml->GetSym(handle, "_ZN5CGame7ProcessEv");
@@ -8946,8 +7904,6 @@ static void InstallOfflineHook()
     VLog("OFFLINE: hook terpasang=%d orig=%p", g_OfflineHookInstalled,
          reinterpret_cast<void*>(g_OrigGameProcess));
 }
-
-
 
 static void WriteStatus(const char* phase,
                         const LibInfo& gtasa, const LibInfo& samp,
@@ -9140,8 +8096,8 @@ static void WriteStatus(const char* phase,
     s += "effect_system_hook=" + std::to_string(g_EffectSystemHookInstalled ? 1 : 0) + "\n";
     s += "effect_project_calls=" + std::to_string(g_EffectProjectCalls.load()) + "\n";
     s += "effect_system_calls=" + std::to_string(g_EffectSystemCalls.load()) + "\n";
-    s += "effect_fxs_enabled=0\n"; 
-    s += "effect_hook_enabled=0\n"; 
+    s += "effect_fxs_enabled=0\n";
+    s += "effect_hook_enabled=0\n";
     s += "effect_fxs_loaded=" + std::to_string(g_EffectFxsLoaded.load()) + "\n";
     s += "effect_fxs_failed=" + std::to_string(g_EffectFxsFailed.load()) + "\n";
     s += "effect_served=" + std::to_string(g_EffectServed.load()) + "\n";
@@ -9253,7 +8209,7 @@ static void WriteStatus(const char* phase,
     if (g_HudTextureNames.empty() && g_MapIndexed.load() == 0)
         s += "; kosong (taruh PNG/TXD di hud/)\n";
     for (const auto& kv : g_HudTextureNames) s += kv.first + "=" + kv.second + "\n";
-    
+
     {
         std::vector<std::string> lazyNames;
         for (const auto& kv : g_HudIndex)
@@ -9279,12 +8235,8 @@ static void WriteStatus(const char* phase,
                       : (g_FallbackDir.empty() ? false
                          : WriteWholeFile(Join(g_FallbackDir, "status.ini"), s));
     VLogV("status.ini ditulis: monetloader=%d fallback=%d", okMain, okFallback);
-    FlushLog(); 
+    FlushLog();
 }
-
-
-
-
 
 static void FallbackRedirectIfNeeded(const char* phase)
 {
@@ -9304,16 +8256,11 @@ static void FallbackRedirectIfNeeded(const char* phase)
     RefreshStatusFile("redirect-fallback-delayed");
 }
 
-
-
 static void RunDiagnostic(const char* phase)
 {
     std::lock_guard<std::recursive_mutex> lock(g_Mutex);
     logger->SetTag("Vloader");
-    
-    
-    
-    
+
     if (g_PathsReady && g_PrepStarted.load() &&
         (std::string(phase).find("delayed") != std::string::npos ||
          std::string(phase) == "OnAllModsLoaded"))
@@ -9337,8 +8284,6 @@ static void RunDiagnostic(const char* phase)
         g_FallbackDir = g_DataPath.empty() ? "" : Join(g_DataPath, "Vloader");
         if (!g_FallbackDir.empty()) MkdirRecursive(g_FallbackDir);
 
-        
-        
         if (!g_FallbackDir.empty())
             g_LogPaths.push_back(Join(g_FallbackDir, "vloader.log"));
         FlushEarlyLog();
@@ -9352,10 +8297,7 @@ static void RunDiagnostic(const char* phase)
         VLog("AML GetCurrentGame=%s", game ? game : "(null)");
         const char* cfg = aml->GetConfigPath();
         VLog("AML GetConfigPath=%s", cfg ? cfg : "(null)");
-        
-        
-        
-        
+
         VLog("AML core: HasMod=%d ver>=1.2.1:%d ver>1.2.1:%d ver>1.2.3:%d ver>1.3.0:%d ver>1.4.0:%d",
              aml->HasMod("net.rusjj.aml"),
              aml->HasModOfBiggerVersion("net.rusjj.aml", "1.2.0"),
@@ -9382,20 +8324,19 @@ static void RunDiagnostic(const char* phase)
         VLog("Buat folder vloader=%d skins=%d (%s)", madeVloader, madeSkins,
              madeSkins ? "ok" : strerror(errno));
 
-        
         if (madeVloader)
         {
             std::string mainLog = Join(g_VloaderDir, "vloader.log");
             if (std::find(g_LogPaths.begin(), g_LogPaths.end(), mainLog) == g_LogPaths.end())
             {
-                
+
                 std::string soFar = g_FallbackDir.empty() ? ""
                     : ReadWholeFile(Join(g_FallbackDir, "vloader.log"), 1 << 20);
                 FlushLogLocked();
                 soFar = g_FallbackDir.empty() ? ""
                     : ReadWholeFile(Join(g_FallbackDir, "vloader.log"), 1 << 20);
                 if (!soFar.empty()) WriteWholeFile(mainLog, soFar);
-                g_LogPaths.clear(); 
+                g_LogPaths.clear();
                 g_LogPaths.push_back(mainLog);
             }
         }
@@ -9439,28 +8380,25 @@ static void RunDiagnostic(const char* phase)
     if (!samp.base) samp = ProbeLib("libSAMP.so");
     if (!samp.base) samp = ProbeLib("libsamp64.so");
     g_LastGtasa = gtasa; g_LastSamp = samp;
-    LogMapsMatches(); 
+    LogMapsMatches();
 
     if (!g_PrepStarted.exchange(true))
     {
-        
-        
+
         ParseDataFiles(skins);
-        ScanApplyAnim(); 
-        InstallTimecycRedirectHook(); 
-        InstallAnimStreamHook(); 
-        
-        
-        
-        ScanHudNames(); 
-        ScanEffectNames(); 
-        ApplyEffectFxp(); 
+        ScanApplyAnim();
+        InstallTimecycRedirectHook();
+        InstallAnimStreamHook();
+
+        ScanHudNames();
+        ScanEffectNames();
+        ApplyEffectFxp();
         ResolveGameSymbols();
         InstallHudEarlyHooks();
         std::thread([]() {
             LowerThreadPriority();
             auto t0 = std::chrono::steady_clock::now();
-            LoadHudTextures(); 
+            LoadHudTextures();
             { std::unique_lock<std::mutex> lk(g_HudReadyMutex);
               g_HudReadyCv.wait_for(lk, std::chrono::seconds(30),
                   [] { return g_HudReady.load(); }); }
@@ -9470,20 +8408,20 @@ static void RunDiagnostic(const char* phase)
                  g_HudDecodeMs.load());
             FlushLog();
         }).detach();
-        std::thread([]() { 
+        std::thread([]() {
             LowerThreadPriority();
             LoadEffectTextures();
         }).detach();
-        InstallPedSkinHook();    
-        InstallHeavyReloadHooks(); 
-        InstallDiagHooks();      
+        InstallPedSkinHook();
+        InstallHeavyReloadHooks();
+        InstallDiagHooks();
         InstallStreamingHook();
         InstallCarHook();
         InstallOfflineHook();
-        RequestRedirect("awal"); 
+        RequestRedirect("awal");
         auto prepSkins = skins;
         std::thread([prepSkins]() {
-            LowerThreadPriority(); 
+            LowerThreadPriority();
             auto t0 = std::chrono::steady_clock::now();
             LoadSkinTextures(prepSkins);
             int entries = BuildImg(prepSkins);
@@ -9507,7 +8445,6 @@ static void RunDiagnostic(const char* phase)
 
 }
 
-
 ON_MOD_PRELOAD()
 {
     g_PreLoad = true;
@@ -9529,11 +8466,7 @@ ON_MOD_LOAD()
             RunDiagnostic("delayed-30s");
             std::this_thread::sleep_for(std::chrono::seconds(15));
             RunDiagnostic("delayed-45s");
-            
-            
-            
-            
-            
+
             for (int i = 0; i < 40; i++)
             {
                 std::this_thread::sleep_for(std::chrono::seconds(15));

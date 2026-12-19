@@ -19,8 +19,6 @@
     #error This lib is supposed to work on ARM only!
 #endif
 
-
-
 #ifdef AML32
     #define PTRFMT "0x%08X"
     #define PTRNUMFMT "%u"
@@ -28,8 +26,6 @@
     #define PTRFMT "0x%016lX"
     #define PTRNUMFMT "%lu"
 #endif
-
-
 
 #ifdef __clang__
     #define TARGET_ARM __attribute__((target("no-thumb-mode")))
@@ -43,8 +39,6 @@
 #endif
 #define EXPORT JNIEXPORT
 
-
-
 #define MYMOD(_guid, _name, _version, _author)                          \
     static ModInfo modinfoLocal(#_guid, #_name, #_version, #_author);   \
     ModInfo* modinfo = &modinfoLocal;                                   \
@@ -54,7 +48,7 @@
         AMLInitStub() {                                                 \
             aml = (IAML*)GetInterface("AMLInterface");                  \
         }                                                               \
-    }; AMLInitStub amlStub __attribute__((init_priority(101))); 
+    }; AMLInitStub amlStub __attribute__((init_priority(101)));
 
 #define MYMODCFG(_guid, _name, _version, _author)                       \
     MYMOD(_guid, _name, _version, _author);                             \
@@ -69,7 +63,6 @@
 #define NEEDGAME(_pkg_name)                                             \
     extern "C" JNIEXPORT const char* __INeedASpecificGame() { return #_pkg_name; }
 
-
 #define BEGIN_DEPLIST()                                                 \
     static ModInfoDependency g_listDependencies[] = {
 
@@ -83,7 +76,6 @@
     {"", ""} };                                                         \
     extern "C" JNIEXPORT ModInfoDependency* __GetDepsList() { return &g_listDependencies[0]; }
 
-
 #define ON_MOD_PRELOAD()                                                \
     extern "C" JNIEXPORT void OnModPreLoad()
 
@@ -94,18 +86,16 @@
     extern "C" JNIEXPORT void OnAllModsLoaded()
 
 #define ON_MOD_UNLOAD()                                                 \
-    extern "C" JNIEXPORT void OnModUnload()  
+    extern "C" JNIEXPORT void OnModUnload()
 
 #define ON_GAME_CRASH()                                                 \
-    extern "C" JNIEXPORT void OnGameCrash(const char* library, int sig, int code, uintptr_t libaddr, mcontext_t* mcontext)  
+    extern "C" JNIEXPORT void OnGameCrash(const char* library, int sig, int code, uintptr_t libaddr, mcontext_t* mcontext)
 
 #define UPDATER_URL()                                                   \
     extern "C" JNIEXPORT const char* OnUpdaterURLRequested()
 
 #define ON_NEW_INTERFACE()                                              \
     extern "C" JNIEXPORT void OnInterfaceAdded(const char* name, const void* ptr)
-
-
 
 #define MINIMUM_MD5_BUF_SIZE ( 32 + 1 )
 
@@ -114,7 +104,7 @@ struct MemChunk_t
     char* out;
     size_t out_len;
 };
-    
+
 struct ModInfoDependency
 {
     const char* szGUID;
@@ -128,7 +118,6 @@ struct ModVersion
     unsigned short revision;
     unsigned short build;
 };
-
 
 inline char *strxcpy(char* __restrict__ dst, const char* __restrict__ src, int len)
 {
@@ -199,7 +188,7 @@ inline bool randbool()
 {
     return ((rand() & 1) == 0);
 }
-inline bool randchance(float probability) 
+inline bool randchance(float probability)
 {
     return (( (float)rand() / (float)RAND_MAX ) < probability);
 }
@@ -241,62 +230,62 @@ inline int wrapint(int value, int min_val, int max_val)
 }
 
 #define ONE_OVER_PI 0.31830988618379067154f
-inline float ultra_fastsin(float x) 
+inline float ultra_fastsin(float x)
 {
     float y = 1.27323954f * x - 0.405284735f * x * (x < 0.0f ? -x : x);
     return ( 0.225f * (y * (y < 0.0f ? -y : y) - y) + y );
 }
-inline float ultra_fastcos(float x) 
+inline float ultra_fastcos(float x)
 {
     float x_shifted = 1.57079632f - (x < 0.0f ? -x : x);
     float y = 1.27323954f * x_shifted - 0.405284735f * x_shifted * (x_shifted < 0.0f ? -x_shifted : x_shifted);
     return ( 0.225f * (y * (y < 0.0f ? -y : y) - y) + y );
 }
-inline void ultra_fastsincos(float x, float* out_sin, float* out_cos) 
+inline void ultra_fastsincos(float x, float* out_sin, float* out_cos)
 {
     float abs_x = (x < 0.0f) ? -x : x;
     float x_cos = 1.57079632f - abs_x;
-    
+
     float y_sin = 1.27323954f * x - 0.405284735f * x * (x < 0.0f ? -x : x);
     float y_cos = 1.27323954f * x_cos - 0.405284735f * x_cos * (x_cos < 0.0f ? -x_cos : x_cos);
-    
+
     *out_sin = 0.225f * (y_sin * (y_sin < 0.0f ? -y_sin : y_sin) - y_sin) + y_sin;
     *out_cos = 0.225f * (y_cos * (y_cos < 0.0f ? -y_cos : y_cos) - y_cos) + y_cos;
 }
-inline float fastsin(float x) 
+inline float fastsin(float x)
 {
     float q = roundf(x * ONE_OVER_PI);
     float x_reduced = x - q * M_PI;
 
     float sign = (float)(1 - ((int)q & 1) * 2);
     float x2 = x_reduced * x_reduced;
-    float res = x_reduced * (1.0f + x2 * (-0.1666665671f + 
-                x2 * (0.0083321510f + 
+    float res = x_reduced * (1.0f + x2 * (-0.1666665671f +
+                x2 * (0.0083321510f +
                 x2 * (-0.0001951529f))));
     return res * sign;
 }
-inline float fastcos(float x) 
+inline float fastcos(float x)
 {
     float q = roundf((x + (float)M_PI * 0.5f) * ONE_OVER_PI);
     float x_reduced = (x + (float)M_PI * 0.5f) - q * (float)M_PI;
 
     float sign = (float)(1 - ((int)q & 1) * 2);
     float x2 = x_reduced * x_reduced;
-    float res = x_reduced * (1.0f + x2 * (-0.1666665671f + 
-                x2 * (0.0083321510f + 
+    float res = x_reduced * (1.0f + x2 * (-0.1666665671f +
+                x2 * (0.0083321510f +
                 x2 * (-0.0001951529f))));
     return res * sign;
 }
-inline void fastsincos(float x, float* out_sin, float* out_cos) 
+inline void fastsincos(float x, float* out_sin, float* out_cos)
 {
     float q_sin = roundf(x * ONE_OVER_PI);
     float x_sin = x - q_sin * (float)M_PI;
     float sign_sin = (float)(1 - ((int)q_sin & 1) * 2);
-    
+
     float q_cos = roundf((x + (float)M_PI * 0.5f) * ONE_OVER_PI);
     float x_cos = (x + (float)M_PI * 0.5f) - q_cos * (float)M_PI;
     float sign_cos = (float)(1 - ((int)q_cos & 1) * 2);
-    
+
     float x2_sin = x_sin * x_sin;
     float x2_cos = x_cos * x_cos;
 
@@ -310,7 +299,7 @@ template <typename T> int getsign(T val)
 {
     return (T(0) < val) - (val < T(0));
 }
-inline bool is_pow2(int x) 
+inline bool is_pow2(int x)
 {
     return ( (x > 0) && ((x & (x - 1)) == 0) );
 }
@@ -371,8 +360,6 @@ inline float floorsnap(float val, float step_val)
     return floorf(val / step_val) * step_val;
 }
 
-
-
 #define ARRAY_SIZE(__aVar)  ((size_t)( sizeof(__aVar) / sizeof(__aVar[0]) ))
 #define RAD_TO_DEG(__f) ( (__f) * (180.0f / M_PI) )
 #define DEG_TO_RAD(__f) ( (__f) * (M_PI / 180.0f) )
@@ -382,7 +369,7 @@ class ModInfo
 public:
     ModInfo(const char* szGUID, const char* szName, const char* szVersion, const char* szAuthor)
     {
-         
+
         strxcpy(this->szGUID, szGUID, sizeof(ModInfo::szGUID)); this->szGUID[sizeof(ModInfo::szGUID) - 1] = '\0';
         strxcpy(this->szName, szName, sizeof(ModInfo::szName)); this->szName[sizeof(ModInfo::szName) - 1] = '\0';
         strxcpy(this->szVersion, szVersion, sizeof(ModInfo::szVersion)); this->szVersion[sizeof(ModInfo::szVersion) - 1] = '\0';
@@ -393,13 +380,11 @@ public:
         version.revision = 0;
         version.build = 0;
 
-         
         for(int i = 0; this->szGUID[i] != '\0'; ++i)
         {
             this->szGUID[i] = (char)tolower((unsigned char)this->szGUID[i]);
         }
 
-         
         if(sscanf(this->szVersion, "%hu.%hu.%hu.%hu", &version.major, &version.minor, &version.revision, &version.build) < 4)
         {
             if(sscanf(this->szVersion, "%hu.%hu.%hu", &version.major, &version.minor, &version.revision) < 3)
@@ -436,7 +421,6 @@ private:
 typedef ModInfo* (*GetModInfoFn)();
 extern ModInfo* modinfo;
 
-
 #include "iaml.h"
 
-#endif 
+#endif

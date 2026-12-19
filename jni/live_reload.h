@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include <string>
 #include <vector>
 namespace vloader_live {
@@ -15,8 +14,6 @@ inline const char* RowName(int row) {
     }
 }
 inline bool ValidRow(int row) { return row >= 0 && row < 5; }
-
-
 
 inline std::vector<std::string> ParseDisabled(const std::string& raw) {
     std::vector<std::string> out;
@@ -42,21 +39,12 @@ inline std::string FormatDisabled(const std::vector<std::string>& ids) {
     return out;
 }
 
-
-
-
 enum class ModelRestore { kRestoreNow, kDeferLoaded, kNotRedirected };
 inline ModelRestore DecideModelRestore(bool redirected, int streamStatus) {
     if (!redirected) return ModelRestore::kNotRedirected;
     return streamStatus == 0 ? ModelRestore::kRestoreNow
                              : ModelRestore::kDeferLoaded;
 }
-
-
-
-
-
-
 
 enum class PlayerSkinForce { kForce, kDefer, kNoNeed };
 inline PlayerSkinForce DecidePlayerSkinForce(
@@ -73,29 +61,11 @@ inline PlayerSkinForce DecidePlayerSkinForce(
 }
 enum class HeavyForce { kForce, kDefer, kNoNeed };
 inline bool HeavyCategorySupported(const std::string& category) {
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     return category == "skin" || category == "weapon" ||
            category == "vehicle" || category == "toys";
 }
 inline bool HeavyEnvLiveRebuild22() { return false; }
-
-
-
-
-
-
-
-
-
-
 
 inline std::string HudCustomTextureName22(const std::string& lower) {
     std::string n = "vl_" + lower;
@@ -110,8 +80,7 @@ inline HeavyForce DecideHeavyForce(
         return HeavyForce::kNoNeed;
     if (redirected == wantOn && !pendingApply)
         return HeavyForce::kNoNeed;
-    
-    
+
     if (streamStatus != 1)
         return streamStatus == 0 ? HeavyForce::kNoNeed
                                  : HeavyForce::kDefer;
@@ -119,12 +88,6 @@ inline HeavyForce DecideHeavyForce(
         return HeavyForce::kDefer;
     return HeavyForce::kForce;
 }
-
-
-
-
-
-
 
 inline bool DataAddrInLib(unsigned long long addr,
                           unsigned long long base,
@@ -134,10 +97,6 @@ inline bool DataAddrInLib(unsigned long long addr,
     return addr >= base && readable && libPath &&
            addr >= mapLo && addr < mapHi;
 }
-
-
-
-
 
 inline bool DataAddrInLibBss(unsigned long long addr,
                              unsigned long long base,
@@ -151,15 +110,6 @@ inline bool DataAddrInLibBss(unsigned long long addr,
     if (addr < mapLo || addr >= mapHi) return false;
     return libPath || mapLo <= base + fileLen + 0x10000ULL;
 }
-
-
-
-
-
-
-
-
-
 
 struct ElfSegment {
     unsigned long long vaddr = 0;
@@ -184,10 +134,6 @@ inline bool AddrInElfLoadSegment(
     return false;
 }
 
-
-
-
-
 enum class WeaponClone { kForce, kDeferNoCloneProof };
 inline WeaponClone DecideWeaponClone(int weaponPeds, int entities,
                                      bool holderScanDone) {
@@ -197,11 +143,6 @@ inline WeaponClone DecideWeaponClone(int weaponPeds, int entities,
     return WeaponClone::kDeferNoCloneProof;
 }
 
-
-
-
-
-
 inline bool HeavyScanPoolFor(const std::string& cat, const char* pool) {
     std::string p = pool;
     if (p == "ped") return cat == "skin" || cat == "weapon";
@@ -210,8 +151,6 @@ inline bool HeavyScanPoolFor(const std::string& cat, const char* pool) {
     if (p == "building" || p == "dummy") return cat == "environment";
     return false;
 }
-
-
 
 inline bool HeavyPoolSizeOk(const char* pool, int size) {
     std::string p = pool;
@@ -226,42 +165,20 @@ inline bool HeavyPoolUsable(int occupied, int valid) {
     return occupied == 0 || valid > 0;
 }
 
-
-
 enum class MapTileOff { kRemoveOursThenStock, kLeave };
 inline MapTileOff DecideMapTileOff(bool slotIsOurs) {
     return slotIsOurs ? MapTileOff::kRemoveOursThenStock
                       : MapTileOff::kLeave;
 }
 
-
-
-
-
-
-
-
 inline bool EntityVtableSlotAcceptable(bool executable, bool gtasaLib,
                                        bool sampLib, bool sameLibAsVtable) {
     return executable && (gtasaLib || sampLib || sameLibAsVtable);
 }
 
-
-
-
-
-
-
-
-
 inline bool DecideAnimDirectLoad(bool itemOn, bool hasLoadFn) {
     return itemOn && hasLoadFn;
 }
-
-
-
-
-
 
 enum class HudRasterSwap { kSwap, kSkipNoCustom, kSkipNoStock, kNoNeed };
 inline HudRasterSwap DecideHudRasterSwap(bool wantOn, bool showingCustom,
@@ -272,54 +189,27 @@ inline HudRasterSwap DecideHudRasterSwap(bool wantOn, bool showingCustom,
     return HudRasterSwap::kSwap;
 }
 
-
-
 inline bool DecideAnimStockLoad(bool itemOn, bool hasStockExtracted,
                                 bool hasLoadFn) {
     return !itemOn && hasStockExtracted && hasLoadFn;
 }
 
-
 inline bool HeavyEnvUseGetter(bool hasGetter) { return hasGetter; }
-
-
 
 inline bool DecideHudStockCapture(bool hasCustom, bool captured) {
     return !hasCustom && !captured;
 }
-
-
-
-
-
-
 
 inline int AnimReloadPasses() { return 1; }
 inline bool AnimFixTotalTimeAfterLoad(bool hasCalcFn, bool hasBlock) {
     return hasCalcFn && hasBlock;
 }
 
-
-
-
-
-
 inline bool DecideHudStockCaptureTrusted(bool isOurs, bool hasRaster) {
     return !isOurs && hasRaster;
 }
 
-
-
-
 inline int HeavyEnvStride(bool is64) { return is64 ? 96 : 60; }
-
-
-
-
-
-
-
-
 
 inline bool DecideHudStockCapture21(bool isOurs, bool hasRaster,
                                     bool nameMatches) {
@@ -327,27 +217,11 @@ inline bool DecideHudStockCapture21(bool isOurs, bool hasRaster,
 }
 inline bool HudSwapWritesStockObject() { return false; }
 
-
-
-
 inline bool HudCaptureDictFirst23() { return true; }
-
-
-
-
 
 inline bool HeavyEnvScanComplete21(bool building, bool object) {
     return building && object;
 }
-
-
-
-
-
-
-
-
-
 
 inline bool HudItemToggleable25(const std::string& name) {
     return name != "fist";
@@ -355,4 +229,4 @@ inline bool HudItemToggleable25(const std::string& name) {
 inline bool DisabledIdAllowed25(const std::string& id) {
     return id != "hud:fist";
 }
-} 
+}

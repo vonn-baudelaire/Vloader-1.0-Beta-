@@ -1,9 +1,3 @@
-
-
-
-
-
-
 #pragma once
 #include <algorithm>
 #include <cctype>
@@ -57,8 +51,6 @@ inline std::vector<std::string> Lines(const std::string& text)
     return lines;
 }
 
-
-
 inline Result ValidateTimecyc(const std::string& text)
 {
     Result r;
@@ -70,7 +62,7 @@ inline Result ValidateTimecyc(const std::string& text)
         auto tok = Tokens(line);
         if (tok.empty()) continue;
         r.rows++;
-        if (r.rows > 184) break; 
+        if (r.rows > 184) break;
         r.minCols = std::min(r.minCols, (int)tok.size());
         r.maxCols = std::max(r.maxCols, (int)tok.size());
         if (tok.size() < 49 || tok.size() > 52) return r;
@@ -80,8 +72,6 @@ inline Result ValidateTimecyc(const std::string& text)
     r.valid = r.rows >= 184;
     return r;
 }
-
-
 
 inline Result ValidateColorcycle(const std::string& text)
 {
@@ -102,26 +92,12 @@ inline Result ValidateColorcycle(const std::string& text)
     return r;
 }
 
-
-
-
-
-
-
-
-
-
 enum class OpenKind { None, Timecyc, Colorcycle };
 struct OpenMatch {
     OpenKind kind = OpenKind::None;
-    
-    
+
     bool bareInDataDir = false;
 };
-
-
-
-
 
 inline bool EqPathCI(const char* a, const char* b)
 {
@@ -162,4 +138,4 @@ inline bool IsReadOnlyMode(const char* mode)
     return hasR;
 }
 
-} 
+}

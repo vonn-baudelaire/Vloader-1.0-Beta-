@@ -1,8 +1,6 @@
 #ifndef _IYML
 #define _IYML
 
-
-
 #include <string>
 
 #define YML_INTERFACE_STR "AMLConfigYML"
@@ -19,4 +17,4 @@ public:
     virtual void ParseFrom(YMLHandle* yml, std::string szText) = 0;
 };
 
-#endif 
+#endif

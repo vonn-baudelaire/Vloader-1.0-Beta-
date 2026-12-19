@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 #pragma once
 #include <cctype>
 #include <cstddef>
@@ -15,10 +6,6 @@
 
 namespace vloader_perf {
 
-
-
-
-
 inline int ClampMapDecodePer100ms(int v)
 {
     if (v < 1) return 1;
@@ -26,23 +13,12 @@ inline int ClampMapDecodePer100ms(int v)
     return v;
 }
 
-
-
-
-
-
 inline int ClampHudWaitMs(int v)
 {
     if (v < 0) return 0;
     if (v > 1000) return 1000;
     return v;
 }
-
-
-
-
-
-
 
 inline int ClampTextureMaxSize(int v)
 {
@@ -53,20 +29,11 @@ inline int ClampTextureMaxSize(int v)
 
 inline bool IsPowerOfTwo(int v) { return v > 0 && (v & (v - 1)) == 0; }
 
-
-
-
-
-
-
 inline bool StrideSane(int32_t stride, int w)
 {
     return w > 0 && stride >= w * 4 && stride <= w * 8 &&
            (stride % 4) == 0;
 }
-
-
-
 
 inline int LowerNameToBuffer(const char* name, char* buf, size_t cap)
 {
@@ -82,9 +49,6 @@ inline int LowerNameToBuffer(const char* name, char* buf, size_t cap)
     buf[len] = '\0';
     return static_cast<int>(len);
 }
-
-
-
 
 struct WindowBudget {
     long long windowStartMs = -1;
@@ -104,4 +68,4 @@ struct WindowBudget {
     }
 };
 
-} 
+}

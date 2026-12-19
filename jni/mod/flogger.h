@@ -24,4 +24,4 @@ private:
     bool m_bClearOnOpen;
 };
 
-#endif 
+#endif

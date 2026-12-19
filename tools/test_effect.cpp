@@ -1,4 +1,3 @@
-
 #include "../jni/effect_logic.h"
 #include <cassert>
 #include <cstdio>
@@ -23,7 +22,7 @@ int main()
     assert(!IsFxsHeader("FX_SYSTEM"));
     assert(!IsFxsHeader(""));
     assert(!IsFxsHeader("particle.txd"));
-    
+
     auto tex = ExtractFxsTextures(
         "FX_SYSTEM_DATA:\nTEXTURE: memek1\nTEXTURE2: NULL\n"
         "TEXTURE: memek1\n  TEXTURE3: Smoke\nTEXTURE4: null\n");
@@ -33,7 +32,7 @@ int main()
     int systems = 0;
     assert(IsFxpProject("FX_PROJECT_DATA:\r\nFX_SYSTEM_DATA:\nNAME: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nFX_PROJECT_DATA_END:\n", &systems) && systems == 1);
     assert(!IsFxpProject("FX_SYSTEM_DATA:\nFX_PROJECT_DATA_END:\n"));
-    assert(!IsFxpProject("FX_PROJECT_DATA:\nFX_SYSTEM_DATA:\n")); 
+    assert(!IsFxpProject("FX_PROJECT_DATA:\nFX_SYSTEM_DATA:\n"));
     assert(!IsFxpProject(""));
     assert(Fnv1a64("abc") != Fnv1a64("abd"));
     std::printf("test_effect PASS\n");

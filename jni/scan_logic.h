@@ -1,26 +1,7 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 #include <string>
 
 namespace vloader_scan {
-
-
-
-
 
 inline constexpr int kMaxPackDepth = 3;
 
@@ -28,9 +9,6 @@ inline bool IsModelExt(const std::string& extLower)
 {
     return extLower == ".dff" || extLower == ".txd" || extLower == ".png";
 }
-
-
-
 
 inline const char* UnsupportedReason(const std::string& extLower)
 {
@@ -54,23 +32,17 @@ inline const char* UnsupportedReason(const std::string& extLower)
     return "";
 }
 
-
-
-
 inline bool PngIsModelEntry(const std::string& baseLower,
                             const std::string& parentLower)
 {
     return parentLower.empty() || baseLower == parentLower;
 }
 
-
 inline std::string SkinFileKey(const std::string& baseLower,
                                const std::string& extLower)
 {
     return baseLower + extLower;
 }
-
-
 
 inline std::string ChooseSkinDir(const std::string& perFileDir,
                                  const std::string& perModelDir,
@@ -81,4 +53,4 @@ inline std::string ChooseSkinDir(const std::string& perFileDir,
     return fallbackDir;
 }
 
-} 
+}

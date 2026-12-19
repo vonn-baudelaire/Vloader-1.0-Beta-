@@ -1,10 +1,6 @@
 #ifndef _IAML
 #define _IAML
 
-
-
-
-
 #define IAML_VER 01050000
 
 #include <stdint.h>
@@ -19,7 +15,6 @@
 
 #define AML_INTERFACE_STR "AMLInterface"
 
-
 #define PlaceB PlaceJMP
 
 #ifndef PAGE_SIZE
@@ -30,14 +25,11 @@ enum eManifestPermissions
 {
     P_READ_EXTERNAL_STORAGE = 0,
     P_WRITE_EXTERNAL_STORAGE,
-}; 
-
+};
 
 static jlong DEFAULT_VIBRATE_PATTERN[4] = {0, 250, 250, 250};
 static jlong g_VibroPattern_Weak[7] = { 0, 20, 80, 20, 80, 20, 80 };
 static jlong g_VibroPattern_Alert[6] = { 0, 200, 100, 200, 100, 400 };
-
-
 
 struct GlossRegisters
 {
@@ -95,20 +87,19 @@ enum eLifecycleEvent
     LIFECYCLE_FOCUS_GAINED,
 };
 
-
 struct DialogStyle
 {
-    int         structSize; 
-    int         baseTheme; 
-    uint32_t    background, text, title, accent, border; 
-    float       cornerRadius; 
-    float       borderWidth; 
-    float       dimAmount; 
-    float       textSize, titleSize; 
-    float       width; 
-    int         gravity; 
-    bool        cancelable; 
-    const char* font; 
+    int         structSize;
+    int         baseTheme;
+    uint32_t    background, text, title, accent, border;
+    float       cornerRadius;
+    float       borderWidth;
+    float       dimAmount;
+    float       textSize, titleSize;
+    float       width;
+    int         gravity;
+    bool        cancelable;
+    const char* font;
 
     DialogStyle() : structSize(sizeof(DialogStyle)), baseTheme(0), background(0), text(0), title(0), accent(0), border(0),
                     cornerRadius(-1.0f), borderWidth(0.0f), dimAmount(-1.0f), textSize(0.0f), titleSize(0.0f), width(0.0f),
@@ -134,7 +125,7 @@ public:
     typedef void(*LifecycleCallback)(int event, void* data);
 
 public:
-     
+
     virtual const char* GetCurrentGame();
     virtual const char* GetConfigPath();
     virtual bool        HasMod(const char* szGUID);
@@ -150,39 +141,32 @@ public:
     virtual int         PlaceJMP(uintptr_t addr, uintptr_t dest);
     virtual int         PlaceRET(uintptr_t addr);
 
-     
-    virtual const char* GetDataPath(); 
+    virtual const char* GetDataPath();
 
-     
-    virtual const char* GetAndroidDataPath(); 
-    virtual uintptr_t   GetSym(uintptr_t libAddr, const char* sym); 
+    virtual const char* GetAndroidDataPath();
+    virtual uintptr_t   GetSym(uintptr_t libAddr, const char* sym);
 
-     
     virtual uintptr_t   GetLibLength(const char* szLib);
-    virtual int         Redirect(uintptr_t addr, uintptr_t to); 
+    virtual int         Redirect(uintptr_t addr, uintptr_t to);
     virtual void        PlaceBL(uintptr_t addr, uintptr_t dest);
     virtual void        PlaceBLX(uintptr_t addr, uintptr_t dest);
     virtual uintptr_t   PatternScan(const char* pattern, const char* soLib);
     virtual uintptr_t   PatternScan(const char* pattern, uintptr_t libStart, uintptr_t scanLen);
-    
-     
+
     virtual void        PatchForThumb(bool forThumb);
     virtual const char* GetFeatures();
-    virtual void        HookVtableFunc(void* ptr, unsigned int funcNum, void* fnAddress, void** orgFnAddress = NULL, bool instantiate = false); 
+    virtual void        HookVtableFunc(void* ptr, unsigned int funcNum, void* fnAddress, void** orgFnAddress = NULL, bool instantiate = false);
     virtual bool        IsGameFaked();
     virtual const char* GetRealCurrentGame();
     virtual void*       GetLibHandle(const char* soLib);
     virtual void*       GetLibHandle(uintptr_t addr);
-    
-    
-    
+
     virtual bool        IsCorrectXDLHandle(void* ptr);
     virtual uintptr_t   GetLibXDL(void* ptr);
     virtual uintptr_t   GetAddrBaseXDL(uintptr_t addr);
     virtual size_t      GetSymSizeXDL(void* ptr);
     virtual const char* GetSymNameXDL(void* ptr);
-    
-     
+
     virtual void        ShowToast(bool longerDuration, const char* fmt, ...);
     virtual bool        DownloadFile(const char* url, const char* saveto);
     virtual bool        DownloadFileToData(const char* url, char* out, size_t outLen);
@@ -190,19 +174,16 @@ public:
     virtual int         GetModsLoadedCount();
     virtual JNIEnv*     GetJNIEnvironment();
     virtual jobject     GetAppContextObject();
-    
-     
+
     virtual bool        HasModOfBiggerVersion(const char* szGUID, const char* szVersion);
-    
-     
+
     virtual void        HookVtableFunc(void* ptr, unsigned int funcNum, unsigned int count, void* fnAddress, void** orgFnAddress = NULL, bool instantiate = false);
     virtual int         PlaceNOP4(uintptr_t addr, size_t count = 1);
-    virtual const char* GetAndroidDataRootPath(); 
+    virtual const char* GetAndroidDataRootPath();
     virtual bool        HookB(void* handle, void* fnAddress, void** orgFnAddress = NULL);
     virtual bool        HookBL(void* handle, void* fnAddress, void** orgFnAddress = NULL);
     virtual bool        HookBLX(void* handle, void* fnAddress, void** orgFnAddress = NULL);
-    
-     
+
     virtual void        MLSSaveFile();
     virtual bool        MLSHasValue(const char* key);
     virtual void        MLSDeleteValue(const char* key);
@@ -214,48 +195,43 @@ public:
     virtual bool        MLSGetFloat(const char* key, float *val);
     virtual bool        MLSGetInt64(const char* key, int64_t *val);
     virtual bool        MLSGetStr(const char* key, char *val, size_t len);
-    
-     
+
     virtual bool        IsThumbAddr(uintptr_t addr);
     virtual uintptr_t   GetBranchDest(uintptr_t addr);
-    
-     
+
     virtual int         GetAndroidVersion();
     virtual bool        CopyFile(const char* file, const char* dest);
-    
+
   #ifdef AML32
-    virtual void        RedirectReg(...); 
+    virtual void        RedirectReg(...);
   #else
-    virtual void        RedirectReg(uintptr_t addr, uintptr_t to, bool doShortHook = false, GlossRegisters::e_reg targetReg = GlossRegisters::e_reg::X16); 
-  #endif  
+    virtual void        RedirectReg(uintptr_t addr, uintptr_t to, bool doShortHook = false, GlossRegisters::e_reg targetReg = GlossRegisters::e_reg::X16);
+  #endif
     virtual bool        HasAddrExecFlag(uintptr_t addr);
     virtual void        ToggleHook(PHookHandle hook, bool enable);
     virtual void        DeHook(PHookHandle hook);
     virtual PHookHandle HookInline(void* fnAddress, HookWithRegistersFn newFn, bool doShortHook = false);
-    
-     
+
     virtual bool        HasFastmanAPKModified();
-    virtual const char* GetInternalPath(); 
-    virtual const char* GetInternalModsPath(); 
-    
-     
+    virtual const char* GetInternalPath();
+    virtual const char* GetInternalModsPath();
+
     virtual JavaVM*     GetJavaVM();
     virtual jobject     GetCurrentContext();
-    virtual void        DoVibro(int msTime); 
-    virtual void        DoVibro(jlong* pattern, int patternItems); 
+    virtual void        DoVibro(int msTime);
+    virtual void        DoVibro(jlong* pattern, int patternItems);
     virtual void        CancelVibro();
-    virtual float       GetBatteryLevel(); 
+    virtual float       GetBatteryLevel();
 
-     
-    virtual const char* GetNativeLibsPath(); 
+    virtual const char* GetNativeLibsPath();
     virtual bool        PushToJavaUIThread(void (*fn)(void*), void* data = NULL);
     virtual AAssetManager* GetAssetManager();
     virtual void*       OpenAsset(const char* path, int mode = AASSET_MODE_BUFFER);
-    virtual void        CloseAsset(void* asset); 
+    virtual void        CloseAsset(void* asset);
     virtual size_t      GetAssetSize(void* asset);
     virtual const void* GetAssetBuffer(void* asset);
     virtual void        ReadAsset(void* asset, void* buf, size_t count);
-    virtual jobject     InjectSmaliDEX(const uint8_t* dexBytes, size_t dexSize, const char* classToInit); 
+    virtual jobject     InjectSmaliDEX(const uint8_t* dexBytes, size_t dexSize, const char* classToInit);
     virtual jobject     GetInjectedSmaliDEX(const char* className);
     virtual void        GetDisplaySize(int* w = NULL, int* h = NULL);
     virtual uintptr_t   AllocateMemory(size_t size, bool executable = false);
@@ -263,16 +239,16 @@ public:
     virtual uintptr_t   ReadPointerChain(uintptr_t baseAddr, std::initializer_list<int> offsets);
     virtual std::vector<uintptr_t> FindAllPatterns(const char* pattern, uintptr_t libStart, uintptr_t scanLen);
     virtual bool        ComparePattern(uintptr_t addr, const char* pattern);
-    virtual void        ShowDialog(const char* title, const char* message, const char* buttonText = NULL, int styleResource = 0); 
+    virtual void        ShowDialog(const char* title, const char* message, const char* buttonText = NULL, int styleResource = 0);
     virtual bool        FileExists(const char* path);
     virtual size_t      FileSize(const char* path);
     virtual bool        IsDirectory(const char* path);
     virtual bool        RemoveFile(const char* path);
     virtual bool        RemoveDir(const char* path, bool recursive = false);
     virtual bool        CreateDirRecursive(const char* path);
-    virtual jobject     GetCurrentActivity(); 
+    virtual jobject     GetCurrentActivity();
     virtual void        GetNewsString(char* buf, size_t len);
-    virtual int         GetAndroidSystemResID(const char* innerClass, const char* fieldName); 
+    virtual int         GetAndroidSystemResID(const char* innerClass, const char* fieldName);
     virtual int         ListDir(const char* path, ListDirCallback cb, void* data);
     virtual int         ReadFileToBuffer(const char* path, char* out, size_t maxLen);
     virtual bool        WriteBufferToFile(const char* path, const void* buf, size_t len);
@@ -292,29 +268,28 @@ public:
     virtual int         GetLatestDownloadErrorCode();
     virtual int         GetCPUCores();
 
-     
     virtual void        ListInterfaces(ListInterfacesCallback cb, void* data = NULL);
     virtual const char* GetAppVersionName();
     virtual int64_t     GetAppVersionCode();
     virtual const char* GetApkPath();
     virtual const char* GetApkMD5();
-    virtual uint32_t    GetStringHash(const char* str, size_t len = 0); 
+    virtual uint32_t    GetStringHash(const char* str, size_t len = 0);
     virtual uint32_t    GetCRC32(const void* str, size_t len);
-    virtual void        SetClipboardText(const char* text); 
-    virtual bool        GetClipboardText(char* buf, size_t len, bool now = false); 
-    virtual const char* GetSystemLanguage(); 
-    virtual int         GetDisplayDPI(); 
-    virtual float       GetRefreshRate(); 
-    virtual bool        SetKeepScreenOn(bool keepOn); 
-    virtual void        ShareText(const char* text, const char* title = NULL); 
+    virtual void        SetClipboardText(const char* text);
+    virtual bool        GetClipboardText(char* buf, size_t len, bool now = false);
+    virtual const char* GetSystemLanguage();
+    virtual int         GetDisplayDPI();
+    virtual float       GetRefreshRate();
+    virtual bool        SetKeepScreenOn(bool keepOn);
+    virtual void        ShareText(const char* text, const char* title = NULL);
     virtual const char* GetDeviceManufacturer();
     virtual const char* GetDeviceModel();
-    virtual uint64_t    GetTotalRAM(); 
-    virtual uint64_t    GetAvailableRAM(); 
-    virtual void        ShowInputDialog(const char* title, const char* text, InputDialogCallback cb, void* data = NULL, const char* hint = NULL, int inputType = 0, int styleResource = 0); 
-    virtual void        ShowConfirmDialog(const char* title, const char* message, ConfirmDialogCallback cb, void* data = NULL, const char* yesText = NULL, const char* noText = NULL, int styleResource = 0); 
-    virtual void        ShowChoiceDialog(const char* title, const char** items, int count, ChoiceDialogCallback cb, void* data = NULL, int selected = -1, int styleResource = 0); 
-    virtual void        ShowMultiChoiceDialog(const char* title, const char** items, int count, const bool* checked, MultiChoiceDialogCallback cb, void* data = NULL, int styleResource = 0); 
+    virtual uint64_t    GetTotalRAM();
+    virtual uint64_t    GetAvailableRAM();
+    virtual void        ShowInputDialog(const char* title, const char* text, InputDialogCallback cb, void* data = NULL, const char* hint = NULL, int inputType = 0, int styleResource = 0);
+    virtual void        ShowConfirmDialog(const char* title, const char* message, ConfirmDialogCallback cb, void* data = NULL, const char* yesText = NULL, const char* noText = NULL, int styleResource = 0);
+    virtual void        ShowChoiceDialog(const char* title, const char** items, int count, ChoiceDialogCallback cb, void* data = NULL, int selected = -1, int styleResource = 0);
+    virtual void        ShowMultiChoiceDialog(const char* title, const char** items, int count, const bool* checked, MultiChoiceDialogCallback cb, void* data = NULL, int styleResource = 0);
     virtual void        ShowSliderDialog(const char* title, int minValue, int maxValue, int value, SliderDialogCallback cb, void* data = NULL, int styleResource = 0);
     virtual void        ShowDialog(const DialogStyle* style, const char* title, const char* message, const char* buttonText = NULL);
     virtual void        ShowInputDialog(const DialogStyle* style, const char* title, const char* text, InputDialogCallback cb, void* data = NULL, const char* hint = NULL, int inputType = 0);
@@ -322,32 +297,30 @@ public:
     virtual void        ShowChoiceDialog(const DialogStyle* style, const char* title, const char** items, int count, ChoiceDialogCallback cb, void* data = NULL, int selected = -1);
     virtual void        ShowMultiChoiceDialog(const DialogStyle* style, const char* title, const char** items, int count, const bool* checked, MultiChoiceDialogCallback cb, void* data = NULL);
     virtual void        ShowSliderDialog(const DialogStyle* style, const char* title, int minValue, int maxValue, int value, SliderDialogCallback cb, void* data = NULL);
-    virtual void        AddLifecycleListener(LifecycleCallback cb, void* data = NULL); 
+    virtual void        AddLifecycleListener(LifecycleCallback cb, void* data = NULL);
     virtual void        RemoveLifecycleListener(LifecycleCallback cb, void* data = NULL);
     virtual bool        IsAppInForeground();
     virtual bool        HasWindowFocus();
-    virtual int         GetThermalStatus(); 
-    virtual bool        IsCharging(); 
-    virtual int         AddOverlayText(const char* text, float x, float y, const DialogStyle* style = NULL); 
-    virtual void        SetOverlayText(int id, const char* text); 
+    virtual int         GetThermalStatus();
+    virtual bool        IsCharging();
+    virtual int         AddOverlayText(const char* text, float x, float y, const DialogStyle* style = NULL);
+    virtual void        SetOverlayText(int id, const char* text);
     virtual void        RemoveOverlay(int id);
     virtual void        SetOverlayPosition(int id, float x, float y);
-    virtual void        SetOverlayStyle(int id, const DialogStyle* style); 
-    virtual void        ShowOverlay(int id, int fadeMs = 300, int slide = OVERLAY_SLIDE_NONE, int holdMs = 0); 
+    virtual void        SetOverlayStyle(int id, const DialogStyle* style);
+    virtual void        ShowOverlay(int id, int fadeMs = 300, int slide = OVERLAY_SLIDE_NONE, int holdMs = 0);
     virtual void        HideOverlay(int id, int fadeMs = 300, int slide = OVERLAY_SLIDE_NONE, bool remove = false);
 
-
-    
-    inline void         Write(uintptr_t dest, const char* str, size_t size) { Write(dest, (uintptr_t)str, size); } 
-    inline void         Write(uintptr_t dest, const char* str) { Write(dest, (uintptr_t)str, strlen(str)); } 
-    inline void         Write8(uintptr_t dest, uint8_t v) { uint8_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         Write16(uintptr_t dest, uint16_t v) { uint16_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         Write32(uintptr_t dest, uint32_t v) { uint32_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         Write64(uintptr_t dest, uint64_t v) { uint64_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         WriteFloat(uintptr_t dest, float v) { float vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         WriteDouble(uintptr_t dest, double v) { double vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); } 
-    inline void         WriteAddr(uintptr_t dest, uintptr_t addr) { uintptr_t addrPtr = addr; Write(dest, (uintptr_t)&addrPtr, sizeof(uintptr_t)); } 
-    inline void         WriteAddr(uintptr_t dest, void* addr) { uintptr_t addrPtr = (uintptr_t)addr; Write(dest, (uintptr_t)&addrPtr, sizeof(uintptr_t)); } 
+    inline void         Write(uintptr_t dest, const char* str, size_t size) { Write(dest, (uintptr_t)str, size); }
+    inline void         Write(uintptr_t dest, const char* str) { Write(dest, (uintptr_t)str, strlen(str)); }
+    inline void         Write8(uintptr_t dest, uint8_t v) { uint8_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         Write16(uintptr_t dest, uint16_t v) { uint16_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         Write32(uintptr_t dest, uint32_t v) { uint32_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         Write64(uintptr_t dest, uint64_t v) { uint64_t vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         WriteFloat(uintptr_t dest, float v) { float vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         WriteDouble(uintptr_t dest, double v) { double vPtr = v; Write(dest, (uintptr_t)&vPtr, sizeof(vPtr)); }
+    inline void         WriteAddr(uintptr_t dest, uintptr_t addr) { uintptr_t addrPtr = addr; Write(dest, (uintptr_t)&addrPtr, sizeof(uintptr_t)); }
+    inline void         WriteAddr(uintptr_t dest, void* addr) { uintptr_t addrPtr = (uintptr_t)addr; Write(dest, (uintptr_t)&addrPtr, sizeof(uintptr_t)); }
     inline bool         PatchMemory(uintptr_t addr, std::initializer_list<uint8_t> bytes)
     {
         if(!addr || bytes.size() == 0) return false;
@@ -355,14 +328,14 @@ public:
         Write(addr, (uintptr_t)bytes.begin(), bytes.size());
         return true;
     }
-    inline uint8_t      Read8(uintptr_t src) { uint8_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
-    inline uint16_t     Read16(uintptr_t src) { uint16_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
-    inline uint32_t     Read32(uintptr_t src) { uint32_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
-    inline uint64_t     Read64(uintptr_t src) { uint64_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
-    inline float        ReadFloat(uintptr_t src) { float v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
-    inline double       ReadDouble(uintptr_t src) { double v; Read(src, (uintptr_t)&v, sizeof(v)); return v; } 
+    inline uint8_t      Read8(uintptr_t src) { uint8_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
+    inline uint16_t     Read16(uintptr_t src) { uint16_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
+    inline uint32_t     Read32(uintptr_t src) { uint32_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
+    inline uint64_t     Read64(uintptr_t src) { uint64_t v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
+    inline float        ReadFloat(uintptr_t src) { float v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
+    inline double       ReadDouble(uintptr_t src) { double v; Read(src, (uintptr_t)&v, sizeof(v)); return v; }
     inline bool         IsFile(const char* path) { return !IsDirectory(path); }
-    
+
     inline void**       GetVtable(void* ptr) { return *(void***)ptr; }
     inline void         SetVtable(void* ptr, void** vtable) { *(void***)ptr = vtable; }
     inline void         MLSSetBool(const char* key, bool val) { MLSSetInt(key, (int32_t)val); }
@@ -378,9 +351,6 @@ public:
 extern IAML* aml;
 inline IAML* GetAMLInterface() { return aml; }
 
-
-
- 
 #if __cplusplus >= 201703L
 template<typename T, typename... Args>
 static inline T InternalCall(JNIEnv* env, jobject obj, jmethodID mid, Args... args)
@@ -389,7 +359,7 @@ static inline T InternalCall(JNIEnv* env, jobject obj, jmethodID mid, Args... ar
     {
         env->CallVoidMethod(obj, mid, args...);
     }
-    else if constexpr(std::is_same_v<T, jobject> || std::is_same_v<T, jstring> || 
+    else if constexpr(std::is_same_v<T, jobject> || std::is_same_v<T, jstring> ||
                        std::is_same_v<T, jclass>  || std::is_same_v<T, jobjectArray>)
     {
         return (T)env->CallObjectMethod(obj, mid, args...);
@@ -430,7 +400,7 @@ static inline T InternalCall(JNIEnv* env, jobject obj, jmethodID mid, Args... ar
 template<typename T, typename... Args>
 inline T CallJavaMethod(jobject obj, const char* methodName, const char* sig, Args... args)
 {
-    JNIEnv* env = aml->GetJNIEnvironment(); 
+    JNIEnv* env = aml->GetJNIEnvironment();
     if(!env || !obj)
     {
         if constexpr(!std::is_void_v<T>) return T{};
@@ -440,7 +410,7 @@ inline T CallJavaMethod(jobject obj, const char* methodName, const char* sig, Ar
     jclass clazz = env->GetObjectClass(obj);
     jmethodID mid = env->GetMethodID(clazz, methodName, sig);
     env->DeleteLocalRef(clazz);
-    
+
     if(!mid)
     {
         if(env->ExceptionCheck()) env->ExceptionClear();
@@ -466,10 +436,10 @@ template<typename ReturnType = void, typename... Args>
 ReturnType CallVirtual(void* instance, int index, Args... args)
 {
     void** vtable = *(void***)(instance);
-    
+
     using Fn = ReturnType(*)(void*, Args...);
     Fn function = reinterpret_cast<Fn>(vtable[index]);
-    
+
     return function(instance, args...);
 }
 
@@ -507,115 +477,97 @@ inline bool ClearJNIException(JNIEnv* env = NULL)
     return false;
 }
 
-
-
- 
 #define SET_TO(__a1, __a2)  *(void**)&(__a1) = (void*)(__a2)
 #define SET_TO_PTR(__a1, __a2)  *(void**)&(__a1) = *(void**)(__a2)
 #define SETSYM_TO(__a1, __a2, __a3)  *(void**)&(__a1) = (void*)(aml->GetSym(__a2, __a3))
 #define SETSYM_TO_PTR(__a1, __a2, __a3)  *(void**)&(__a1) = *(void**)(aml->GetSym(__a2, __a3))
 #define AS_ADDR(__a1)       *(uintptr_t*)&(__a1)
 
-
-
- 
 #define UNPROT(_addr, _count)                                   \
     aml->Unprot((uintptr_t)(_addr), ( _count ));
- 
+
 #define WRITE(_addr, _whatToWrite, _size)                       \
     aml->Write(_addr, _whatToWrite, _size);
 
-
-
- 
 #define DECL_HOOK(_ret, _name, ...)                             \
     _ret (*_name)(__VA_ARGS__);                                 \
     _ret HookOf_##_name(__VA_ARGS__)
- 
+
 #define DECL_HOOKv(_name, ...)                                  \
     void (*_name)(__VA_ARGS__);                                 \
     void HookOf_##_name(__VA_ARGS__)
- 
+
 #define DECL_HOOKb(_name, ...)                                  \
     bool (*_name)(__VA_ARGS__);                                 \
     bool HookOf_##_name(__VA_ARGS__)
- 
+
 #define DECL_HOOKi(_name, ...)                                  \
     int (*_name)(__VA_ARGS__);                                  \
     int HookOf_##_name(__VA_ARGS__)
- 
+
 #define DECL_HOOKp(_name, ...)                                  \
     void* (*_name)(__VA_ARGS__);                                \
     void* HookOf_##_name(__VA_ARGS__)
 
-
-
- 
 #define SDECL_HOOK(_ret, _name, ...)                             \
     static _ret (*_name)(__VA_ARGS__);                           \
     static _ret HookOf_##_name(__VA_ARGS__)
- 
+
 #define SDECL_HOOKv(_name, ...)                                  \
     static void (*_name)(__VA_ARGS__);                           \
     static void HookOf_##_name(__VA_ARGS__)
- 
+
 #define SDECL_HOOKb(_name, ...)                                  \
     static bool (*_name)(__VA_ARGS__);                           \
     static bool HookOf_##_name(__VA_ARGS__)
- 
+
 #define SDECL_HOOKi(_name, ...)                                  \
     static int (*_name)(__VA_ARGS__);                            \
     static int HookOf_##_name(__VA_ARGS__)
- 
+
 #define SDECL_HOOKp(_name, ...)                                  \
     static void* (*_name)(__VA_ARGS__);                          \
     static void* HookOf_##_name(__VA_ARGS__)
 
-
-
- 
 #define SIDECL_HOOK(_ret, _name, ...)                             \
     static inline _ret (*_name)(__VA_ARGS__);                     \
     static _ret HookOf_##_name(__VA_ARGS__)
- 
+
 #define SIDECL_HOOKv(_name, ...)                                  \
     static inline void (*_name)(__VA_ARGS__);                     \
     static void HookOf_##_name(__VA_ARGS__)
- 
+
 #define SIDECL_HOOKb(_name, ...)                                  \
     static inline bool (*_name)(__VA_ARGS__);                     \
     static bool HookOf_##_name(__VA_ARGS__)
- 
+
 #define SIDECL_HOOKi(_name, ...)                                  \
     static inline int (*_name)(__VA_ARGS__);                      \
     static int HookOf_##_name(__VA_ARGS__)
- 
+
 #define SIDECL_HOOKp(_name, ...)                                  \
     static inline void* (*_name)(__VA_ARGS__);                    \
     static void* HookOf_##_name(__VA_ARGS__)
 
-
-
- 
 #define HOOK(_name, _fnAddr)                                    \
     aml->Hook((void*)(_fnAddr), (void*)(&HookOf_##_name), (void**)(&_name))
- 
+
 #define HOOKSYM(_name, _libHndl, _fnSym)                        \
     aml->Hook((void*)(aml->GetSym(_libHndl, _fnSym)), (void*)(&HookOf_##_name), (void**)(&_name));
- 
+
 #define HOOKPLT(_name, _fnAddr)                                 \
     aml->HookPLT((void*)(_fnAddr), (void*)(&HookOf_##_name), (void**)(&_name))
- 
+
 #define HOOKB(_name, _fnAddr)                                   \
     aml->HookB((void*)(_fnAddr), (void*)(&HookOf_##_name), (void**)(&_name))
- 
+
 #define HOOKBL(_name, _fnAddr)                                  \
     aml->HookBL((void*)(_fnAddr), (void*)(&HookOf_##_name), (void**)(&_name))
- 
+
 #define HOOKBLX(_name, _fnAddr)                                 \
     aml->HookBLX((void*)(_fnAddr), (void*)(&HookOf_##_name), (void**)(&_name))
- 
+
 #define HOOK_IL2CPP(_name, _methodInfo)                         \
     aml->Hook((void*)_methodInfo->methodPointer, (void*)(&HookOf_##_name), (void**)(&_name))
 
-#endif 
+#endif

@@ -1,4 +1,3 @@
-
 #include "../jni/timecyc_logic.h"
 #include <cassert>
 #include <cstdio>
@@ -15,9 +14,9 @@ static std::string Rows(int n, int cols, const char* v = "1")
 int main(int argc, char** argv)
 {
     assert(ValidateTimecyc(Rows(184, 52)).valid);
-    assert(ValidateTimecyc(Rows(184, 49)).valid); 
+    assert(ValidateTimecyc(Rows(184, 49)).valid);
     assert(ValidateTimecyc("// komentar\n\n" + Rows(184, 52)).valid);
-    assert(!ValidateTimecyc(Rows(183, 52)).valid); 
+    assert(!ValidateTimecyc(Rows(183, 52)).valid);
     assert(!ValidateTimecyc(Rows(184, 20)).valid);
     assert(!ValidateTimecyc(Rows(184, 53)).valid);
     assert(!ValidateTimecyc(Rows(183, 52) + Rows(1, 52, "abc")).valid);
@@ -25,10 +24,10 @@ int main(int argc, char** argv)
     assert(!ValidateTimecyc("").valid);
     assert(ValidateColorcycle(Rows(184, 12, "0.5")).valid);
     assert(!ValidateColorcycle(Rows(183, 12)).valid);
-    assert(!ValidateColorcycle("\n" + Rows(184, 12)).valid); 
+    assert(!ValidateColorcycle("\n" + Rows(184, 12)).valid);
     assert(!ValidateColorcycle(Rows(184, 11)).valid);
     assert(!ValidateColorcycle("").valid);
-    if (argc > 1) 
+    if (argc > 1)
     {
         std::ifstream in(argv[1], std::ios::binary);
         std::stringstream ss; ss << in.rdbuf();
@@ -37,7 +36,7 @@ int main(int argc, char** argv)
                     r.rows, r.minCols, r.maxCols, (int)r.valid);
         assert(r.valid && r.rows >= 184);
     }
-    
+
     assert(ClassifyOpenPath("TIMECYC.DAT").kind == OpenKind::Timecyc);
     assert(ClassifyOpenPath("TIMECYC.DAT").bareInDataDir);
     assert(ClassifyOpenPath("DATA\\TIMECYC.DAT").kind == OpenKind::Timecyc);

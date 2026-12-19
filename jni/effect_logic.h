@@ -1,9 +1,3 @@
-
-
-
-
-
-
 #pragma once
 #include <cctype>
 #include <cstdint>
@@ -35,8 +29,6 @@ inline FileKind ClassifyFile(const std::string& fileName)
     return FileKind::kOther;
 }
 
-
-
 inline std::string TextureNameFromPath(const std::string& path)
 {
     size_t slash = path.find_last_of("/\\");
@@ -47,8 +39,6 @@ inline std::string TextureNameFromPath(const std::string& path)
     return LowerStr(base);
 }
 
-
-
 inline std::string NormalizeRequestName(const char* name)
 {
     if (!name || !*name) return std::string();
@@ -56,10 +46,6 @@ inline std::string NormalizeRequestName(const char* name)
     for (char& c : s) if (c == '\\') c = '/';
     return TextureNameFromPath(s);
 }
-
-
-
-
 
 inline int NormalizeRequestNameToBuffer(const char* name, char* buf,
                                         size_t cap)
@@ -83,8 +69,6 @@ inline int NormalizeRequestNameToBuffer(const char* name, char* buf,
     return static_cast<int>(len);
 }
 
-
-
 inline bool IsFxsHeader(const std::string& firstLine)
 {
     size_t i = 0;
@@ -97,10 +81,6 @@ inline bool IsFxsHeader(const std::string& firstLine)
     static const char* kHeader = "FX_SYSTEM_DATA:";
     return firstLine.compare(i, std::strlen(kHeader), kHeader) == 0;
 }
-
-
-
-
 
 inline std::vector<std::string> ExtractFxsTextures(const std::string& content)
 {
@@ -136,10 +116,6 @@ inline std::vector<std::string> ExtractFxsTextures(const std::string& content)
     return out;
 }
 
-
-
-
-
 inline bool IsFxpProject(const std::string& c, int* systemsOut = nullptr)
 {
     if (systemsOut) *systemsOut = 0;
@@ -161,7 +137,6 @@ inline bool IsFxpProject(const std::string& c, int* systemsOut = nullptr)
     return systems >= 1;
 }
 
-
 inline uint64_t Fnv1a64(const std::string& c)
 {
     uint64_t h = 1469598103934665603ull;
@@ -169,4 +144,4 @@ inline uint64_t Fnv1a64(const std::string& c)
     return h;
 }
 
-} 
+}

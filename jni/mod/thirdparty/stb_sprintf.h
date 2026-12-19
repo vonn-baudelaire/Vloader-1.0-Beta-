@@ -1,146 +1,5 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifndef STB_SPRINTF_H_INCLUDE
 #define STB_SPRINTF_H_INCLUDE
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #if defined(__clang__)
  #if defined(__has_feature) && defined(__has_attribute)
@@ -193,16 +52,16 @@
 #define STBSP__NOTUSED(v)  (void)sizeof(v)
 #endif
 
-#include <stdarg.h> 
-#include <stddef.h> 
+#include <stdarg.h>
+#include <stddef.h>
 
 #ifndef STB_SPRINTF_MIN
-#define STB_SPRINTF_MIN 512 
+#define STB_SPRINTF_MIN 512
 #endif
 typedef char *STBSP_SPRINTFCB(const char *buf, void *user, int len);
 
 #ifndef STB_SPRINTF_DECORATE
-#define STB_SPRINTF_DECORATE(name) stbsp_##name 
+#define STB_SPRINTF_DECORATE(name) stbsp_##name
 #endif
 
 STBSP__PUBLICDEC int STB_SPRINTF_DECORATE(vsprintf)(char *buf, char const *fmt, va_list va);
@@ -213,7 +72,7 @@ STBSP__PUBLICDEC int STB_SPRINTF_DECORATE(snprintf)(char *buf, size_t count, cha
 STBSP__PUBLICDEC int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback, void *user, char *buf, char const *fmt, va_list va);
 STBSP__PUBLICDEC void STB_SPRINTF_DECORATE(set_separators)(char comma, char period);
 
-#endif 
+#endif
 
 #ifdef STB_SPRINTF_IMPLEMENTATION
 
@@ -237,13 +96,13 @@ STBSP__PUBLICDEC void STB_SPRINTF_DECORATE(set_separators)(char comma, char peri
 #endif
 #endif
 
-#ifndef STB_SPRINTF_MSVC_MODE 
+#ifndef STB_SPRINTF_MSVC_MODE
 #if defined(_MSC_VER) && (_MSC_VER < 1900)
 #define STB_SPRINTF_MSVC_MODE
 #endif
 #endif
 
-#ifdef STB_SPRINTF_NOUNALIGNED 
+#ifdef STB_SPRINTF_NOUNALIGNED
 #define STBSP__UNALIGNED(code)
 #else
 #define STBSP__UNALIGNED(code) code
@@ -260,7 +119,7 @@ static char stbsp__period = '.';
 static char stbsp__comma = ',';
 static struct
 {
-   short temp; 
+   short temp;
    char pair[201];
 } stbsp__digitpair =
 {
@@ -310,7 +169,6 @@ static STBSP__ASAN stbsp__uint32 stbsp__strlen_limited(char const *s, stbsp__uin
 {
    char const * sn = s;
 
-   
    for (;;) {
       if (((stbsp__uintptr)sn & 3) == 0)
          break;
@@ -322,14 +180,9 @@ static STBSP__ASAN stbsp__uint32 stbsp__strlen_limited(char const *s, stbsp__uin
       --limit;
    }
 
-   
-   
-   
-   
-   
    while (limit >= 4) {
       stbsp__uint32 v = *(stbsp__uint32 *)sn;
-      
+
       if ((v - 0x01010101) & (~v) & 0x80808080UL)
          break;
 
@@ -337,7 +190,6 @@ static STBSP__ASAN stbsp__uint32 stbsp__strlen_limited(char const *s, stbsp__uin
       limit -= 4;
    }
 
-   
    while (limit && *sn) {
       ++sn;
       --limit;
@@ -360,7 +212,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
       stbsp__int32 fw, pr, tz;
       stbsp__uint32 fl;
 
-      
       #define stbsp__chk_cb_bufL(bytes)                        \
          {                                                     \
             int len = (int)(bf - buf);                         \
@@ -379,7 +230,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
       #define stbsp__flush_cb()                      \
          {                                           \
             stbsp__chk_cb_bufL(STB_SPRINTF_MIN - 1); \
-         } 
+         }
       #define stbsp__cb_buf_clamp(cl, v)                \
          cl = v;                                        \
          if (callback) {                                \
@@ -388,7 +239,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                cl = lg;                                 \
          }
 
-      
       for (;;) {
          while (((stbsp__uintptr)f) & 3) {
          schk1:
@@ -402,9 +252,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             ++f;
          }
          for (;;) {
-            
-            
-            
+
             stbsp__uint32 v, c;
             v = *(stbsp__uint32 *)f;
             c = (~v) & 0x80808080;
@@ -434,41 +282,39 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
 
       ++f;
 
-      
       fw = 0;
       pr = -1;
       fl = 0;
       tz = 0;
 
-      
       for (;;) {
          switch (f[0]) {
-         
+
          case '-':
             fl |= STBSP__LEFTJUST;
             ++f;
             continue;
-         
+
          case '+':
             fl |= STBSP__LEADINGPLUS;
             ++f;
             continue;
-         
+
          case ' ':
             fl |= STBSP__LEADINGSPACE;
             ++f;
             continue;
-         
+
          case '#':
             fl |= STBSP__LEADING_0X;
             ++f;
             continue;
-         
+
          case '\'':
             fl |= STBSP__TRIPLET_COMMA;
             ++f;
             continue;
-         
+
          case '$':
             if (fl & STBSP__METRIC_SUFFIX) {
                if (fl & STBSP__METRIC_1024) {
@@ -481,12 +327,12 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             }
             ++f;
             continue;
-         
+
          case '_':
             fl |= STBSP__METRIC_NOSPACE;
             ++f;
             continue;
-         
+
          case '0':
             fl |= STBSP__LEADINGZERO;
             ++f;
@@ -496,7 +342,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
       }
    flags_done:
 
-      
       if (f[0] == '*') {
          fw = va_arg(va, stbsp__uint32);
          ++f;
@@ -506,7 +351,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             f++;
          }
       }
-      
+
       if (f[0] == '.') {
          ++f;
          if (f[0] == '*') {
@@ -521,16 +366,15 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          }
       }
 
-      
       switch (f[0]) {
-      
+
       case 'h':
          fl |= STBSP__HALFWIDTH;
          ++f;
          if (f[0] == 'h')
-            ++f;  
+            ++f;
          break;
-      
+
       case 'l':
          fl |= ((sizeof(long) == 8) ? STBSP__INTMAX : 0);
          ++f;
@@ -539,12 +383,12 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             ++f;
          }
          break;
-      
+
       case 'j':
          fl |= (sizeof(size_t) == 8) ? STBSP__INTMAX : 0;
          ++f;
          break;
-      
+
       case 'z':
          fl |= (sizeof(ptrdiff_t) == 8) ? STBSP__INTMAX : 0;
          ++f;
@@ -553,7 +397,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          fl |= (sizeof(ptrdiff_t) == 8) ? STBSP__INTMAX : 0;
          ++f;
          break;
-      
+
       case 'I':
          if ((f[1] == '6') && (f[2] == '4')) {
             fl |= STBSP__INTMAX;
@@ -568,9 +412,8 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
       default: break;
       }
 
-      
       switch (f[0]) {
-         #define STBSP__NUMSZ 512 
+         #define STBSP__NUMSZ 512
          char num[STBSP__NUMSZ];
          char lead[8];
          char tail[8];
@@ -585,23 +428,22 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          char const *sn;
 
       case 's':
-         
+
          s = va_arg(va, char *);
          if (s == 0)
             s = (char *)"null";
-         
-         
+
          l = stbsp__strlen_limited(s, (pr >= 0) ? pr : ~0u);
          lead[0] = 0;
          tail[0] = 0;
          pr = 0;
          dp = 0;
          cs = 0;
-         
+
          goto scopy;
 
-      case 'c': 
-         
+      case 'c':
+
          s = num + STBSP__NUMSZ - 1;
          *s = (char)va_arg(va, int);
          l = 1;
@@ -612,21 +454,21 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          cs = 0;
          goto scopy;
 
-      case 'n': 
+      case 'n':
       {
          int *d = va_arg(va, int *);
          *d = tlen + (int)(bf - buf);
       } break;
 
 #ifdef STB_SPRINTF_NOFLOAT
-      case 'A':              
-      case 'a':              
-      case 'G':              
-      case 'g':              
-      case 'E':              
-      case 'e':              
-      case 'f':              
-         va_arg(va, double); 
+      case 'A':
+      case 'a':
+      case 'G':
+      case 'g':
+      case 'E':
+      case 'e':
+      case 'f':
+         va_arg(va, double);
          s = (char *)"No float";
          l = 8;
          lead[0] = 0;
@@ -636,13 +478,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          STBSP__NOTUSED(dp);
          goto scopy;
 #else
-      case 'A': 
-      case 'a': 
+      case 'A':
+      case 'a':
          h = (f[0] == 'A') ? hexu : hex;
          fv = va_arg(va, double);
          if (pr == -1)
-            pr = 6; 
-         
+            pr = 6;
+
          if (stbsp__real_to_parts((stbsp__int64 *)&n64, &dp, fv))
             fl |= STBSP__NEGATIVE;
 
@@ -658,7 +500,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          if (pr < 15)
             n64 += ((((stbsp__uint64)8) << 56) >> (pr * 4));
 
-
 #ifdef STB_SPRINTF_MSVC_MODE
          *s++ = '0';
          *s++ = 'x';
@@ -673,7 +514,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             *s++ = stbsp__period;
          sn = s;
 
-         
          n = pr;
          if (n > 13)
             n = 13;
@@ -685,7 +525,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             n64 <<= 4;
          }
 
-         
          tail[1] = h[17];
          if (dp < 0) {
             tail[2] = '-';
@@ -708,19 +547,18 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          cs = 1 + (3 << 24);
          goto scopy;
 
-      case 'G': 
-      case 'g': 
+      case 'G':
+      case 'g':
          h = (f[0] == 'G') ? hexu : hex;
          fv = va_arg(va, double);
          if (pr == -1)
             pr = 6;
          else if (pr == 0)
-            pr = 1; 
-         
+            pr = 1;
+
          if (stbsp__real_to_str(&sn, &l, num, &dp, fv, (pr - 1) | 0x80000000))
             fl |= STBSP__NEGATIVE;
 
-         
          n = pr;
          if (l > (stbsp__uint32)pr)
             l = pr;
@@ -729,15 +567,14 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             --l;
          }
 
-         
          if ((dp <= -4) || (dp > (stbsp__int32)n)) {
             if (pr > (stbsp__int32)l)
                pr = l - 1;
             else if (pr)
-               --pr; 
+               --pr;
             goto doexpfromg;
          }
-         
+
          if (dp > 0) {
             pr = (dp < (stbsp__int32)l) ? l - dp : 0;
          } else {
@@ -745,13 +582,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          }
          goto dofloatfromg;
 
-      case 'E': 
-      case 'e': 
+      case 'E':
+      case 'e':
          h = (f[0] == 'E') ? hexu : hex;
          fv = va_arg(va, double);
          if (pr == -1)
-            pr = 6; 
-         
+            pr = 6;
+
          if (stbsp__real_to_str(&sn, &l, num, &dp, fv, pr | 0x80000000))
             fl |= STBSP__NEGATIVE;
       doexpfromg:
@@ -764,21 +601,20 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             goto scopy;
          }
          s = num + 64;
-         
+
          *s++ = sn[0];
 
          if (pr)
             *s++ = stbsp__period;
 
-         
          if ((l - 1) > (stbsp__uint32)pr)
             l = pr + 1;
          for (n = 1; n < l; n++)
             *s++ = sn[n];
-         
+
          tz = pr - (l - 1);
          pr = 0;
-         
+
          tail[1] = h[0xe];
          dp -= 1;
          if (dp < 0) {
@@ -799,13 +635,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             --n;
             dp /= 10;
          }
-         cs = 1 + (3 << 24); 
+         cs = 1 + (3 << 24);
          goto flt_lead;
 
-      case 'f': 
+      case 'f':
          fv = va_arg(va, double);
       doafloat:
-         
+
          if (fl & STBSP__METRIC_SUFFIX) {
             double divisor;
             divisor = 1000.0f;
@@ -819,8 +655,8 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             }
          }
          if (pr == -1)
-            pr = 6; 
-         
+            pr = 6;
+
          if (stbsp__real_to_str(&sn, &l, num, &dp, fv, pr))
             fl |= STBSP__NEGATIVE;
       dofloatfromg:
@@ -834,10 +670,9 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          }
          s = num + 64;
 
-         
          if (dp <= 0) {
             stbsp__int32 i;
-            
+
             *s++ = '0';
             if (pr)
                *s++ = stbsp__period;
@@ -868,11 +703,11 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                --i;
             }
             tz = pr - (n + l);
-            cs = 1 + (3 << 24); 
+            cs = 1 + (3 << 24);
          } else {
             cs = (fl & STBSP__TRIPLET_COMMA) ? ((600 - (stbsp__uint32)dp) % 3) : 0;
             if ((stbsp__uint32)dp >= l) {
-               
+
                n = 0;
                for (;;) {
                   if ((fl & STBSP__TRIPLET_COMMA) && (++cs == 4)) {
@@ -910,13 +745,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                      }
                   }
                }
-               cs = (int)(s - (num + 64)) + (3 << 24); 
+               cs = (int)(s - (num + 64)) + (3 << 24);
                if (pr) {
                   *s++ = stbsp__period;
                   tz = pr;
                }
             } else {
-               
+
                n = 0;
                for (;;) {
                   if ((fl & STBSP__TRIPLET_COMMA) && (++cs == 4)) {
@@ -929,7 +764,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                         break;
                   }
                }
-               cs = (int)(s - (num + 64)) + (3 << 24); 
+               cs = (int)(s - (num + 64)) + (3 << 24);
                if (pr)
                   *s++ = stbsp__period;
                if ((l - dp) > (stbsp__uint32)pr)
@@ -943,7 +778,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          }
          pr = 0;
 
-         
          if (fl & STBSP__METRIC_SUFFIX) {
             char idx;
             idx = 1;
@@ -952,13 +786,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             tail[0] = idx;
             tail[1] = ' ';
             {
-               if (fl >> 24) { 
+               if (fl >> 24) {
                   if (fl & STBSP__METRIC_1024)
                      tail[idx + 1] = "_KMGT"[fl >> 24];
                   else
                      tail[idx + 1] = "_kMGT"[fl >> 24];
                   idx++;
-                  
+
                   if (fl & STBSP__METRIC_1024 && !(fl & STBSP__METRIC_JEDEC)) {
                      tail[idx + 1] = 'i';
                      idx++;
@@ -969,14 +803,14 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          };
 
       flt_lead:
-         
+
          l = (stbsp__uint32)(s - (num + 64));
          s = num + 64;
          goto scopy;
 #endif
 
-      case 'B': 
-      case 'b': 
+      case 'B':
+      case 'b':
          h = (f[0] == 'B') ? hexu : hex;
          lead[0] = 0;
          if (fl & STBSP__LEADING_0X) {
@@ -987,7 +821,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          l = (8 << 4) | (1 << 8);
          goto radixnum;
 
-      case 'o': 
+      case 'o':
          h = hexu;
          lead[0] = 0;
          if (fl & STBSP__LEADING_0X) {
@@ -997,14 +831,13 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          l = (3 << 4) | (3 << 8);
          goto radixnum;
 
-      case 'p': 
+      case 'p':
          fl |= (sizeof(void *) == 8) ? STBSP__INTMAX : 0;
          pr = sizeof(void *) * 2;
-         fl &= ~STBSP__LEADINGZERO; 
-                                    
+         fl &= ~STBSP__LEADINGZERO;
 
-      case 'X': 
-      case 'x': 
+      case 'X':
+      case 'x':
          h = (f[0] == 'X') ? hexu : hex;
          l = (4 << 4) | (4 << 8);
          lead[0] = 0;
@@ -1014,7 +847,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             lead[2] = h[16];
          }
       radixnum:
-         
+
          if (fl & STBSP__INTMAX)
             n64 = va_arg(va, stbsp__uint64);
          else
@@ -1022,7 +855,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
 
          s = num + STBSP__NUMSZ;
          dp = 0;
-         
+
          tail[0] = 0;
          if (n64 == 0) {
             lead[0] = 0;
@@ -1032,7 +865,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                goto scopy;
             }
          }
-         
+
          for (;;) {
             *--s = h[n64 & ((1 << (l >> 8)) - 1)];
             n64 >>= (l >> 8);
@@ -1046,17 +879,17 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                }
             }
          };
-         
+
          cs = (stbsp__uint32)((num + STBSP__NUMSZ) - s) + ((((l >> 4) & 15)) << 24);
-         
+
          l = (stbsp__uint32)((num + STBSP__NUMSZ) - s);
-         
+
          goto scopy;
 
-      case 'u': 
+      case 'u':
       case 'i':
-      case 'd': 
-         
+      case 'd':
+
          if (fl & STBSP__INTMAX) {
             stbsp__int64 i64 = va_arg(va, stbsp__int64);
             n64 = (stbsp__uint64)i64;
@@ -1084,12 +917,11 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          }
 #endif
 
-         
          s = num + STBSP__NUMSZ;
          l = 0;
 
          for (;;) {
-            
+
             char *o = s - 8;
             if (n64 >= 100000000) {
                n = (stbsp__uint32)(n64 % 100000000);
@@ -1133,7 +965,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          tail[0] = 0;
          stbsp__lead_sign(fl, lead);
 
-         
          l = (stbsp__uint32)((num + STBSP__NUMSZ) - s);
          if (l == 0) {
             *--s = '0';
@@ -1144,7 +975,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             pr = 0;
 
       scopy:
-         
+
          if (pr < (stbsp__int32)l)
             pr = l;
          n = pr + lead[0] + tail[0] + tz;
@@ -1153,23 +984,20 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
          fw -= n;
          pr -= l;
 
-         
          if ((fl & STBSP__LEFTJUST) == 0) {
-            if (fl & STBSP__LEADINGZERO) 
+            if (fl & STBSP__LEADINGZERO)
             {
                pr = (fw > pr) ? fw : pr;
                fw = 0;
             } else {
-               fl &= ~STBSP__TRIPLET_COMMA; 
+               fl &= ~STBSP__TRIPLET_COMMA;
             }
          }
 
-         
          if (fw + pr) {
             stbsp__int32 i;
             stbsp__uint32 c;
 
-            
             if ((fl & STBSP__LEFTJUST) == 0)
                while (fw > 0) {
                   stbsp__cb_buf_clamp(i, fw);
@@ -1192,7 +1020,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                   stbsp__chk_cb_buf(1);
                }
 
-            
             sn = lead + 1;
             while (lead[0]) {
                stbsp__cb_buf_clamp(i, lead[0]);
@@ -1204,7 +1031,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
                stbsp__chk_cb_buf(1);
             }
 
-            
             c = cs >> 24;
             cs &= 0xffffff;
             cs = (fl & STBSP__TRIPLET_COMMA) ? ((stbsp__uint32)(c - ((pr + cs) % (c + 1)))) : 0;
@@ -1236,7 +1062,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             }
          }
 
-         
          sn = lead + 1;
          while (lead[0]) {
             stbsp__int32 i;
@@ -1249,7 +1074,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             stbsp__chk_cb_buf(1);
          }
 
-         
          n = l;
          while (n) {
             stbsp__int32 i;
@@ -1268,7 +1092,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             stbsp__chk_cb_buf(1);
          }
 
-         
          while (tz) {
             stbsp__int32 i;
             stbsp__cb_buf_clamp(i, tz);
@@ -1291,7 +1114,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             stbsp__chk_cb_buf(1);
          }
 
-         
          sn = tail + 1;
          while (tail[0]) {
             stbsp__int32 i;
@@ -1304,7 +1126,6 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             stbsp__chk_cb_buf(1);
          }
 
-         
          if (fl & STBSP__LEFTJUST)
             if (fw > 0) {
                while (fw) {
@@ -1329,7 +1150,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintfcb)(STBSP_SPRINTFCB *callback,
             }
          break;
 
-      default: 
+      default:
          s = num + STBSP__NUMSZ - 1;
          *s = f[0];
          l = 1;
@@ -1354,7 +1175,6 @@ done:
    return tlen + (int)(bf - buf);
 }
 
-
 #undef STBSP__LEFTJUST
 #undef STBSP__LEADINGPLUS
 #undef STBSP__LEADINGSPACE
@@ -1369,9 +1189,6 @@ done:
 #undef stbsp__chk_cb_buf
 #undef stbsp__flush_cb
 #undef stbsp__cb_buf_clamp
-
-
-
 
 STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(sprintf)(char *buf, char const *fmt, ...)
 {
@@ -1415,7 +1232,7 @@ static char *stbsp__clamp_callback(const char *buf, void *user, int len)
 
    if (c->count <= 0)
       return c->tmp;
-   return (c->count >= STB_SPRINTF_MIN) ? c->buf : c->tmp; 
+   return (c->count >= STB_SPRINTF_MIN) ? c->buf : c->tmp;
 }
 
 static char * stbsp__count_clamp_callback( const char * buf, void * user, int len )
@@ -1424,7 +1241,7 @@ static char * stbsp__count_clamp_callback( const char * buf, void * user, int le
    (void) sizeof(buf);
 
    c->length += len;
-   return c->tmp; 
+   return c->tmp;
 }
 
 STBSP__PUBLICDEF int STB_SPRINTF_DECORATE( vsnprintf )( char * buf, size_t count, char const * fmt, va_list va )
@@ -1447,9 +1264,8 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE( vsnprintf )( char * buf, size_t count
 
       STB_SPRINTF_DECORATE( vsprintfcb )( stbsp__clamp_callback, &c, stbsp__clamp_callback(0,&c,0), fmt, va );
 
-      
       l = (int)( c.buf - buf );
-      if ( l >= count ) 
+      if ( l >= count )
          l = count - 1;
       buf[l] = 0;
    }
@@ -1474,11 +1290,7 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintf)(char *buf, char const *fmt, 
    return STB_SPRINTF_DECORATE(vsprintfcb)(0, 0, buf, fmt, va);
 }
 
-
-
-
 #ifndef STB_SPRINTF_NOFLOAT
-
 
 #define STBSP__COPYFP(dest, src)                   \
    {                                               \
@@ -1487,13 +1299,11 @@ STBSP__PUBLICDEF int STB_SPRINTF_DECORATE(vsprintf)(char *buf, char const *fmt, 
          ((char *)&dest)[cn] = ((char *)&src)[cn]; \
    }
 
-
 static stbsp__int32 stbsp__real_to_parts(stbsp__int64 *bits, stbsp__int32 *expo, double value)
 {
    double d;
    stbsp__int64 b = 0;
 
-   
    d = value;
 
    STBSP__COPYFP(b, d);
@@ -1635,7 +1445,7 @@ static stbsp__uint64 const stbsp__powten[20] = {
 
 #define stbsp__ddmultlos(oh, ol, xh, yl) ol = ol + (xh * yl);
 
-static void stbsp__raise_to_power10(double *ohi, double *olo, double d, stbsp__int32 power) 
+static void stbsp__raise_to_power10(double *ohi, double *olo, double d, stbsp__int32 power)
 {
    double ph, pl;
    if ((power >= 0) && (power <= 22)) {
@@ -1647,7 +1457,7 @@ static void stbsp__raise_to_power10(double *ohi, double *olo, double d, stbsp__i
       e = power;
       if (power < 0)
          e = -e;
-      et = (e * 0x2c9) >> 14;  
+      et = (e * 0x2c9) >> 14;
       if (et > 13)
          et = 13;
       eb = e - (et * 23);
@@ -1698,10 +1508,6 @@ static void stbsp__raise_to_power10(double *ohi, double *olo, double d, stbsp__i
    *olo = pl;
 }
 
-
-
-
-
 static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, char *out, stbsp__int32 *decimal_pos, double value, stbsp__uint32 frac_digits)
 {
    double d;
@@ -1715,7 +1521,7 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
    if (ng)
       d = -d;
 
-   if (expo == 2047) 
+   if (expo == 2047)
    {
       *start = (bits & ((((stbsp__uint64)1) << 52) - 1)) ? "NaN" : "Inf";
       *decimal_pos = STBSP__SPECIAL;
@@ -1723,9 +1529,9 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
       return ng;
    }
 
-   if (expo == 0) 
+   if (expo == 0)
    {
-      if (((stbsp__uint64) bits << 1) == 0) 
+      if (((stbsp__uint64) bits << 1) == 0)
       {
          *decimal_pos = 1;
          *start = out;
@@ -1733,7 +1539,7 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
          *len = 1;
          return ng;
       }
-      
+
       {
          stbsp__int64 v = ((stbsp__uint64)1) << 51;
          while ((bits & v) == 0) {
@@ -1743,26 +1549,20 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
       }
    }
 
-   
    {
       double ph, pl;
 
-      
       tens = expo - 1023;
       tens = (tens < 0) ? ((tens * 617) / 2048) : (((tens * 1233) / 4096) + 1);
 
-      
       stbsp__raise_to_power10(&ph, &pl, d, 18 - tens);
 
-      
       stbsp__ddtoS64(bits, ph, pl);
 
-      
       if (((stbsp__uint64)bits) >= stbsp__tento19th)
          ++tens;
    }
 
-   
    frac_digits = (frac_digits & 0x80000000) ? ((frac_digits & 0x7ffffff) + 1) : (tens + frac_digits);
    if ((frac_digits < 24)) {
       stbsp__uint32 dg = 1;
@@ -1775,7 +1575,7 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
       }
       if (frac_digits < dg) {
          stbsp__uint64 r;
-         
+
          e = dg - frac_digits;
          if ((stbsp__uint32)e >= 24)
             goto noround;
@@ -1788,7 +1588,6 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
    noround:;
    }
 
-   
    if (bits) {
       stbsp__uint32 n;
       for (;;) {
@@ -1805,13 +1604,12 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
    donez:;
    }
 
-   
    out += 64;
    e = 0;
    for (;;) {
       stbsp__uint32 n;
       char *o = out - 8;
-      
+
       if (bits >= 100000000) {
          n = (stbsp__uint32)(bits % 100000000);
          bits /= 100000000;
@@ -1851,8 +1649,7 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
 #undef STBSP__SPECIAL
 #undef STBSP__COPYFP
 
-#endif 
-
+#endif
 
 #undef stbsp__uint16
 #undef stbsp__uint32
@@ -1861,45 +1658,4 @@ static stbsp__int32 stbsp__real_to_str(char const **start, stbsp__uint32 *len, c
 #undef stbsp__int64
 #undef STBSP__UNALIGNED
 
-#endif 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#endif

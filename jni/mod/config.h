@@ -4,7 +4,6 @@
 #define KEY_SECTION_BUFFER_C 64
 #define VALUE_BUFFER_C 384
 
- 
 #include "icfg.h"
 #include <stdint.h>
 
@@ -18,7 +17,7 @@ struct rgba_t
         unsigned char v[4];
         unsigned int value;
     };
-    
+
     rgba_t() : r(0), g(0), b(0), a(0) {}
     rgba_t(unsigned char v) : r(v), g(v), b(v), a(255) {}
     rgba_t(unsigned char _r, unsigned char _g, unsigned char _b) : r(_r), g(_g), b(_b), a(255) {}
@@ -31,34 +30,31 @@ public:
     Config(const char* szName);
     void Init();
     void Save();
-    
+
     ConfigEntry* Bind(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, int nDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, float flDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, bool bDefaultValue, const char* szSection = "Preferences");
     ConfigEntry* Bind(const char* szKey, rgba_t clrDefaultValue, const char* szSection = "Preferences");
-    
-    
-    const char*  GetString(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences"); 
+
+    const char*  GetString(const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences");
     int          GetInt(const char* szKey, int nDefaultValue, const char* szSection = "Preferences");
     float        GetFloat(const char* szKey, float flDefaultValue, const char* szSection = "Preferences");
     bool         GetBool(const char* szKey, bool bDefaultValue, const char* szSection = "Preferences");
     rgba_t       GetColor(const char* szKey, rgba_t clrDefaultValue, const char* szSection = "Preferences");
 
-    
     bool         HasSection(const char* szSection);
     bool         HasKey(const char* szSection, const char* szKey);
     bool         HasSectionComment(const char* szSection);
     bool         HasKeyComment(const char* szSection, const char* szKey);
     void         GetString(char* out, size_t outLen, const char* szKey, const char* szDefaultValue, const char* szSection = "Preferences");
 
-    
     inline bool  IsValueChanged() { return m_bValueChanged; }
     inline void  ClearLast();
-    
+
     static Config* GetConfig();
     static ConfigEntry* pLastEntry;
-    
+
 private:
     bool m_bInitialized;
     bool m_bValueChanged;
@@ -66,10 +62,10 @@ private:
     void* m_iniMyConfig;
 
 #if defined(_ICFG)
-    
+
     ICFG* m_pICFG;
 #endif
-    
+
     friend class ConfigEntry;
 };
 
@@ -135,7 +131,7 @@ public:
         }
         return 0.0f;
     }
-    
+
 private:
     Config* m_pBoundCfg;
     bool m_bLoadedData;
@@ -156,4 +152,4 @@ private:
 inline void Config::ClearLast() { if(pLastEntry) { delete pLastEntry; pLastEntry = NULL; } }
 extern Config* cfg;
 
-#endif 
+#endif

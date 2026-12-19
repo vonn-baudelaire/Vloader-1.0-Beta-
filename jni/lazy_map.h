@@ -1,14 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 
 #include <cctype>
@@ -19,11 +8,6 @@
 
 namespace vloader_lazy {
 
-
-
-
-
-
 inline bool IsMapTextureName(const char* name)
 {
     if (!name || !name[0]) return false;
@@ -32,27 +16,20 @@ inline bool IsMapTextureName(const char* name)
     for (; name[len] && len < sizeof(low) - 1; len++)
         low[len] = static_cast<char>(
             std::tolower(static_cast<unsigned char>(name[len])));
-    if (name[len]) return false; 
+    if (name[len]) return false;
     low[len] = '\0';
     if (std::strcmp(low, "map") == 0) return true;
-    if (len < 7 || len > 8) return false; 
+    if (len < 7 || len > 8) return false;
     if (std::memcmp(low, "radar", 5) != 0) return false;
     for (size_t i = 5; i < len; i++)
         if (!std::isdigit(static_cast<unsigned char>(low[i]))) return false;
     return true;
 }
 
-
-
 inline bool PathUnderHudMap(const std::string& path)
 {
     return path.find("/hud/map/") != std::string::npos;
 }
-
-
-
-
-
 
 inline int ClampMapMaxSize(int v)
 {
@@ -60,9 +37,6 @@ inline int ClampMapMaxSize(int v)
     if (v > 512) return 512;
     return v;
 }
-
-
-
 
 inline int EffectiveMapCap(int wantCap, int srcW, int srcH,
                            long long usedBytes, long long budgetBytes)
@@ -72,7 +46,7 @@ inline int EffectiveMapCap(int wantCap, int srcW, int srcH,
     while (cap > 64)
     {
         int tw = srcW, th = srcH;
-        
+
         auto capped = [](int v, int m) {
             int p = 1; while (p * 2 <= v && p < m) p *= 2; return p;
         };
@@ -83,8 +57,6 @@ inline int EffectiveMapCap(int wantCap, int srcW, int srcH,
     }
     return cap;
 }
-
-
 
 inline int CappedDim(int v, int maxSize)
 {
@@ -98,17 +70,13 @@ struct TxdTexInfo {
     int h = 0;
     uint32_t rasterFormat = 0;
     uint32_t d3d = 0;
-    uint32_t dataSize = 0;   
-    uint64_t dataOff = 0;    
+    uint32_t dataSize = 0;
+    uint64_t dataOff = 0;
     int depth = 0;
     int numLevels = 0;
-    int paletteBytes = 0;    
+    int paletteBytes = 0;
     uint32_t platformId = 0;
 };
-
-
-
-
 
 inline int TxdPaletteBytes(uint32_t rasterFormat)
 {
@@ -117,23 +85,16 @@ inline int TxdPaletteBytes(uint32_t rasterFormat)
     return 0;
 }
 
-
-
 inline int TxdRawBpp(uint32_t rasterFormat, int depth)
 {
     uint32_t fmt = rasterFormat & 0x0F00;
-    if (fmt == 0x0500) return 4;                    
-    if (fmt == 0x0600) return depth == 24 ? 3 : 4;  
-    if (fmt == 0x0400) return 1;                    
+    if (fmt == 0x0500) return 4;
+    if (fmt == 0x0600) return depth == 24 ? 3 : 4;
+    if (fmt == 0x0400) return 1;
     if (fmt == 0x0100 || fmt == 0x0200 || fmt == 0x0300 ||
-        fmt == 0x0A00) return 2;                    
+        fmt == 0x0A00) return 2;
     return 0;
 }
-
-
-
-
-
 
 inline bool FindTxdTexture(FILE* f, const char* wantLower, TxdTexInfo& out)
 {
@@ -150,15 +111,13 @@ inline bool FindTxdTexture(FILE* f, const char* wantLower, TxdTexInfo& out)
         if (fseek(f, static_cast<long>(off), SEEK_SET) != 0) break;
         if (fread(hdr, 4, 3, f) != 3) break;
         uint32_t type = hdr[0], size = hdr[1];
-        if (type == 0x16) { off += 12; continue; } 
+        if (type == 0x16) { off += 12; continue; }
         if (size == 0) break;
         uint64_t chunkEnd = off + 12ull + size;
-        if (chunkEnd > fileSize) break; 
-        if (type == 0x15 && size >= 104) 
+        if (chunkEnd > fileSize) break;
+        if (type == 0x15 && size >= 104)
         {
-            
-            
-            
+
             uint8_t st[92];
             if (fseek(f, static_cast<long>(off + 24), SEEK_SET) == 0 &&
                 fread(st, 1, sizeof(st), f) == sizeof(st))
@@ -182,7 +141,7 @@ inline bool FindTxdTexture(FILE* f, const char* wantLower, TxdTexInfo& out)
                     info.depth = st[84];
                     info.numLevels = st[85];
                     info.paletteBytes = TxdPaletteBytes(info.rasterFormat);
-                    
+
                     uint64_t sizeOff = off + 24 + 88 +
                         static_cast<uint64_t>(info.paletteBytes);
                     uint32_t ds = 0;
@@ -191,12 +150,12 @@ inline bool FindTxdTexture(FILE* f, const char* wantLower, TxdTexInfo& out)
                         fread(&ds, 4, 1, f) == 1)
                     {
                         info.dataSize = ds;
-                        info.dataOff = off + 24 + 88; 
+                        info.dataOff = off + 24 + 88;
                         if (sizeOff + 4 <= chunkEnd &&
                             info.dataSize <= chunkEnd - (sizeOff + 4))
                         {
                             out = info;
-                            found = true; 
+                            found = true;
                         }
                     }
                 }
@@ -206,11 +165,6 @@ inline bool FindTxdTexture(FILE* f, const char* wantLower, TxdTexInfo& out)
     }
     return found;
 }
-
-
-
-
-
 
 inline uint64_t TxdNeededBytes(const TxdTexInfo& info, int alphaMode)
 {
@@ -225,8 +179,7 @@ inline uint64_t TxdNeededBytes(const TxdTexInfo& info, int alphaMode)
     }
     else if (info.paletteBytes > 0)
     {
-        
-        
+
         uint64_t px = static_cast<uint64_t>(info.w) *
                       static_cast<uint64_t>(info.h);
         needed = (info.dataSize >= px) ? px : (px + 1) / 2;
@@ -241,11 +194,9 @@ inline uint64_t TxdNeededBytes(const TxdTexInfo& info, int alphaMode)
     }
     if (needed == 0 || needed > (32ull << 20)) return 0;
     if (info.dataSize < needed) return 0;
-    
+
     return static_cast<uint64_t>(info.paletteBytes) + 4 + needed;
 }
-
-
 
 inline bool PngDimensions(const uint8_t* d, size_t size, int& w, int& h)
 {
@@ -261,15 +212,11 @@ inline bool PngDimensions(const uint8_t* d, size_t size, int& w, int& h)
     return w > 0 && h > 0;
 }
 
-
 inline int TileIndex(int x, int y)
 {
     if (x < 0 || x >= 12 || y < 0 || y >= 12) return -1;
     return y * 12 + x;
 }
-
-
-
 
 enum class TileAction { kOriginal, kAlreadyOurs, kWriteOurs, kDecodeThenWrite };
 inline TileAction DecideTileAction(const void* current, const void* ours,
@@ -281,4 +228,4 @@ inline TileAction DecideTileAction(const void* current, const void* ours,
     return TileAction::kDecodeThenWrite;
 }
 
-} 
+}

@@ -1,5 +1,3 @@
-
-
 #include "../jni/scan_logic.h"
 #include <cassert>
 #include <cstdio>
@@ -9,7 +7,7 @@ using namespace vloader_scan;
 
 int main()
 {
-    
+
     assert(IsModelExt(".dff") && IsModelExt(".txd") && IsModelExt(".png"));
     assert(!IsModelExt(".col"));
     assert(std::string(UnsupportedReason(".col")).find("collision") != std::string::npos);
@@ -20,15 +18,12 @@ int main()
     assert(std::string(UnsupportedReason(".ini")).empty());
     assert(std::string(UnsupportedReason(".dff")).empty());
 
-    
-    assert(PngIsModelEntry("fam1", ""));            
-    
-    
-    assert(!PngIsModelEntry("fam1", "pack"));
-    assert(!PngIsModelEntry("body_bak", "benson")); 
-    assert(PngIsModelEntry("benson", "benson"));    
+    assert(PngIsModelEntry("fam1", ""));
 
-    
+    assert(!PngIsModelEntry("fam1", "pack"));
+    assert(!PngIsModelEntry("body_bak", "benson"));
+    assert(PngIsModelEntry("benson", "benson"));
+
     std::map<std::string, std::string> perFile;
     perFile[SkinFileKey("laeexaminerbuild1", ".dff")] = "environment";
     perFile[SkinFileKey("tempstuff_lae", ".txd")] = "environment/alhambra";

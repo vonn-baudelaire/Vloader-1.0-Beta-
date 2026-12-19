@@ -2,10 +2,7 @@
 #define _LOGGER_H
 
 #include <stdio.h>
-#define TMPBUF_SIZE 2048 
-
- 
- 
+#define TMPBUF_SIZE 2048
 
 enum eLogPrio
 {
@@ -78,4 +75,4 @@ private:
     LoggerToggledCB m_fnToggledCallback;
 };
 
-#endif 
+#endif

@@ -3,31 +3,6 @@
 
 #include <functional>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template<typename T>
 class LocalRef
 {

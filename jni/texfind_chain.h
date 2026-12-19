@@ -1,25 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 #include <cstddef>
 #include <vector>
@@ -29,10 +7,8 @@ namespace vloader_texfind {
 using FindFn = void* (*)(const char*);
 
 struct Chain {
-    std::vector<FindFn> fns; 
+    std::vector<FindFn> fns;
 
-    
-    
     bool Add(FindFn fn, FindFn self)
     {
         if (!fn || fn == self) return false;
@@ -44,10 +20,6 @@ struct Chain {
 
     size_t size() const { return fns.size(); }
 
-    
-    
-    
-    
     void* Call(const char* name, int* servedBy = nullptr) const
     {
         if (servedBy) *servedBy = -1;
@@ -62,10 +34,6 @@ struct Chain {
         return nullptr;
     }
 
-    
-    
-    
-    
     static bool MakeLower(const char* name, char* buf, size_t bufSize)
     {
         if (!name || !buf || bufSize < 2) return false;
@@ -73,7 +41,7 @@ struct Chain {
         size_t i = 0;
         for (; name[i]; i++)
         {
-            if (i + 1 >= bufSize) return false; 
+            if (i + 1 >= bufSize) return false;
             char ch = name[i];
             if (ch >= 'A' && ch <= 'Z')
             {
@@ -86,9 +54,6 @@ struct Chain {
         return changed;
     }
 
-    
-    
-    
     void* CallLower(const char* name, int* servedBy = nullptr) const
     {
         char lower[64];
@@ -101,4 +66,4 @@ struct Chain {
     }
 };
 
-} 
+}

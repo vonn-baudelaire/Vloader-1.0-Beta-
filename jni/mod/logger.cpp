@@ -39,7 +39,7 @@ void Logger::Print(eLogPrio prio, const char* szMessage, ...)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     va_list args;
     va_start(args, szMessage);
@@ -54,7 +54,7 @@ void Logger::PrintV(eLogPrio prio, const char* szMessage, va_list args)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     vsnprintf(buffer, sizeof(buffer), szMessage, args);
     if(m_fnLogCallback) m_fnLogCallback(prio, buffer);
@@ -66,7 +66,7 @@ void Logger::PrintTag(eLogPrio prio, const char* szTag, const char* szMessage, .
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     va_list args;
     va_start(args, szMessage);
@@ -81,7 +81,7 @@ void Logger::PrintTagV(eLogPrio prio, const char* szTag, const char* szMessage, 
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     vsnprintf(buffer, sizeof(buffer), szMessage, args);
     if(m_fnLogCallback) m_fnLogCallback(prio, buffer);
@@ -93,7 +93,7 @@ void Logger::Info(const char* szMessage, ...)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     va_list args;
     va_start(args, szMessage);
@@ -108,7 +108,7 @@ void Logger::InfoV(const char* szMessage, va_list args)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     vsnprintf(buffer, sizeof(buffer), szMessage, args);
     if(m_fnLogCallback) m_fnLogCallback(LogP_Info, buffer);
@@ -120,7 +120,7 @@ void Logger::Error(const char* szMessage, ...)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     va_list args;
     va_start(args, szMessage);
@@ -135,7 +135,7 @@ void Logger::ErrorV(const char* szMessage, va_list args)
 {
 #ifndef NOLOGGING
     if(!m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     vsnprintf(buffer, sizeof(buffer), szMessage, args);
     if(m_fnLogCallback) m_fnLogCallback(LogP_Error, buffer);
@@ -147,7 +147,7 @@ void Logger::If(bool cond, const char* szMessage, ...)
 {
 #ifndef NOLOGGING
     if(cond || !m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     va_list args;
     va_start(args, szMessage);
@@ -162,7 +162,7 @@ void Logger::IfV(bool cond, const char* szMessage, va_list args)
 {
 #ifndef NOLOGGING
     if(cond || !m_bEnabled) return;
-    
+
     char buffer[TMPBUF_SIZE];
     vsnprintf(buffer, sizeof(buffer), szMessage, args);
     if(m_fnLogCallback) m_fnLogCallback(LogP_Fatal, buffer);

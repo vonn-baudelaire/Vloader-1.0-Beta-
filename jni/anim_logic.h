@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 #pragma once
 #include <cctype>
 #include <cstdint>
@@ -33,17 +24,13 @@ inline uint32_t U32(const std::string& c, size_t off)
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-
-
-
-
 inline bool FixedName(const std::string& c, size_t off,
                       std::string* out)
 {
     if (off + 24 > c.size()) return false;
     size_t len = 0;
     while (len < 24 && c[off + len] != '\0') len++;
-    if (len == 0 || len == 24) return false; 
+    if (len == 0 || len == 24) return false;
     for (size_t i = 0; i < len; i++)
     {
         unsigned char ch = (unsigned char)c[off + i];
@@ -58,8 +45,7 @@ inline Result ValidateAnp3(const std::string& c)
     Result r;
     if (c.size() < 36 || c.size() > (16u << 20)) return r;
     if (c.compare(0, 4, "ANP3") != 0) return r;
-    
-    
+
     if ((uint64_t)U32(c, 4) + 8 != (uint64_t)c.size()) return r;
     if (!FixedName(c, 8, &r.block)) return r;
     uint32_t anims = U32(c, 32);
@@ -87,7 +73,7 @@ inline Result ValidateAnp3(const std::string& c)
             uint32_t bone = U32(c, off + 32);
             if (type != 3 && type != 4) return r;
             if (frames == 0 || frames > 100000) return r;
-            
+
             if (bone > 100000 && bone != 0xFFFFFFFFu) return r;
             uint64_t frameBytes = (uint64_t)frames * (type == 4 ? 16 : 10);
             off += 36;
@@ -98,7 +84,7 @@ inline Result ValidateAnp3(const std::string& c)
         }
         r.animations++;
     }
-    
+
     r.valid = (off == c.size());
     if (!r.valid) { r.names.clear(); }
     return r;
@@ -110,11 +96,6 @@ inline std::string LowerStr(std::string s)
         ch = static_cast<char>(std::tolower((unsigned char)ch));
     return s;
 }
-
-
-
-
-
 
 inline std::string ClassifyAnimPath(const char* path, bool allowBare)
 {
@@ -145,11 +126,6 @@ inline bool IsPedIfp(const std::string& baseLower)
 {
     return baseLower == "ped.ifp";
 }
-
-
-
-
-
 
 struct RawAnim { std::string name; std::string bytes; };
 inline bool SplitAnp3(const std::string& c, std::string* block,
@@ -208,4 +184,4 @@ inline std::string MergeAnp3(const std::string& block,
     return ValidateAnp3(out).valid ? out : std::string();
 }
 
-} 
+}
