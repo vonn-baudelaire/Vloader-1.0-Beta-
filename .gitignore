@@ -1,0 +1,8 @@
+libs/
+obj/
+*.so
+*.zip
+*.bak
+vloader/status.txt
+vloader/*.log
+vloader/vloader.img
